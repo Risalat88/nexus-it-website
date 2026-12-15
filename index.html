@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nexus IT</title>
+<meta name="claude:search" content="Company website for Nexus IT, a software house building management systems for property, wholesale, schools, construction, restaurants, NGOs, clinics, transport, factories and agencies. The Welfare Society system is available now, Restaurant is in development and the rest are coming soon. Visitors pick any of the ten systems and follow one transaction through its apps in a step-by-step chart, try a hands-on dues collection demo with a printed receipt, preview their own logo on the app, request custom functions, switch between English and Bangla, browse and filter the ten systems, open details, see an animated chart of how each system posts to built-in accounting, compare per-system pricing, try a setup builder with Android-only, hybrid PC plus Android or PC-only plans and a thermal printer receipt preview, and send an early-access request. Includes a FAQ on devices, printers and plans. Sky-blue and white landing page with illustrated devices.">
+<meta name="description" content="Nexus IT builds business management systems for property, wholesale, schools, construction, restaurants, NGOs, clinics, transport, factories and agencies. Every system includes full accounting. Runs on Android only, or Android and PCs together, with one thermal printer.">
+<meta property="og:title" content="Nexus IT: business management systems">
+<meta property="og:description" content="Ten industry systems on Android only or hybrid PC + Android setups, with thermal receipt printing. Available in English and Bangla.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#4fb3e8">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='9' fill='%2310223a'/%3E%3Cpath d='M9 25V9l16 16V9' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='25' cy='9' r='3' fill='%23ff7a1a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&family=Hind+Siliguri:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8f1fa);--soft:light-dark(#4a5d75,#9fb3c8);
+--sky:light-dark(#4fb3e8,#1d5f8a);--sky2:light-dark(#e6f4fc,#10253a);--card:light-dark(#ffffff,#122338);
+--line:light-dark(#d6e6f2,#24405c);--org:#ff7a1a;--navy:#10223a;--paper:#fffdf6;
+--fb:Inter,system-ui,sans-serif;--fh:Outfit,Inter,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+html[lang=bn]{--fb:"Hind Siliguri",Inter,system-ui,sans-serif;--fh:"Hind Siliguri",Outfit,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--fb);overflow-x:clip}
+h1,h2,h3{font-family:var(--fh);font-weight:600;line-height:1.05;margin:0}
+html[lang=bn] :is(h1,h2,h3){line-height:1.3}
+h1{font-size:clamp(36px,5vw,52px)}h2{font-size:clamp(30px,3.6vw,42px)}h3{font-size:20px;line-height:1.2}
+p{margin:0}a{color:inherit}img,svg{max-width:100%}
+.band{padding-block:clamp(40px,6vw,88px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;border:0;font-weight:600;text-decoration:none}
+.btn.o{background:var(--org);color:#fff}.btn.o:hover{background:#e86a0e}
+.btn.g{background:transparent;border:2px solid currentColor}
+
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:var(--sky);color:#fff;padding:0 max(5vw,16px)}
+nav .wrap{display:flex;align-items:center;gap:16px;min-height:64px}
+.logo{display:flex;align-items:center;gap:10px;font:700 22px Outfit,sans-serif;text-decoration:none;color:#fff;flex:none}
+nav .links{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+nav .links a{flex:none;color:#fff;text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:500}
+nav .links a:hover{background:rgba(255,255,255,.18)}
+.lb{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #fff;background:transparent;color:#fff;font-weight:600}
+.lb:hover{background:#fff;color:var(--navy)}
+.lb span{font-family:"Hind Siliguri",sans-serif}
+@media(max-width:760px){nav .links a.h{display:none}}
+@media(max-width:480px){nav .links a{padding:10px 8px}nav .links a.h2{display:none}}
+
+/* hero */
+.hero{background:var(--sky);color:#fff;padding-top:clamp(24px,4vw,56px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero p.lead{font-size:clamp(17px,1.6vw,20px);margin:18px 0 28px;max-width:34em;color:#f2f9ff}
+.hero .acts{display:flex;flex-wrap:wrap;gap:12px}
+.hero .btn.g{color:#fff}
+.facts{display:flex;flex-wrap:wrap;gap:28px;margin-top:36px}
+.facts b{display:block;font:700 34px/1.1 var(--fh)}
+.facts span{font-size:14px;color:#e6f4fc}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+
+/* systems */
+.head{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:end;justify-content:space-between;margin-bottom:28px}
+.head p{color:var(--soft);max-width:36em}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:500}
+.chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+:root[data-theme=dark] .chip[aria-pressed=true]{background:var(--org);border-color:var(--org)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chip[aria-pressed=true]{background:var(--org);border-color:var(--org)}}
+#q{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-size:16px;flex:1 1 220px;max-width:320px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:18px}
+.sys{display:flex;flex-direction:column;gap:12px;text-align:left;padding:22px;border-radius:18px;border:1.5px solid var(--line);background:var(--card);transition:transform .15s,border-color .15s}
+.sys:hover{transform:translateY(-3px);border-color:var(--sky)}
+.sys .ic{width:56px;height:56px;border-radius:14px;background:var(--sky2);display:grid;place-items:center}
+.sys p{color:var(--soft);font-size:15px}
+.sys .meta{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;padding-top:6px}
+.tag{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;background:#fff1e6;color:#b54a00}
+.sys .more{font-weight:600;color:var(--org)}
+.empty{padding:40px;text-align:center;color:var(--soft);display:none}
+
+/* devices */
+.dev{background:var(--sky2)}
+.cfg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:860px){.cfg{grid-template-columns:minmax(0,1fr)}}
+fieldset{border:0;margin:0 0 22px;padding:0}
+legend{font:600 18px var(--fh);margin-bottom:10px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.opt input{position:absolute;opacity:0}
+.opt span{display:flex;flex-direction:column;gap:2px;min-height:64px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);cursor:pointer;height:100%}
+.opt span small{color:var(--soft);font-size:13px}
+.opt input:checked+span{border-color:var(--org);box-shadow:0 0 0 3px rgba(255,122,26,.18)}
+.opt input:focus-visible+span{outline:3px solid var(--org);outline-offset:2px}
+.cnt{display:grid;gap:10px}
+.cnt>div{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card)}
+.cnt>div.on{border-color:var(--org)}
+.cnt span{flex:1}.cnt small{display:block;color:var(--soft);font-size:13px}
+.cnt button{flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--sky2);font-size:22px;font-weight:600;line-height:1}
+.cnt output{width:2.4ch;text-align:center;font:600 20px var(--fh)}
+select{min-height:48px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-size:16px;width:100%}
+.out{background:var(--card);border-radius:20px;padding:22px;border:1.5px solid var(--line);position:sticky;top:84px}
+.out h3{margin-bottom:6px}
+.out ul{margin:12px 0 16px;padding-left:20px;color:var(--soft)}
+.slip{margin:0 auto;background:var(--paper);color:#222;font:13px/1.45 "Courier New","Hind Siliguri",monospace;padding:16px 14px 22px;box-shadow:0 6px 18px rgba(16,34,58,.15);
+ -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 8px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/12px 8px repeat-x;
+ mask:linear-gradient(#000 0 0) top/100% calc(100% - 8px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/12px 8px repeat-x;transition:width .25s}
+.slip .c{text-align:center}.slip hr{border:0;border-top:1px dashed #999;margin:8px 0}
+.slip .l{display:flex;justify-content:space-between;gap:8px}
+.note{font-size:13px;color:var(--soft);margin-top:10px;text-align:center}
+.noprint{padding:18px;border-radius:14px;background:var(--sky2);color:var(--soft);text-align:center}
+
+/* why */
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:28px 36px}
+.why b{display:block;font:600 20px var(--fh);margin:12px 0 6px}
+.why p{color:var(--soft)}
+.dot{width:44px;height:44px;border-radius:12px;background:var(--sky);display:grid;place-items:center}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:0;margin-top:40px;border-radius:18px;overflow:hidden;border:1.5px solid var(--line)}
+.steps div{padding:20px;border-right:1.5px solid var(--line);background:var(--card)}
+.steps div:last-child{border-right:0}
+.steps i{font-style:normal;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--org);color:#fff;font-weight:700;font-size:14px;margin-bottom:8px}
+
+/* before/after */
+.ba{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-radius:18px;overflow:hidden;border:1.5px solid var(--line)}
+.ba>div{padding:14px 18px;display:flex;gap:10px;align-items:flex-start;border-top:1.5px solid var(--line)}
+.ba>.th{border-top:0;font:600 18px var(--fh)}
+.ba>.l{background:var(--sky2);color:var(--soft)}
+.ba>.r{background:var(--card);font-weight:600}
+.ba>.th.r{background:var(--navy);color:#fff}
+.ba i{flex:none;font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;margin-top:1px}
+.ba .l i{background:#c9d6e2;color:#10223a}.ba .r i{background:var(--org);color:#fff}
+@media(max-width:560px){.ba>div{padding:12px;font-size:15px}}
+
+/* accounting flow */
+.chips{display:flex;gap:8px;padding-bottom:6px;margin-bottom:8px;overflow-x:auto}
+.chips .chip{flex:none}
+#flowbox{width:100%}
+#flow{display:block;width:100%;overflow:visible;font-family:var(--fb)}
+.fl{fill:none;stroke-width:2.5;stroke-dasharray:6 8;animation:flow .9s linear infinite}
+.fb{fill:none;stroke-width:2.5;opacity:.18}
+@keyframes flow{to{stroke-dashoffset:-14}}
+.pl{animation:fade .5s both}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2s ease-out infinite}
+@keyframes pulse{from{opacity:.55;transform:scale(1)}to{opacity:0;transform:scale(1.12,1.25)}}
+.af{list-style:none;padding:0;margin:32px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 28px}
+.af li{display:flex;gap:10px;align-items:flex-start}
+.af li::before{content:"✓";flex:none;width:24px;height:24px;border-radius:50%;background:var(--org);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700;margin-top:1px}
+.hb rect{transform-box:fill-box;transform-origin:bottom;animation:grow 1.1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{transform:scaleY(0)}}
+.hl{stroke-dasharray:320;animation:draw 1.4s .4s ease-out both}
+@keyframes draw{from{stroke-dashoffset:320}}
+
+/* pricing */
+.pg{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(20px,3vw,36px);align-items:start}
+@media(max-width:900px){.pg{grid-template-columns:minmax(0,1fr)}}
+.pt{border:1.5px solid var(--line);border-radius:18px;overflow:hidden}
+.pr{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) auto;gap:6px 18px;align-items:center;padding:14px 18px;border-top:1.5px solid var(--line);background:var(--card)}
+.pr:first-child{border-top:0;background:var(--sky2);font-weight:600;font-size:14px;color:var(--soft)}
+.pr b{display:flex;gap:10px;align-items:center;font:600 16px/1.25 var(--fh)}
+.pr span.bs{color:var(--soft);font-size:15px}
+.pr .q{min-height:44px;padding:0 16px;font-size:15px}
+.pr .amt{font:700 18px var(--fh);color:var(--org);text-align:right}
+@media(max-width:600px){.pr{grid-template-columns:minmax(0,1fr) auto}.pr span.bs{grid-column:1;grid-row:2}.pr>:last-child{grid-row:1/3;grid-column:2}.pr:first-child{display:none}}
+.inc{background:var(--navy);color:#fff;border-radius:18px;padding:24px}
+.inc .af{margin-top:16px;grid-template-columns:minmax(0,1fr)}
+
+/* redesign: motion and new sections */
+h2{font-size:clamp(32px,4vw,48px)}
+.btn{transition:transform .15s,background .15s}.btn:hover{transform:translateY(-2px)}
+.btn.g2{background:transparent;border:2px solid var(--ink);color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:12px}
+.livep{display:inline-flex;gap:10px;align-items:center;background:rgba(255,255,255,.2);color:#fff;text-decoration:none;padding:8px 16px;border-radius:999px;font-weight:600;font-size:15px;margin-bottom:18px}
+.livep i{width:10px;height:10px;border-radius:50%;background:#ff7a1a;animation:ping 1.6s infinite}
+@keyframes ping{from{box-shadow:0 0 0 0 rgba(255,122,26,.8)}to{box-shadow:0 0 0 12px rgba(255,122,26,0)}}
+.hero h1{animation:up .7s both}.hero .lead{animation:up .7s .12s both}.hero .acts{animation:up .7s .24s both}.hero .facts{animation:up .7s .36s both}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+.stage{position:relative}
+.toasts{position:absolute;right:0;top:9%;max-width:70%;pointer-events:none}
+.toast{display:flex;gap:10px;align-items:center;background:#fff;color:#10223a;border-radius:14px;padding:10px 14px;font-size:14px;font-weight:600;box-shadow:0 12px 30px rgba(16,34,58,.28);animation:tin .5s both}
+.toast i{flex:none;width:10px;height:10px;border-radius:50%;background:#ff7a1a}
+@keyframes tin{from{opacity:0;transform:translateY(-12px) scale(.96)}}
+.paper{animation:print 5s ease-in-out infinite}
+@keyframes print{0%{transform:translateY(118px)}40%,90%{transform:translateY(0)}100%{transform:translateY(0);opacity:0}}
+.bt{animation:bt 1s linear infinite}@keyframes bt{to{stroke-dashoffset:-24}}
+.blob{transform-box:fill-box;transform-origin:center;animation:drift 9s ease-in-out infinite alternate}.blob.b2{animation-duration:6s;animation-direction:alternate-reverse}
+@keyframes drift{to{transform:translate(-18px,10px) scale(1.07)}}
+.mq{overflow:hidden;background:var(--navy);padding:14px 0}
+.mqt{display:flex;width:max-content;animation:mq 50s linear infinite}
+.mq:hover .mqt{animation-play-state:paused}
+.mqt .it{display:flex;gap:10px;align-items:center;margin-right:14px;color:#fff;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.08);font-weight:600;white-space:nowrap}
+.mqt .it svg{background:#fff;border-radius:7px;padding:2px}
+@keyframes mq{to{transform:translateX(-50%)}}
+.tag.live{background:#ff7a1a;color:#10223a}
+.tag.live::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#10223a;margin-right:6px;vertical-align:1px}
+.tag.dev{background:#dff1fb;color:#0b5c8a}
+.tag.soon{background:light-dark(#eef1f4,#1d3047);color:var(--soft)}
+.sys{transition:transform .2s,border-color .2s,box-shadow .2s}
+.sys:hover{transform:translateY(-5px);border-color:var(--org);box-shadow:0 16px 32px rgba(16,34,58,.12)}
+.sys .ic{transition:transform .25s}.sys:hover .ic{transform:rotate(-6deg) scale(1.08)}
+.now{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(24px,4vw,56px);align-items:center}
+.cu{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:clamp(24px,4vw,56px);align-items:center}
+@media(max-width:860px){.now,.cu{grid-template-columns:minmax(0,1fr)}}
+.spot h2{margin:14px 0}.spot p{color:var(--soft);font-size:17px}.spot .af{margin:20px 0 26px}
+.next{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:18px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:20px 22px}
+.next>div{flex:1 1 280px}.next .ic{width:64px;height:64px;border-radius:16px;background:var(--sky2);display:grid;place-items:center;flex:none}
+.phone{--brand:#2a8fd0;position:relative;width:min(100%,290px);height:560px;margin:0 auto;background:#10223a;border-radius:42px;padding:11px;box-shadow:0 30px 60px rgba(16,34,58,.28),inset 0 0 0 2px #2f4462}
+.phone::before{content:"";position:absolute;top:20px;left:50%;translate:-50% 0;width:64px;height:16px;border-radius:9px;background:#10223a;z-index:2}
+.ph-in{height:100%;background:#eef4f9;border-radius:31px;overflow:hidden;display:flex;flex-direction:column;color:#10223a;font-size:14px}
+.ph-top{background:var(--brand);color:#fff;padding:44px 16px 16px;display:flex;align-items:center;gap:10px;transition:background .3s}
+.ph-top b{font:600 16px/1.2 var(--fh)}
+.lg{flex:none;width:38px;height:38px;border-radius:11px;background:#fff;display:grid;place-items:center;overflow:hidden;color:#10223a;font-weight:700;font-size:15px}
+.lg img{width:100%;height:100%;object-fit:contain}
+.ph-scr{flex:1;padding:14px;display:flex;flex-direction:column;gap:9px;animation:fade .45s both;min-height:0}
+.ph-scr>small{color:#4a5d75;font-size:13px}
+.big{font:700 30px/1.1 var(--fh)}
+.r{background:#fff;border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.r.col{flex-direction:column;align-items:stretch;gap:6px}.r small{color:#4a5d75;font-size:13px}
+.bar{height:8px;border-radius:4px;background:#dfe9f1;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--brand);border-radius:4px;transform-origin:left;animation:sx 1s ease-out both}
+@keyframes sx{from{transform:scaleX(0)}}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:9px}.tiles div{background:#fff;border-radius:12px;padding:12px}
+.tiles b{display:block;font:700 22px var(--fh)}.tiles span{font-size:13px;color:#4a5d75}
+.cta{margin-top:auto;background:var(--brand);color:#fff;text-align:center;border-radius:12px;padding:12px;font-weight:600}
+.ph-nav{display:flex;justify-content:center;gap:6px;padding:12px}
+.ph-nav i{width:8px;height:8px;border-radius:4px;background:#c9d6e2;transition:width .3s}.ph-nav i.on{width:22px;background:var(--brand)}
+.cuc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px}
+.box{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:22px;display:grid;gap:12px;align-content:start}
+.box>p{color:var(--soft)}.box>label{font-weight:600;font-size:14px}
+.box input[type=text]{min-height:48px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-size:16px;width:100%}
+.up{position:relative;display:flex;align-items:center;justify-content:center;min-height:52px;border:2px dashed var(--sky);border-radius:14px;cursor:pointer;font-weight:600}
+.up:hover{background:var(--sky2)}.up input{position:absolute;inset:0;opacity:0;cursor:pointer}.up:focus-within{outline:3px solid var(--org);outline-offset:2px}
+.sw{display:flex;gap:10px;flex-wrap:wrap}
+.sw button{width:44px;height:44px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1.5px var(--line)}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--org)}
+.cst{list-style:none;padding:0;margin:0;display:grid;gap:8px;counter-reset:c}
+.cst li{counter-increment:c;display:flex;gap:10px;align-items:center}
+.cst li::before{content:counter(c);flex:none;width:28px;height:28px;border-radius:50%;background:var(--sky2);display:grid;place-items:center;font-weight:700;font-size:13px}
+html[lang=bn] .cst li::before{content:counter(c,bengali)}
+.ext li::before{content:"+";background:#4fb3e8;color:#10223a}
+.btn.q2{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.ck{display:flex!important;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+form .ck input{width:22px;height:22px;min-height:0;padding:0;accent-color:#ff7a1a;flex:none}
+
+/* ecosystem chart */
+.eco{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"col srv mem" "off srv web";gap:28px 64px;align-items:center;margin-bottom:24px}
+.en{position:relative;display:flex;gap:12px;align-items:center;text-align:left;padding:16px;border-radius:18px;border:2px solid var(--line);background:var(--card);min-height:84px;transition:transform .2s,border-color .2s,box-shadow .2s}
+.en[data-k=col]{grid-area:col}.en[data-k=mem]{grid-area:mem}.en[data-k=off]{grid-area:off}.en[data-k=web]{grid-area:web}
+.en .ei{flex:none;width:48px;height:48px;border-radius:14px;background:var(--sky2);display:grid;place-items:center;transition:background .2s}
+.en .ei svg{stroke:var(--ink)}
+.en b{display:block;font:600 17px/1.25 var(--fh)}.en small{color:var(--soft);font-size:13px}
+.en:hover{border-color:var(--sky)}
+.en.on{border-color:var(--org);box-shadow:0 0 0 4px rgba(255,122,26,.2);transform:scale(1.03)}
+.en.on .ei{background:var(--org)}.en.on .ei svg{stroke:#10223a}
+.en::after{content:"";position:absolute;top:50%;height:3px;width:64px;background:repeating-linear-gradient(90deg,var(--sky) 0 8px,transparent 8px 14px);animation:dash 1s linear infinite}
+.en[data-k=col]::after,.en[data-k=off]::after{left:100%}
+.en[data-k=mem]::after,.en[data-k=web]::after{right:100%;animation-direction:reverse}
+.en.on::after{background:repeating-linear-gradient(90deg,var(--org) 0 8px,transparent 8px 14px)}
+@keyframes dash{to{background-position:14px 0}}
+.en[data-k=srv]{grid-area:srv;flex-direction:column;justify-content:center;text-align:center;min-height:210px;background:var(--navy);border-color:#4fb3e8;color:#fff}
+.en[data-k=srv]::after{display:none}.en[data-k=srv] small{color:#9fd3f2}.en[data-k=srv] .ei{background:rgba(255,255,255,.14)}.en[data-k=srv] .ei svg{stroke:#fff}
+.en[data-k=srv].on .ei{background:var(--org)}
+.coin{position:absolute;top:-14px;right:-10px;width:36px;height:36px;border-radius:50%;background:var(--org);color:#10223a;font:700 18px var(--fh);display:none;place-items:center;box-shadow:0 6px 14px rgba(0,0,0,.2);animation:bob .8s ease-in-out infinite alternate}
+.en.st .coin{display:grid}
+@keyframes bob{to{transform:translateY(-6px)}}
+@media(max-width:760px){
+ .eco{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"col mem" "srv srv" "off web";gap:40px 12px}
+ .en{flex-direction:column;text-align:center;padding:12px}
+ .en[data-k=srv]{min-height:0}
+ .en::after{top:auto;left:50%!important;right:auto!important;width:3px;height:40px;background:repeating-linear-gradient(180deg,var(--sky) 0 8px,transparent 8px 14px);animation-name:dashv}
+ .en[data-k=col]::after,.en[data-k=mem]::after{top:100%}
+ .en[data-k=off]::after,.en[data-k=web]::after{bottom:100%}
+ .en.on::after{background:repeating-linear-gradient(180deg,var(--org) 0 8px,transparent 8px 14px)}
+}
+@keyframes dashv{to{background-position:0 14px}}
+.story{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 28px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:18px 22px}
+@media(max-width:700px){.story{grid-template-columns:minmax(0,1fr)}}
+.sctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn.sm{min-height:44px;min-width:44px;padding:0 16px;font-size:16px}
+.sdots{display:flex;gap:6px;margin-left:6px}.sdots i{width:10px;height:10px;border-radius:5px;background:var(--line);transition:width .3s}.sdots i.on{width:26px;background:var(--org)}
+#epan small{color:var(--org);font-weight:600;font-size:14px}#epan h3{margin:2px 0 4px}#epan p{color:var(--soft)}#epan ul{margin:6px 0 0;padding-left:20px}
+#ech{flex-wrap:wrap;overflow:visible}
+.econ{margin:4px 0 18px;color:var(--soft);font-size:15px}
+/* demo */
+.demo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.8fr) minmax(0,.9fr);gap:18px;align-items:start}
+@media(max-width:980px){.demo{grid-template-columns:repeat(2,minmax(0,1fr))}.dcard{grid-column:1/-1}}
+@media(max-width:600px){.demo{grid-template-columns:minmax(0,1fr)}}
+.dcard,.dash{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:20px;display:grid;gap:12px}
+.dcard>label{font-weight:600;font-size:14px}
+.dmeta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:15px}.dmeta span{color:var(--soft)}
+.months{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.months button{min-height:56px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-weight:600;display:grid;place-items:center;line-height:1.2;padding:6px 2px;transition:transform .12s}
+.months button:active{transform:scale(.96)}
+.months small{font-size:13px;font-weight:500;color:var(--soft)}
+.months .pd{background:var(--sky2);color:var(--soft);border-style:dashed}
+.months .sl{background:var(--org);border-color:var(--org);color:#10223a}.months .sl small{color:#10223a}
+.dmsg{min-height:1.5em;font-weight:600;font-size:15px}.dmsg.bad{color:light-dark(#b42318,#ff8a7a)}.dmsg.ok{color:light-dark(#0b5c8a,#7cc8f2)}
+#dslip{display:grid;justify-items:center;padding-top:4px}#dslip .slip{animation:print2 .8s ease-out both}
+@keyframes print2{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+.ds{display:grid;gap:10px}.ds div{background:var(--sky2);border-radius:14px;padding:12px 14px}.ds b{display:block;font:700 24px var(--fh)}.ds span{font-size:13px;color:var(--soft)}
+.dash h3{font-size:18px}
+.rqs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-top:12px}
+.rqs div{background:var(--sky2);border-radius:14px;padding:14px 16px}.rqs b{display:block;font:600 16px var(--fh);margin-bottom:2px}.rqs span{color:var(--soft);font-size:15px}
+
+/* faq */
+.fq{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:clamp(20px,4vw,56px);align-items:start}
+@media(max-width:820px){.fq{grid-template-columns:minmax(0,1fr)}}
+.fq>div>p{color:var(--soft);margin-top:14px}
+.faq{display:grid;gap:12px}
+.faq details{border:1.5px solid var(--line);border-radius:16px;background:var(--card)}
+.faq details[open]{border-color:var(--sky)}
+.faq summary{cursor:pointer;list-style:none;position:relative;padding:16px 56px 16px 20px;min-height:44px;font:600 18px/1.35 var(--fh)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:20px;top:50%;translate:0 -50%;font-size:26px;color:var(--org)}
+.faq details[open] summary::after{content:"−"}
+.faq details p{padding:0 20px 18px;color:var(--soft)}
+
+/* contact */
+.contact{background:var(--navy);color:#fff}
+.contact .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px)}
+@media(max-width:820px){.contact .wrap{grid-template-columns:minmax(0,1fr)}}
+.contact p{color:#c4d6e8;margin-top:14px}
+form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+form label{display:grid;gap:6px;font-size:14px;color:#c4d6e8}
+form .full{grid-column:1/-1}
+@media(max-width:560px){form{grid-template-columns:minmax(0,1fr)}}
+form input,form select,form textarea{min-height:48px;padding:10px 14px;border-radius:12px;border:1.5px solid #2c4766;background:#16304d;color:#fff;font-size:16px;width:100%}
+form textarea{min-height:110px;resize:vertical}
+#ok{display:none;padding:16px;border-radius:12px;background:#16304d;border:1.5px solid var(--org)}
+footer{background:var(--navy);color:#9fb3c8;border-top:1px solid #24405c;padding:28px max(5vw,16px);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:center}
+
+/* dialog */
+dialog{border:0;border-radius:22px;padding:0;max-width:min(680px,calc(100vw - 24px));width:100%;background:var(--card);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(8,20,36,.6)}
+.dh{background:var(--sky);color:#fff;padding:24px 24px 20px;display:flex;gap:16px;align-items:center}
+.dh .ic{background:#fff;border-radius:14px;width:56px;height:56px;display:grid;place-items:center;flex:none}
+.db{padding:22px 24px 26px;display:grid;gap:16px}
+.db ul{margin:0;padding-left:20px;columns:2 220px;column-gap:28px}
+.db li{margin-bottom:6px;break-inside:avoid}
+.db .kv{display:flex;flex-wrap:wrap;gap:8px}
+.db .kv span{font-size:14px;padding:6px 12px;border-radius:999px;background:var(--sky2)}
+.x{margin-left:auto;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:22px;flex:none}
+</style>
+</head>
+<body>
+
+<nav aria-label="Main">
+ <div class="wrap">
+  <a class="logo" href="#top"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#10223a"/><path d="M9 25V9l16 16V9" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25" cy="9" r="3" fill="#ff7a1a"/></svg>Nexus IT</a>
+  <div class="links">
+   <a class="h" href="#systems" data-t="nSys">Systems</a><a class="h" href="#demo" data-t="nDemo">Demo</a><a class="h2" href="#pricing" data-t="nPr">Pricing</a><a class="h" href="#faq" data-t="nFaq">FAQ</a><a href="#contact" data-t="nCon">Contact</a>
+  </div>
+  <button class="lb" id="lang" type="button" aria-label="বাংলায় দেখুন / Switch to Bangla"><span>বাংলা</span></button>
+ </div>
+</nav>
+
+<header class="hero band" id="top">
+ <div class="wrap">
+  <div>
+   <a class="livep" href="#now"><i></i><span data-t="liveP">Welfare Society system is available now</span></a>
+   <h1 data-t="h1">Run your business and keep your accounts, from the phone in your pocket</h1>
+   <p class="lead" data-t="lead">Nexus IT systems record every bill, collection and expense, post it to your books automatically and print the receipt on the spot. No paper ledgers, no month-end typing, no separate accounting software. Run it on Android alone, or Android and office PCs together.</p>
+   <div class="acts"><a class="btn o" href="#systems" data-t="bExp">Explore our systems</a><a class="btn g" href="#contact" data-t="bReq">Talk to us</a></div>
+   <div class="facts">
+    <div><b data-t="f1">10</b><span data-t="f1s">industry systems, sold individually</span></div>
+    <div><b data-t="f4">Accounting</b><span data-t="f4s">built into every system</span></div>
+    <div><b data-t="f2">Android</b><span data-t="f2s">only, or hybrid with PCs</span></div>
+    <div><b data-t="f3">58 / 80 mm</b><span data-t="f3s">thermal printer ready</span></div>
+   </div>
+  </div>
+  <div class="stage"><svg viewBox="0 0 560 430" role="img" aria-label="A laptop showing a Nexus IT dashboard, an Android phone and a thermal printer printing a receipt">
+   <defs>
+    <linearGradient id="scr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eaf5fc"/></linearGradient>
+    <linearGradient id="met" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b3f5c"/><stop offset="1" stop-color="#10223a"/></linearGradient>
+    <clipPath id="pc"><rect x="400" y="150" width="110" height="181"/></clipPath>
+    <linearGradient id="pr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4d68"/><stop offset="1" stop-color="#1a2b44"/></linearGradient>
+   </defs>
+   <circle class="blob" cx="300" cy="200" r="190" fill="#ffffff" opacity=".14"/>
+   <circle class="blob b2" cx="300" cy="200" r="130" fill="#ffffff" opacity=".12"/>
+   <ellipse cx="280" cy="398" rx="250" ry="22" fill="#10223a" opacity=".18"/>
+   <!-- laptop -->
+   <rect x="120" y="40" width="380" height="250" rx="14" fill="url(#met)"/>
+   <rect x="134" y="54" width="352" height="222" rx="4" fill="url(#scr)"/>
+   <rect x="134" y="54" width="70" height="222" fill="#10223a"/>
+   <rect x="146" y="68" width="20" height="20" rx="5" fill="#4fb3e8"/>
+   <g fill="#ffffff" opacity=".35"><rect x="146" y="104" width="46" height="7" rx="3"/><rect x="146" y="124" width="38" height="7" rx="3"/><rect x="146" y="144" width="42" height="7" rx="3"/><rect x="146" y="164" width="34" height="7" rx="3"/></g>
+   <rect x="146" y="124" width="38" height="7" rx="3" fill="#ff7a1a"/>
+   <text x="218" y="80" font-family="Outfit,Hind Siliguri,sans-serif" font-size="14" font-weight="600" fill="#10223a" data-t="sMc">Monthly collections</text>
+   <g font-family="Inter,Hind Siliguri,sans-serif"><rect x="218" y="92" width="80" height="44" rx="8" fill="#e6f4fc"/><rect x="306" y="92" width="80" height="44" rx="8" fill="#e6f4fc"/><rect x="394" y="92" width="80" height="44" rx="8" fill="#fff1e6"/>
+    <text x="228" y="110" font-size="9" fill="#4a5d75" data-t="sCol">Collected</text><text x="228" y="127" font-size="13" font-weight="700" fill="#10223a">৳ 4.8L</text>
+    <text x="316" y="110" font-size="9" fill="#4a5d75" data-t="sUn">Units</text><text x="316" y="127" font-size="13" font-weight="700" fill="#10223a">212</text>
+    <text x="404" y="110" font-size="9" fill="#4a5d75" data-t="sDue">Due</text><text x="404" y="127" font-size="13" font-weight="700" fill="#ff7a1a">৳ 62K</text></g>
+   <g fill="#4fb3e8" class="hb"><rect x="226" y="208" width="18" height="52"/><rect x="254" y="190" width="18" height="70"/><rect x="282" y="198" width="18" height="62"/><rect x="310" y="176" width="18" height="84"/><rect x="338" y="184" width="18" height="76"/><rect x="366" y="164" width="18" height="96"/><rect x="394" y="170" width="18" height="90"/></g>
+   <g class="hb"><rect x="422" y="150" width="18" height="110" fill="#ff7a1a"/></g>
+   <polyline class="hl" points="235,196 263,180 291,186 319,166 347,172 375,152 403,158 431,138" fill="none" stroke="#10223a" stroke-width="2.5" stroke-linejoin="round"/>
+   <line x1="218" y1="260" x2="470" y2="260" stroke="#c9dcea" stroke-width="1.5"/>
+   <path d="M96 292h428l-18 22H114z" fill="#c8d4e0"/><path d="M96 292h428v5H96z" fill="#e9eff5"/><rect x="280" y="292" width="60" height="5" rx="2" fill="#a9b8c8"/>
+   <!-- phone -->
+   <ellipse cx="96" cy="402" rx="62" ry="9" fill="#10223a" opacity=".25"/>
+   <g transform="rotate(-6 96 290)">
+    <rect x="44" y="170" width="112" height="226" rx="18" fill="#10223a"/>
+    <rect x="44" y="170" width="6" height="226" rx="3" fill="#2f4462"/>
+    <rect x="52" y="182" width="96" height="202" rx="10" fill="#ffffff"/>
+    <rect x="52" y="182" width="96" height="34" rx="10" fill="#4fb3e8"/><rect x="52" y="200" width="96" height="16" fill="#4fb3e8"/>
+    <text x="62" y="204" font-family="Outfit,Hind Siliguri,sans-serif" font-size="11" font-weight="600" fill="#fff" data-t="sNb">New bill</text>
+    <g font-family="Inter,Hind Siliguri,sans-serif" font-size="8" fill="#10223a">
+     <rect x="60" y="224" width="80" height="22" rx="5" fill="#e6f4fc"/><text x="66" y="238" data-t="sR1">Flat B-4 rent</text>
+     <rect x="60" y="250" width="80" height="22" rx="5" fill="#e6f4fc"/><text x="66" y="264" data-t="sR2">Service charge</text>
+     <rect x="60" y="276" width="80" height="22" rx="5" fill="#e6f4fc"/><text x="66" y="290" data-t="sR3">Water bill</text>
+    </g>
+    <line x1="60" y1="312" x2="140" y2="312" stroke="#d6e6f2"/>
+    <text x="62" y="328" font-family="Outfit,Hind Siliguri,sans-serif" font-size="10" fill="#4a5d75" data-t="sTot">Total</text><text x="102" y="328" font-family="Outfit,sans-serif" font-size="12" font-weight="700" fill="#10223a">৳ 18,450</text>
+    <rect x="60" y="342" width="80" height="28" rx="14" fill="#ff7a1a"/><text x="100" y="360" text-anchor="middle" font-family="Inter,Hind Siliguri,sans-serif" font-size="10" font-weight="600" fill="#fff" data-t="sPr">Print receipt</text>
+   </g>
+   <!-- bluetooth link -->
+   <path class="bt" d="M150 318 C 240 360, 330 360, 382 330" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="3 9" stroke-linecap="round"/>
+   <!-- printer -->
+   <ellipse cx="452" cy="404" rx="80" ry="10" fill="#10223a" opacity=".3"/>
+   <g clip-path="url(#pc)"><g class="paper">
+   <path d="M418 200 h68 v130 h-68z" fill="#fffdf6"/>
+   <g stroke="#b9b2a0" stroke-width="3" stroke-linecap="round"><line x1="428" y1="222" x2="476" y2="222"/><line x1="428" y1="236" x2="466" y2="236"/><line x1="428" y1="250" x2="472" y2="250"/><line x1="428" y1="264" x2="458" y2="264"/><line x1="428" y1="282" x2="476" y2="282"/></g>
+   <path d="M418 200 l6 -8 l6 8 l6 -8 l6 8 l6 -8 l6 8 l6 -8 l6 8 l6 -8 l6 8 l6 -8 l2 3" fill="#fffdf6"/>
+   <path d="M486 200 v130 h-8 v-130z" fill="#e8e1cf"/>
+   </g></g>
+   <rect x="384" y="318" width="136" height="82" rx="16" fill="url(#pr)"/>
+   <rect x="384" y="318" width="136" height="12" rx="6" fill="#4b6080"/>
+   <rect x="408" y="322" width="88" height="7" rx="3" fill="#0b1726"/>
+   <circle cx="500" cy="372" r="7" fill="#ff7a1a"/><rect x="400" y="368" width="40" height="7" rx="3" fill="#ffffff" opacity=".25"/>
+   <g font-family="Inter,Hind Siliguri,sans-serif" font-size="12" font-weight="600" fill="#ffffff">
+    <text x="300" y="30" text-anchor="middle" data-t="sWd">Desktop app</text>
+    <text x="70" y="160" data-t="sAa">Any Android</text>
+    <text x="452" y="424" text-anchor="middle" fill="#10223a" data-t="sTp">Thermal printer</text>
+   </g>
+  </svg><div class="toasts" id="toasts" aria-hidden="true"></div></div>
+ </div>
+</header>
+
+<div class="mq" aria-label="Industries"><div class="mqt" id="mq"></div></div>
+
+<section class="band dev" id="now">
+ <div class="wrap now">
+  <div class="spot">
+   <span class="tag live" data-t="tLive">Available now</span>
+   <h2 data-t="hNow">Welfare Society system</h2>
+   <p data-t="pNow">Four apps on one server that belongs to your society: an office desktop app, a collector app that prints receipts at the door, a member app with online payment, and your own website with a member portal.</p>
+   <ul class="af" id="nowf"></ul>
+   <div class="acts"><button class="btn o" id="nowq" data-t="bQuote">Get a quote</button><a class="btn g2" href="#eco" data-t="bHowW">See how it works</a><button class="btn g2" id="nowd" data-t="bAll">See all features</button></div>
+  </div>
+  <div><div class="phone" id="ph1"></div><p class="note" data-t="sampleS">Sample screens</p></div>
+  <div class="next"><span class="ic" id="nxi"></span><div><span class="tag dev" data-t="tDev">In development</span><h3 id="nxt" style="margin-top:8px"></h3><p data-t="pNx" style="color:var(--soft);margin-top:4px">Now in development: POS and online orders, kitchen processing, recipe costing, a rider app and branch accounting in one system.</p></div><button class="btn g2" id="rq" data-t="bNx">Notify me when it launches</button></div>
+ </div>
+</section>
+
+<section class="band" id="eco">
+ <div class="wrap">
+  <div class="head"><h2 id="ecoh">How it works</h2><p data-t="pEco">Each system's apps work together on one server that belongs to your business. Pick a system, follow one transaction from start to finish, or tap any app to see what it does.</p></div>
+  <div class="chips" id="ech" role="group" aria-label="Choose a system"></div>
+  <p class="econ" id="econ"></p>
+  <div class="eco" id="ecomap"></div>
+  <div class="story">
+   <div class="sctl"><button class="btn g2 sm" id="sp" type="button" aria-label="Previous step">‹</button><button class="btn o sm" id="splay" type="button">Pause</button><button class="btn g2 sm" id="sn" type="button" aria-label="Next step">›</button><div class="sdots" id="sdots" aria-hidden="true"></div></div>
+   <div id="epan" aria-live="polite"></div>
+  </div>
+ </div>
+</section>
+
+<section class="band dev" id="demo">
+ <div class="wrap">
+  <div class="head"><h2 data-t="hDemo">Try it: collect a member's dues</h2><p data-t="pDemo">This is how a collector works in the Welfare Society system. Pick a member, choose the unpaid months and print the receipt. Then try a month that is already paid.</p></div>
+  <div class="demo">
+   <div class="dcard">
+    <label for="dm" data-t="lMem">Member</label><select id="dm"></select>
+    <div class="dmeta" id="dmeta"></div>
+    <div class="months" id="mon" role="group" aria-label="Months"></div>
+    <div class="dmsg" id="dmsg" role="status"></div>
+    <button class="btn o" id="dgo" type="button">Collect</button>
+   </div>
+   <div id="dslip"></div>
+   <div class="dash" id="dash"></div>
+  </div>
+  <p class="note" data-t="nDm">Sample members and amounts. A simplified demo of the real system.</p>
+ </div>
+</section>
+
+<section class="band" id="why-nexus">
+ <div class="wrap">
+  <div class="head"><h2 data-t="hBa">Stop running your business from notebooks</h2><p data-t="pBa">Paper receipts, forgotten dues and month-end catch-up cost you time and money. Nexus IT closes those gaps.</p></div>
+  <div class="ba" id="ba"></div>
+ </div>
+</section>
+
+<section class="band dev" id="systems">
+ <div class="wrap">
+  <div class="head">
+   <h2 data-t="hSys">Ten systems. Buy only the one you need.</h2>
+   <p data-t="pSys">Each system is a separate product built for one industry, with its own accounting built in. The Welfare Society system is available now, the Restaurant system is in development, and the rest are coming soon. Tap any system to see what it includes.</p>
+  </div>
+  <div class="tools" role="group" aria-label="Filter systems">
+   <input id="q" type="search" placeholder="Search, e.g. payroll or rent" data-tp="qp" aria-label="Search systems">
+   <div id="chips" class="tools" style="margin:0"></div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="empty" data-t="empty">No system matches that search yet. Tell us what you need below.</p>
+ </div>
+</section>
+
+<section class="band" id="accounting">
+ <div class="wrap">
+  <div class="head"><h2 data-t="hAcc">Every system is a complete accounting solution</h2><p data-t="pAcc">No separate accounting software and no one re-typing receipts. Every bill, collection, salary and purchase posts itself to a double-entry ledger the moment it happens, so your profit, dues and cash are always current. Your books run on dedicated hosting for your business alone.</p></div>
+  <div class="chips scroll" id="fch" role="group" aria-label="Choose a system"></div>
+  <div id="flowbox"><svg id="flow" role="img" aria-label="Money from each system flowing into Nexus accounting on the customer's dedicated hosting and out as financial reports"></svg></div>
+  <p class="note" data-t="cap">Pick a system to see how its money flows into your books.</p>
+  <h3 data-t="hRq" style="margin-top:28px">What each report answers</h3><div class="rqs" id="rqs"></div>
+  <ul class="af" id="af"></ul>
+ </div>
+</section>
+
+<section class="band dev" id="devices">
+ <div class="wrap">
+  <div class="head">
+   <h2 data-t="hDev">Build your setup</h2>
+   <p data-t="pDev">No expensive POS terminals or servers. Go Android only, mix office PCs with Android devices, or stay on PCs. Pick a plan, adjust the devices and see how a printed slip will look.</p>
+  </div>
+  <div class="cfg">
+   <div>
+    <fieldset><legend data-t="lSys">Which system?</legend>
+     <select id="cs" aria-label="System"></select>
+    </fieldset>
+    <fieldset><legend data-t="lPlan">Plan</legend><div class="opts" id="opl"></div></fieldset>
+    <fieldset><legend data-t="lDev">Devices</legend><div class="cnt" id="cnt"></div></fieldset>
+    <fieldset><legend data-t="lPr">Printer</legend><div class="opts" id="op"></div></fieldset>
+   </div>
+   <div class="out" aria-live="polite">
+    <h3 id="sumh">Your setup</h3>
+    <ul id="sum"></ul>
+    <div id="slipbox"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="custom">
+ <div class="wrap cu">
+  <div>
+   <div class="head" style="margin-bottom:22px"><h2 data-t="hCu">Make it yours</h2><p data-t="pCu">Every business works a little differently. Put your own logo on the app, and ask us for the extra functions your team needs.</p></div>
+   <div class="cuc">
+    <div class="box">
+     <h3 data-t="hLogo">Your logo on the app</h3>
+     <p data-t="pLogo">Your staff and members see your name and logo every time they open the app. Try it here.</p>
+     <label for="bnm" data-t="lNm">Business name</label>
+     <input id="bnm" type="text" autocomplete="organization" placeholder="Green Valley Welfare Society" data-tp="bnmP">
+     <label class="up"><input type="file" id="blg" accept="image/png,image/jpeg,image/webp,image/svg+xml"><span data-t="lLg">Upload your logo</span></label>
+     <div class="sw" id="bsw" role="group" aria-label="Brand colour"></div>
+     <p class="note" id="nlg" style="text-align:left;margin:0" data-t="nLg">Preview only. Your logo stays on your device.</p>
+    </div>
+    <div class="box">
+     <h3 data-t="hFn">Custom functions</h3>
+     <p data-t="pFn">Need a report, approval step or feature that is not in the standard system? We build it for you. Custom functions are quoted and charged separately.</p>
+     <ol class="cst" id="cst"></ol>
+     <div><button class="btn o" id="cuq" data-t="bCu">Request a custom function</button></div>
+    </div>
+   </div>
+  </div>
+  <div><div class="phone" id="ph2"></div><p class="note" data-t="sampleS">Sample screens</p></div>
+ </div>
+</section>
+
+<section class="band dev" id="pricing">
+ <div class="wrap">
+  <div class="head"><h2 data-t="hPr">Pay only for the system you need</h2><p data-t="pPr">Each system is priced on its own, by the size of your business. Early partners get launch pricing.</p></div>
+  <div class="pg">
+   <div class="pt" id="pt"></div>
+   <div class="inc"><h3 data-t="hInc">Every system includes</h3><ul class="af" id="inc"></ul><h3 data-t="hExt" style="margin-top:24px">Optional extras</h3><ul class="af ext" id="ext"></ul></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="how">
+ <div class="wrap">
+  <div class="head"><h2 data-t="hHow">Built for how local businesses really work</h2></div>
+  <div class="why" id="why"></div>
+  <div class="steps" id="steps"></div>
+ </div>
+</section>
+
+<section class="band dev" id="faq">
+ <div class="wrap fq">
+  <div><h2 data-t="hFaq">Questions before you start</h2><p data-t="pFaq">Short answers on devices, printers and plans. Ask us anything else in the form below.</p></div>
+  <div class="faq" id="faql"></div>
+ </div>
+</section>
+
+<section class="band contact" id="contact">
+ <div class="wrap">
+  <div>
+   <h2 data-t="hCon">Let's get your business running on Nexus IT</h2>
+   <p data-t="pCon">Welfare societies can start today. For other industries, tell us what you run and we will let you know the moment your system is ready, with launch pricing for early partners.</p>
+  </div>
+  <form id="f" novalidate>
+   <label><span data-t="fN">Your name</span><input id="fn" name="name" required autocomplete="name"></label>
+   <label><span data-t="fC">Phone or email</span><input id="fc" name="contact" required autocomplete="email"></label>
+   <label><span data-t="fB">Business name</span><input id="fb" name="business" autocomplete="organization"></label>
+   <label><span data-t="fS">System</span><select id="fs" name="system"></select></label>
+   <label class="full"><span data-t="fM">What do you need?</span><textarea id="fm" name="message" placeholder="Number of branches, staff, devices…" data-tp="fMp"></textarea></label>
+   <label class="ck full"><input type="checkbox" id="fx"><span data-t="fX">I need custom functions (charged separately)</span></label>
+   <label class="ck full"><input type="checkbox" id="fl"><span data-t="fL">Put my logo on the app</span></label>
+   <div class="full"><button class="btn o" type="submit" data-t="bSend">Send</button></div>
+   <div class="full" id="ok" role="status"></div>
+  </form>
+ </div>
+</section>
+
+<footer><div class="wrap"><span>© <span id="yr"></span> Nexus IT. <span data-t="ft1">Business management systems.</span></span><span data-t="ft2">Android · Desktop · Thermal printing</span></div></footer>
+
+<dialog id="dlg" aria-labelledby="dt">
+ <div class="dh"><div class="ic" id="di"></div><div><h3 id="dt" style="font-size:24px"></h3><p id="dw" style="color:#eaf6ff;margin-top:4px"></p><span id="dst" style="display:inline-block;margin-top:8px"></span></div><button class="x" id="dx" aria-label="Close">×</button></div>
+ <div class="db">
+  <div><b id="dF">Planned features</b><ul id="dl" style="margin-top:8px"></ul></div>
+  <div><b data-t="dR">Runs on</b><div class="kv" id="dk" style="margin-top:8px"></div></div>
+  <p id="dp" style="color:var(--soft)"></p>
+  <div><button class="btn o" id="da">Get a quote</button></div>
+ </div>
+</dialog>
+
+<script>
+{
+const I={ // tiny icon paths, 32px grid
+ home:'<path d="M5 15 16 6l11 9v12H5z" fill="#4fb3e8"/><path d="M13 27v-7h6v7" fill="#10223a"/><rect x="9" y="16" width="4" height="4" fill="#fff"/><rect x="19" y="16" width="4" height="4" fill="#fff"/>',
+ truck:'<rect x="3" y="9" width="16" height="12" rx="2" fill="#4fb3e8"/><path d="M19 13h5l4 4v4h-9z" fill="#10223a"/><circle cx="9" cy="23" r="3" fill="#ff7a1a"/><circle cx="23" cy="23" r="3" fill="#ff7a1a"/>',
+ cap:'<path d="M16 6 2 13l14 7 14-7z" fill="#10223a"/><path d="M8 16v6c4 4 12 4 16 0v-6l-8 4z" fill="#4fb3e8"/><path d="M28 14v7" stroke="#ff7a1a" stroke-width="2.4" stroke-linecap="round"/>',
+ crane:'<path d="M8 28V6h3v22z" fill="#10223a"/><path d="M8 6h20v3H8z" fill="#ff7a1a"/><path d="M24 9v7" stroke="#10223a" stroke-width="1.5"/><rect x="20" y="16" width="8" height="6" fill="#4fb3e8"/><rect x="4" y="26" width="12" height="3" fill="#10223a"/>',
+ pot:'<path d="M6 13h20v9a5 5 0 0 1-5 5H11a5 5 0 0 1-5-5z" fill="#4fb3e8"/><rect x="3" y="12" width="26" height="3" rx="1.5" fill="#10223a"/><path d="M12 9c0-2 2-2 2-4M18 9c0-2 2-2 2-4" stroke="#ff7a1a" stroke-width="2" stroke-linecap="round" fill="none"/>',
+ heart:'<path d="M16 26S5 19 5 12a5.5 5.5 0 0 1 11-1 5.5 5.5 0 0 1 11 1c0 7-11 14-11 14z" fill="#ff7a1a"/><path d="M3 22h7l4 3h9" stroke="#10223a" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
+ cross:'<rect x="4" y="4" width="24" height="24" rx="6" fill="#4fb3e8"/><path d="M13 9h6v4h4v6h-4v4h-6v-4H9v-6h4z" fill="#fff"/>',
+ bus:'<rect x="5" y="4" width="22" height="20" rx="4" fill="#4fb3e8"/><rect x="8" y="8" width="16" height="7" rx="1" fill="#fff"/><circle cx="10" cy="19" r="1.8" fill="#10223a"/><circle cx="22" cy="19" r="1.8" fill="#10223a"/><rect x="7" y="24" width="4" height="4" fill="#10223a"/><rect x="21" y="24" width="4" height="4" fill="#10223a"/>',
+ fac:'<path d="M3 28V14l7 4v-4l7 4v-4l7 4V5h5v23z" fill="#4fb3e8"/><rect x="7" y="21" width="4" height="3" fill="#fff"/><rect x="15" y="21" width="4" height="3" fill="#fff"/><rect x="24" y="5" width="5" height="3" fill="#ff7a1a"/>',
+ brief:'<rect x="3" y="10" width="26" height="17" rx="3" fill="#4fb3e8"/><path d="M11 10V7a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v3" stroke="#10223a" stroke-width="2.4" fill="none"/><rect x="3" y="16" width="26" height="3" fill="#10223a"/><rect x="14" y="15" width="4" height="5" rx="1" fill="#ff7a1a"/>'};
+const ico=(k,s=32)=>`<svg width="${s}" height="${s}" viewBox="0 0 32 32" aria-hidden="true">${I[k]}</svg>`;
+
+// Bangla strings for static text marked data-t / data-tp (English stays in the HTML)
+const BN={nSys:'সিস্টেম',nDev:'ডিভাইস',nHow:'কীভাবে কাজ করি',nCon:'যোগাযোগ',nDemo:'ডেমো',bHowW:'কীভাবে কাজ করে দেখুন',hEco:'ওয়েলফেয়ার সোসাইটি সিস্টেম কীভাবে কাজ করে',pEco:'প্রতিটি সিস্টেমের অ্যাপগুলো একসাথে কাজ করে একটি সার্ভারে, যা শুধু আপনার ব্যবসার। একটি সিস্টেম বেছে নিন, একটি লেনদেনের শুরু থেকে শেষ পর্যন্ত পথ দেখুন, অথবা যেকোনো অ্যাপে চাপ দিয়ে দেখুন সেটি কী করে।',hDemo:'নিজে চেষ্টা করুন: সদস্যের বকেয়া আদায়',pDemo:'ওয়েলফেয়ার সোসাইটি সিস্টেমে একজন কালেক্টর এভাবেই কাজ করেন। একজন সদস্য বেছে নিন, বকেয়া মাসগুলো বাছুন এবং রসিদ প্রিন্ট করুন। তারপর আগেই পরিশোধিত একটি মাস বেছে দেখুন।',lMem:'সদস্য',nDm:'নমুনা সদস্য ও অঙ্ক। আসল সিস্টেমের একটি সরল ডেমো।',hRq:'প্রতিটি রিপোর্ট কী জানায়',liveP:'ওয়েলফেয়ার সোসাইটি সিস্টেম এখনই পাওয়া যাচ্ছে',tLive:'এখনই পাওয়া যাচ্ছে',tDev:'তৈরি হচ্ছে',hNow:'ওয়েলফেয়ার সোসাইটি সিস্টেম',pNow:'চারটি অ্যাপ, একটি সার্ভার, যা শুধু আপনার সমিতির: অফিস ডেস্কটপ অ্যাপ, দরজায় রসিদ প্রিন্ট করা কালেক্টর অ্যাপ, অনলাইন পেমেন্টসহ সদস্য অ্যাপ, আর সদস্য পোর্টালসহ আপনার নিজস্ব ওয়েবসাইট।',bQuote:'কোটেশন নিন',bAll:'সব ফিচার দেখুন',sampleS:'নমুনা স্ক্রিন',pNx:'এখন তৈরি হচ্ছে: POS ও অনলাইন অর্ডার, কিচেন প্রসেসিং, রেসিপি খরচ, রাইডার অ্যাপ ও শাখাভিত্তিক হিসাব, এক সিস্টেমে।',bNx:'চালু হলে আমাকে জানান',hCu:'আপনার মতো করে সাজিয়ে নিন',pCu:'প্রতিটি ব্যবসা একটু আলাদাভাবে চলে। অ্যাপে আপনার নিজের লোগো দিন, আর আপনার টিমের দরকারি বাড়তি ফাংশন আমাদের কাছে চেয়ে নিন।',hLogo:'অ্যাপে আপনার লোগো',pLogo:'আপনার কর্মী ও সদস্যরা অ্যাপ খুললেই আপনার নাম ও লোগো দেখবেন। এখানে চেষ্টা করে দেখুন।',lNm:'প্রতিষ্ঠানের নাম',bnmP:'গ্রিন ভ্যালি কল্যাণ সমিতি',lLg:'আপনার লোগো আপলোড করুন',nLg:'শুধু প্রিভিউ। আপনার লোগো আপনার ডিভাইসেই থাকে।',hFn:'কাস্টম ফাংশন',pFn:'স্ট্যান্ডার্ড সিস্টেমে নেই এমন রিপোর্ট, অনুমোদনের ধাপ বা ফিচার দরকার? আমরা তৈরি করে দেব। কাস্টম ফাংশনের জন্য আলাদা কোটেশন ও চার্জ প্রযোজ্য।',bCu:'কাস্টম ফাংশনের অনুরোধ করুন',hExt:'ঐচ্ছিক বাড়তি সুবিধা',fX:'আমার কাস্টম ফাংশন দরকার (আলাদা চার্জ)',fL:'অ্যাপে আমার লোগো দিন',bSend:'পাঠান',nPr:'মূল্য',hPr:'যে সিস্টেম দরকার, শুধু তার জন্যই খরচ',pPr:'প্রতিটি সিস্টেমের দাম আলাদা, আপনার ব্যবসার আকার অনুযায়ী। শুরুর পার্টনাররা পাবেন লঞ্চ-মূল্য।',hInc:'প্রতিটি সিস্টেমে যা থাকছে',nAcc:'হিসাব',hBa:'খাতা-কলমে ব্যবসা চালানো বন্ধ করুন',pBa:'কাগজের রসিদ, ভুলে যাওয়া বকেয়া আর মাসশেষের হিসাব মেলানো আপনার সময় ও টাকা দুটোই নষ্ট করে। নেক্সাস আইটি এই ফাঁকগুলো বন্ধ করে।',hAcc:'প্রতিটি সিস্টেমই একটি পূর্ণাঙ্গ হিসাব সমাধান',pAcc:'আলাদা হিসাব সফটওয়্যার বা রসিদ আবার টাইপ করার ঝামেলা নেই। প্রতিটি বিল, কালেকশন, বেতন ও ক্রয় ঘটার সাথে সাথেই ডাবল-এন্ট্রি লেজারে উঠে যায়, তাই লাভ, বকেয়া ও নগদের হিসাব সবসময় হালনাগাদ থাকে। আপনার হিসাব চলে শুধু আপনার ব্যবসার জন্য নির্ধারিত ডেডিকেটেড হোস্টিংয়ে।',cap:'একটি সিস্টেম বেছে নিন, দেখুন তার টাকার হিসাব কীভাবে খাতায় ওঠে।',nFaq:'প্রশ্নোত্তর',hFaq:'শুরুর আগে আপনার প্রশ্ন',pFaq:'ডিভাইস, প্রিন্টার ও প্ল্যান নিয়ে সংক্ষিপ্ত উত্তর। অন্য কিছু জানতে নিচের ফর্মে লিখুন।',
+ h1:'ব্যবসা চালান, হিসাব রাখুন, সবই আপনার হাতের ফোনে',
+ lead:'নেক্সাস আইটির সিস্টেম প্রতিটি বিল, কালেকশন ও খরচ রেকর্ড করে, সাথে সাথে হিসাবের খাতায় তুলে দেয় এবং সেখানেই রসিদ প্রিন্ট করে। কাগজের খাতা নেই, মাসশেষে টাইপ করা নেই, আলাদা হিসাব সফটওয়্যারও লাগবে না। শুধু অ্যান্ড্রয়েডে, অথবা অ্যান্ড্রয়েড ও অফিসের পিসি একসাথে চালান।',
+ bExp:'আমাদের সিস্টেম দেখুন',bReq:'আমাদের সাথে কথা বলুন',
+ f1:'১০',f1s:'খাতভিত্তিক সিস্টেম, আলাদাভাবে বিক্রি',f4:'হিসাব',f4s:'প্রতিটি সিস্টেমে বিল্ট-ইন',f2:'অ্যান্ড্রয়েড',f2s:'একা বা পিসির সাথে হাইব্রিড',f3:'৫৮ / ৮০ মিমি',f3s:'থার্মাল প্রিন্টার সাপোর্ট',
+ sMc:'মাসিক কালেকশন',sCol:'আদায়',sUn:'ইউনিট',sDue:'বকেয়া',sNb:'নতুন বিল',sR1:'ফ্ল্যাট B-4 ভাড়া',sR2:'সার্ভিস চার্জ',sR3:'পানির বিল',sTot:'মোট',sPr:'রসিদ প্রিন্ট',
+ sWd:'ডেস্কটপ অ্যাপ',sAa:'যেকোনো অ্যান্ড্রয়েড',sTp:'থার্মাল প্রিন্টার',
+ hSys:'দশটি সিস্টেম। শুধু যেটি দরকার, সেটিই কিনুন।',
+ pSys:'প্রতিটি সিস্টেম একটি নির্দিষ্ট খাতের জন্য আলাদা পণ্য, যার ভেতরেই হিসাব-ব্যবস্থা রয়েছে। ওয়েলফেয়ার সোসাইটি সিস্টেম এখনই পাওয়া যাচ্ছে, রেস্টুরেন্ট সিস্টেম তৈরি হচ্ছে, আর বাকিগুলো শীঘ্রই আসছে। যেকোনো সিস্টেমে চাপ দিয়ে দেখুন কী কী আছে।',
+ qp:'খুঁজুন, যেমন বেতন বা ভাড়া',empty:'এই খোঁজের সাথে মেলে এমন সিস্টেম এখনো নেই। নিচে আপনার প্রয়োজন জানান।',
+ hDev:'আপনার সেটআপ সাজান',pDev:'দামি POS টার্মিনাল বা সার্ভার লাগবে না। শুধু অ্যান্ড্রয়েড, অফিসের পিসি ও অ্যান্ড্রয়েড মিলিয়ে, অথবা শুধু পিসিতে চালান। একটি প্ল্যান বেছে নিন, ডিভাইস ঠিক করুন, আর দেখুন প্রিন্ট করা রসিদ কেমন হবে।',
+ lSys:'কোন সিস্টেম?',lPlan:'প্ল্যান',lDev:'ডিভাইস',lPr:'প্রিন্টার',
+ hHow:'স্থানীয় ব্যবসা যেভাবে চলে, সেভাবেই তৈরি',
+ hCon:'চলুন, আপনার ব্যবসা নেক্সাস আইটিতে চালু করি',pCon:'কল্যাণ সমিতিগুলো আজই শুরু করতে পারে। অন্য খাতের জন্য আপনার ব্যবসার কথা জানান, আপনার সিস্টেম প্রস্তুত হলেই আমরা জানাব, শুরুর পার্টনারদের জন্য থাকবে লঞ্চ-মূল্য।',
+ fN:'আপনার নাম',fC:'ফোন বা ইমেইল',fB:'প্রতিষ্ঠানের নাম',fS:'সিস্টেম',fM:'আপনার কী দরকার?',fMp:'শাখা, কর্মী, ডিভাইসের সংখ্যা…',
+ ft1:'ব্যবসা ব্যবস্থাপনা সিস্টেম।',ft2:'অ্যান্ড্রয়েড · ডেস্কটপ · থার্মাল প্রিন্টিং',dF:'পরিকল্পিত ফিচার',dR:'যেসব ডিভাইসে চলে'};
+
+const S=[
+ {n:'Property & Apartment Management',k:'Property',in:["+Rent", "+Service charges", "+Utility bills", "-Maintenance"],ic:'home',g:'Property & build',w:'For apartment complexes, housing societies, residential buildings and landlords.',
+  f:['Flat, tenant and owner management','Monthly rent and service-charge collection','Utility bills and meter readings','Security guard and maintenance staff apps','Maintenance requests and work orders','Building-wise income and expenditure','Owner and tenant portals'],p:'Monthly subscription per building or apartment unit.',
+  r:['RENT RECEIPT','Flat B-4, Tower 2',[['Rent, Dec','15,000'],['Service charge','2,500'],['Water','950']],'18,450'],
+  bn:{n:'প্রপার্টি ও অ্যাপার্টমেন্ট ম্যানেজমেন্ট',k:'প্রপার্টি',in:["+ভাড়া", "+সার্ভিস চার্জ", "+ইউটিলিটি বিল", "-মেইনটেন্যান্স"],w:'অ্যাপার্টমেন্ট কমপ্লেক্স, হাউজিং সোসাইটি, আবাসিক ভবন ও বাড়িওয়ালাদের জন্য।',
+  f:['ফ্ল্যাট, ভাড়াটিয়া ও মালিক ব্যবস্থাপনা','মাসিক ভাড়া ও সার্ভিস চার্জ আদায়','ইউটিলিটি বিল ও মিটার রিডিং','সিকিউরিটি গার্ড ও মেইনটেন্যান্স স্টাফ অ্যাপ','মেইনটেন্যান্স অনুরোধ ও ওয়ার্ক অর্ডার','ভবনভিত্তিক আয় ও ব্যয়','মালিক ও ভাড়াটিয়া পোর্টাল'],p:'প্রতি ভবন বা অ্যাপার্টমেন্ট ইউনিট অনুযায়ী মাসিক সাবস্ক্রিপশন।',
+  r:['ভাড়ার রসিদ','ফ্ল্যাট B-4, টাওয়ার 2',[['ভাড়া, ডিসেম্বর','15,000'],['সার্ভিস চার্জ','2,500'],['পানি','950']],'18,450']}},
+ {n:'Wholesale & Distribution',k:'Wholesale',in:["+Retailer sales", "+Collections", "-Supplier purchases", "-Delivery costs"],ic:'truck',g:'Trade & food',w:'For wholesalers, distributors and FMCG supply businesses.',
+  f:['Distributor and retailer accounts','Sales representative mobile app','Retailer orders and delivery management','Warehouse and inventory management','Credit sales and outstanding balances','Collection agents and payment receipts','Vehicle and delivery tracking','Supplier and bank reconciliation'],p:'Subscription per company, warehouse or branch.',
+  r:['DELIVERY CHALLAN','Retailer: Rahman Store',[['Soap 48 pcs','2,880'],['Oil 5L x 6','5,340'],['Previous due','1,200']],'9,420'],
+  bn:{n:'হোলসেল ও ডিস্ট্রিবিউশন ম্যানেজমেন্ট',k:'হোলসেল',in:["+রিটেইলার বিক্রি", "+কালেকশন", "-সাপ্লায়ার ক্রয়", "-ডেলিভারি খরচ"],w:'হোলসেলার, ডিস্ট্রিবিউটর ও FMCG সরবরাহ ব্যবসার জন্য।',
+  f:['ডিস্ট্রিবিউটর ও রিটেইলার অ্যাকাউন্ট','সেলস রিপ্রেজেন্টেটিভদের মোবাইল অ্যাপ','রিটেইলার অর্ডার ও ডেলিভারি ব্যবস্থাপনা','গুদাম ও ইনভেন্টরি ব্যবস্থাপনা','বাকি বিক্রয় ও বকেয়া হিসাব','কালেকশন এজেন্ট ও পেমেন্ট রসিদ','গাড়ি ও ডেলিভারি ট্র্যাকিং','সাপ্লায়ার ও ব্যাংক রিকনসিলিয়েশন'],p:'প্রতি কোম্পানি, গুদাম বা শাখা অনুযায়ী সাবস্ক্রিপশন।',
+  r:['ডেলিভারি চালান','রিটেইলার: রহমান স্টোর',[['সাবান 48 পিস','2,880'],['তেল 5লি x 6','5,340'],['আগের বকেয়া','1,200']],'9,420']}},
+ {n:'School, College & Coaching',k:'School',in:["+Tuition fees", "+Admission fees", "-Teacher salaries", "-Transport costs"],ic:'cap',g:'Service & care',w:'For schools, colleges and coaching centres.',
+  f:['Student and guardian database','Monthly tuition and admission fees','Teacher attendance and payroll','Examination and result management','Transport and bus management','Student and guardian apps','Automated fee reminders','Institution accounting and financial statements'],p:'Monthly subscription based on student count.',
+  r:['FEE RECEIPT','Class 8, Roll 14',[['Tuition, Dec','3,500'],['Exam fee','800'],['Transport','1,200']],'5,500'],
+  bn:{n:'স্কুল, কলেজ ও কোচিং ম্যানেজমেন্ট',k:'স্কুল',in:["+টিউশন ফি", "+ভর্তি ফি", "-শিক্ষকের বেতন", "-পরিবহন খরচ"],w:'স্কুল, কলেজ ও কোচিং সেন্টারের জন্য।',
+  f:['শিক্ষার্থী ও অভিভাবক ডেটাবেস','মাসিক বেতন ও ভর্তি ফি','শিক্ষক হাজিরা ও বেতন','পরীক্ষা ও ফলাফল ব্যবস্থাপনা','পরিবহন ও বাস ব্যবস্থাপনা','শিক্ষার্থী ও অভিভাবক অ্যাপ','স্বয়ংক্রিয় ফি রিমাইন্ডার','প্রতিষ্ঠানের হিসাব ও আর্থিক বিবরণী'],p:'শিক্ষার্থী সংখ্যা অনুযায়ী মাসিক সাবস্ক্রিপশন।',
+  r:['ফি রসিদ','শ্রেণি 8, রোল 14',[['বেতন, ডিসেম্বর','3,500'],['পরীক্ষা ফি','800'],['পরিবহন','1,200']],'5,500']}},
+ {n:'Construction & Real Estate',k:'Construction',in:["+Installments", "+Bookings", "-Contractor bills", "-Materials"],ic:'crane',g:'Property & build',w:'For developers, contractors and property development companies.',
+  f:['Project and land management','Flat and plot booking','Installment collection','Customer and investor accounts','Contractor and subcontractor payments','Material procurement and stock','Project-wise budgets and actual costs','Construction progress reporting'],p:'Subscription per project or developer.',
+  r:['INSTALLMENT RECEIPT','Project Green View, Flat 5A',[['Installment 7 of 24','1,25,000'],['Late fee','0']],'1,25,000'],
+  bn:{n:'কনস্ট্রাকশন ও রিয়েল এস্টেট ম্যানেজমেন্ট',k:'কনস্ট্রাকশন',in:["+কিস্তি", "+বুকিং", "-ঠিকাদারের বিল", "-নির্মাণসামগ্রী"],w:'ডেভেলপার, ঠিকাদার ও প্রপার্টি ডেভেলপমেন্ট কোম্পানির জন্য।',
+  f:['প্রকল্প ও জমি ব্যবস্থাপনা','ফ্ল্যাট ও প্লট বুকিং','কিস্তি আদায়','গ্রাহক ও বিনিয়োগকারী অ্যাকাউন্ট','ঠিকাদার ও সাব-কন্ট্রাক্টর পেমেন্ট','নির্মাণসামগ্রী ক্রয় ও স্টক','প্রকল্পভিত্তিক বাজেট ও প্রকৃত খরচ','নির্মাণ অগ্রগতির রিপোর্ট'],p:'প্রতি প্রকল্প বা ডেভেলপার অনুযায়ী সাবস্ক্রিপশন।',
+  r:['কিস্তির রসিদ','গ্রিন ভিউ প্রকল্প, ফ্ল্যাট 5A',[['কিস্তি 24টির মধ্যে 7ম','1,25,000'],['বিলম্ব ফি','0']],'1,25,000']}},
+ {n:'Restaurant & Cloud Kitchen',k:'Restaurant',in:["+POS sales", "+Online orders", "-Ingredients", "-Staff payroll"],ic:'pot',g:'Trade & food',w:'For restaurants, food chains and cloud kitchens.',
+  f:['POS and online order management','Kitchen order processing','Ingredient and raw material inventory','Recipe costing and food wastage','Supplier and purchase management','Delivery rider app','Branch-wise accounting','Employee attendance and payroll','Daily sales and profitability'],p:'Monthly subscription per outlet.',
+  r:['TABLE 4','Order #1042',[['2 x Chicken biryani','640'],['1 x Borhani','90'],['VAT 5%','37']],'767'],
+  bn:{n:'রেস্টুরেন্ট ও ক্লাউড কিচেন ম্যানেজমেন্ট',k:'রেস্টুরেন্ট',in:["+POS বিক্রি", "+অনলাইন অর্ডার", "-উপকরণ", "-কর্মীদের বেতন"],w:'রেস্টুরেন্ট, ফুড চেইন ও ক্লাউড কিচেনের জন্য।',
+  f:['POS ও অনলাইন অর্ডার ব্যবস্থাপনা','কিচেন অর্ডার প্রসেসিং','উপকরণ ও কাঁচামালের ইনভেন্টরি','রেসিপি খরচ ও খাবার অপচয়','সাপ্লায়ার ও ক্রয় ব্যবস্থাপনা','ডেলিভারি রাইডার অ্যাপ','শাখাভিত্তিক হিসাব','কর্মীদের হাজিরা ও বেতন','দৈনিক বিক্রি ও লাভ'],p:'প্রতি আউটলেট অনুযায়ী মাসিক সাবস্ক্রিপশন।',
+  r:['টেবিল 4','অর্ডার #1042',[['2 x চিকেন বিরিয়ানি','640'],['1 x বোরহানি','90'],['ভ্যাট 5%','37']],'767']}},
+ {n:'Welfare Society & NGO',k:'Welfare',in:["+Donations", "+Member subscriptions", "-Project spending", "-Relief distribution"],ic:'heart',g:'Service & care',w:'For welfare societies, charities, NGOs and community associations.',
+  f:['Member, flat, holding and road register','Monthly subscription collection with receipt numbers','Collector app: offline collection and Bluetooth receipt printing','Member app: dues by month, online payment, PDF receipts','Office desktop app that works offline and syncs every 30 seconds','Website and member portal, edited from the office','Monthly due-reminder SMS','Salary sheets, staff records and ID cards','Yearly budget, cash book and monthly balances','Donation and project funds','Audit log, backups and role-based access'],p:'Annual organisational licence or subscription.',
+  r:['DONATION RECEIPT','Member ID 0231',[['Monthly subscription','500'],['Winter relief fund','2,000']],'2,500'],
+  bn:{n:'ওয়েলফেয়ার সোসাইটি ও এনজিও ম্যানেজমেন্ট',k:'ওয়েলফেয়ার',in:["+অনুদান", "+সদস্য চাঁদা", "-প্রকল্প ব্যয়", "-ত্রাণ বিতরণ"],w:'কল্যাণ সমিতি, দাতব্য প্রতিষ্ঠান, এনজিও ও কমিউনিটি সংগঠনের জন্য।',
+  f:['সদস্য, ফ্ল্যাট, হোল্ডিং ও রোডের রেজিস্টার','রসিদ নম্বরসহ মাসিক চাঁদা আদায়','কালেক্টর অ্যাপ: অফলাইন কালেকশন ও ব্লুটুথ রসিদ প্রিন্ট','সদস্য অ্যাপ: মাসভিত্তিক বকেয়া, অনলাইন পেমেন্ট, PDF রসিদ','অফলাইনেও চলা অফিস ডেস্কটপ অ্যাপ, প্রতি ৩০ সেকেন্ডে সিঙ্ক','ওয়েবসাইট ও সদস্য পোর্টাল, অফিস থেকে এডিট','মাসিক বকেয়া রিমাইন্ডার SMS','বেতন শিট, স্টাফ রেকর্ড ও আইডি কার্ড','বার্ষিক বাজেট, ক্যাশবুক ও মাসিক ব্যালান্স','অনুদান ও প্রকল্প তহবিল','অডিট লগ, ব্যাকআপ ও রোলভিত্তিক অ্যাক্সেস'],p:'বার্ষিক প্রাতিষ্ঠানিক লাইসেন্স বা সাবস্ক্রিপশন।',
+  r:['অনুদানের রসিদ','সদস্য আইডি 0231',[['মাসিক চাঁদা','500'],['শীতবস্ত্র তহবিল','2,000']],'2,500']}},
+ {n:'Clinic & Diagnostic Center',k:'Clinic',in:["+Test billing", "+Pharmacy sales", "-Doctor commissions", "-Lab supplies"],ic:'cross',g:'Service & care',w:'For private clinics, diagnostic centres and medical practices.',
+  f:['Patient registration and appointments','Doctor schedules and commissions','Diagnostic test billing','Laboratory workflow','Pharmacy inventory','Patient payment tracking','Employee payroll','Daily cash and bank reconciliation','Branch-wise financial reports'],p:'Subscription per clinic or diagnostic branch.',
+  r:['TEST INVOICE','Patient ID P-8812',[['CBC','400'],['Lipid profile','1,200'],['Discount','-160']],'1,440'],
+  bn:{n:'ক্লিনিক ও ডায়াগনস্টিক সেন্টার ম্যানেজমেন্ট',k:'ক্লিনিক',in:["+টেস্ট বিল", "+ফার্মেসি বিক্রি", "-ডাক্তার কমিশন", "-ল্যাব সামগ্রী"],w:'প্রাইভেট ক্লিনিক, ডায়াগনস্টিক সেন্টার ও চিকিৎসা প্রতিষ্ঠানের জন্য।',
+  f:['রোগী নিবন্ধন ও অ্যাপয়েন্টমেন্ট','ডাক্তারের সময়সূচি ও কমিশন','ডায়াগনস্টিক টেস্ট বিলিং','ল্যাবরেটরি ওয়ার্কফ্লো','ফার্মেসি ইনভেন্টরি','রোগীর পেমেন্ট ট্র্যাকিং','কর্মীদের বেতন','দৈনিক নগদ ও ব্যাংক রিকনসিলিয়েশন','শাখাভিত্তিক আর্থিক রিপোর্ট'],p:'প্রতি ক্লিনিক বা ডায়াগনস্টিক শাখা অনুযায়ী সাবস্ক্রিপশন।',
+  r:['টেস্ট ইনভয়েস','রোগী আইডি P-8812',[['CBC','400'],['লিপিড প্রোফাইল','1,200'],['ছাড়','-160']],'1,440']}},
+ {n:'Transport & Fleet',k:'Transport',in:["+Tickets", "+Freight", "-Fuel", "-Driver pay"],ic:'bus',g:'Operations',w:'For bus operators, logistics companies and transport associations.',
+  f:['Vehicle and driver management','Trip scheduling','Driver mobile app','Fuel and maintenance expenses','Ticket and freight collection','Vehicle-wise profit and loss','Driver salary and commission','Route-wise income reports','Vehicle document expiry alerts'],p:'Subscription per vehicle or fleet.',
+  r:['TICKET','Dhaka to Sylhet, 7:30 AM',[['Seat C3','650'],['Seat C4','650']],'1,300'],
+  bn:{n:'পরিবহন ও ফ্লিট ম্যানেজমেন্ট',k:'পরিবহন',in:["+টিকিট", "+মালামাল ভাড়া", "-জ্বালানি", "-চালকের বেতন"],w:'বাস অপারেটর, লজিস্টিক কোম্পানি ও পরিবহন সমিতির জন্য।',
+  f:['গাড়ি ও চালক ব্যবস্থাপনা','ট্রিপ শিডিউলিং','চালকের মোবাইল অ্যাপ','জ্বালানি ও মেরামত খরচ','টিকিট ও ভাড়া আদায়','গাড়িভিত্তিক লাভ-ক্ষতি','চালকের বেতন ও কমিশন','রুটভিত্তিক আয়ের রিপোর্ট','গাড়ির কাগজপত্রের মেয়াদ শেষের সতর্কতা'],p:'প্রতি গাড়ি বা ফ্লিট অনুযায়ী সাবস্ক্রিপশন।',
+  r:['টিকিট','ঢাকা থেকে সিলেট, সকাল 7:30',[['সিট C3','650'],['সিট C4','650']],'1,300']}},
+ {n:'Manufacturing & Factory',k:'Factory',in:["+Product sales", "-Raw materials", "-Production costs", "-Worker payroll"],ic:'fac',g:'Operations',w:'For small and medium factories.',
+  f:['Raw material inventory','Purchase and supplier management','Production orders','Bill of materials (BOM)','Production-stage tracking','Wastage and quality control','Finished goods inventory','Worker attendance and payroll','Manufacturing cost accounting','Factory-wise profitability'],p:'Annual licence plus implementation.',
+  r:['STORE ISSUE SLIP','Production order PO-219',[['Cotton yarn 120 kg','—'],['Dye, blue 8 kg','—']],'Issued'],
+  bn:{n:'ম্যানুফ্যাকচারিং ও কারখানা ম্যানেজমেন্ট',k:'কারখানা',in:["+পণ্য বিক্রি", "-কাঁচামাল", "-উৎপাদন খরচ", "-শ্রমিকের বেতন"],w:'ছোট ও মাঝারি কারখানার জন্য।',
+  f:['কাঁচামালের ইনভেন্টরি','ক্রয় ও সাপ্লায়ার ব্যবস্থাপনা','প্রোডাকশন অর্ডার','বিল অব ম্যাটেরিয়ালস (BOM)','উৎপাদন ধাপ ট্র্যাকিং','অপচয় ও মান নিয়ন্ত্রণ','তৈরি পণ্যের ইনভেন্টরি','শ্রমিক হাজিরা ও বেতন','উৎপাদন খরচের হিসাব','কারখানাভিত্তিক লাভ'],p:'বার্ষিক লাইসেন্স ও ইমপ্লিমেন্টেশন ফি।',
+  r:['স্টোর ইস্যু স্লিপ','প্রোডাকশন অর্ডার PO-219',[['সুতি সুতা 120 কেজি','—'],['রং, নীল 8 কেজি','—']],'ইস্যুকৃত']}},
+ {n:'Agency & Professional Services',k:'Agency',in:["+Client invoices", "+Retainers", "-Freelancers", "-Staff salaries"],ic:'brief',g:'Operations',w:'For advertising agencies, IT companies, design studios, consultancies and service providers.',
+  f:['Client CRM','Project and task management','Employee timesheets','Client billing and recurring invoices','Project budgets','Staff salaries and freelancer payments','Client advance and outstanding tracking','Profitability per project','Subscription and retainer management'],p:'Monthly subscription based on employees and projects.',
+  r:['PAYMENT RECEIPT','Client: Orbit Foods',[['Retainer, Dec','40,000'],['Ad production','15,000']],'55,000'],
+  bn:{n:'এজেন্সি ও প্রফেশনাল সার্ভিস ম্যানেজমেন্ট',k:'এজেন্সি',in:["+ক্লায়েন্ট ইনভয়েস", "+রিটেইনার", "-ফ্রিল্যান্সার", "-কর্মীদের বেতন"],w:'বিজ্ঞাপনী সংস্থা, আইটি কোম্পানি, ডিজাইন স্টুডিও, কনসালট্যান্সি ও সেবাদাতাদের জন্য।',
+  f:['ক্লায়েন্ট CRM','প্রকল্প ও কাজ ব্যবস্থাপনা','কর্মীদের টাইমশিট','ক্লায়েন্ট বিলিং ও রেকারিং ইনভয়েস','প্রকল্প বাজেট','কর্মীদের বেতন ও ফ্রিল্যান্সার পেমেন্ট','ক্লায়েন্টের অগ্রিম ও বকেয়া ট্র্যাকিং','প্রকল্পভিত্তিক লাভ','সাবস্ক্রিপশন ও রিটেইনার ব্যবস্থাপনা'],p:'কর্মী ও প্রকল্প সংখ্যা অনুযায়ী মাসিক সাবস্ক্রিপশন।',
+  r:['পেমেন্ট রসিদ','ক্লায়েন্ট: অরবিট ফুডস',[['রিটেইনার, ডিসেম্বর','40,000'],['অ্যাড প্রোডাকশন','15,000']],'55,000']}}
+];
+const ST={4:'dev',5:'live'},stOf=i=>ST[i]||'soon',ORD={live:0,dev:1,soon:2};
+const SL={live:['Available now','এখনই পাওয়া যাচ্ছে'],dev:['In development','তৈরি হচ্ছে'],soon:['Coming soon','শীঘ্রই আসছে']};
+const D=[{id:'ph',t:'Android device',s:'Staff, counter, field work and collections',bt:'অ্যান্ড্রয়েড ডিভাইস',bs:'কর্মী, কাউন্টার, মাঠের কাজ ও কালেকশন'},{id:'pc',t:'Computer',s:'Office accounts and reports, native desktop app',bt:'কম্পিউটার',bs:'অফিসের হিসাব ও রিপোর্ট, নেটিভ ডেস্কটপ অ্যাপ'}];
+const PL=[{id:'and',t:'Android only',s:'Android devices only, no PC needed',bt:'শুধু অ্যান্ড্রয়েড',bs:'শুধু অ্যান্ড্রয়েড ডিভাইস, পিসি লাগবে না',c:{ph:3,pc:0}},
+ {id:'hyb',t:'Hybrid',s:'Office PCs + Android in the field',bt:'হাইব্রিড',bs:'অফিসে পিসি + মাঠে অ্যান্ড্রয়েড',c:{ph:3,pc:2}},
+ {id:'pcs',t:'PC only',s:'Native desktop app on office PCs',bt:'শুধু পিসি',bs:'অফিসের পিসিতে নেটিভ ডেস্কটপ অ্যাপ',c:{ph:0,pc:2}}];
+let C={...PL[0].c};
+const planOf=()=>{const a=C.ph;return a&&C.pc?'hyb':C.pc?'pcs':'and'};
+const P=[{id:'none',t:'No printer',s:'Share PDF / SMS',bt:'প্রিন্টার ছাড়া',bs:'PDF / SMS শেয়ার'},{id:'58',t:'58 mm thermal',s:'Bluetooth, pocket size',bt:'58 মিমি থার্মাল',bs:'ব্লুটুথ, পকেট সাইজ',w:220},{id:'80',t:'80 mm thermal',s:'USB, Wi-Fi or Bluetooth',bt:'80 মিমি থার্মাল',bs:'USB, Wi-Fi বা ব্লুটুথ',w:300}];
+const GB={'All':'সব','Property & build':'প্রপার্টি ও নির্মাণ','Trade & food':'ব্যবসা ও খাদ্য','Service & care':'সেবা ও যত্ন','Operations':'অপারেশন্স'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+
+let L='en';try{if(localStorage.getItem('nx-lang')=='bn')L='bn'}catch(e){}
+const bn=()=>L=='bn';
+const tr=(en,b)=>bn()?b:en;
+const num=x=>bn()?String(x).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]):String(x); // Bangla digits
+const sy=s=>bn()?{...s,...s.bn}:s;
+const dv=o=>({...o,t:num(tr(o.t,o.bt)),s:tr(o.s,o.bs)});
+
+// systems grid
+const badge=i=>{const k=stOf(i);return `<span class="tag ${k}">${tr(...SL[k])}</span>`};
+const G=['all','live','dev','soon'];let cur='all';
+const chips=()=>{$('chips').innerHTML=G.map(g=>`<button class="chip" aria-pressed="${g==cur}" data-g="${g}">${g=='all'?tr('All','সব'):tr(...SL[g])}</button>`).join('')};
+const draw=()=>{
+ const q=$('q').value.trim().toLowerCase();
+ const list=S.map((s,i)=>({s:sy(s),i})).filter(({i})=>cur=='all'||stOf(i)==cur).sort((a,b)=>ORD[stOf(a.i)]-ORD[stOf(b.i)]).filter(({s})=>(!q||(s.n+' '+s.w+' '+s.f.join(' ')).toLowerCase().includes(q)));
+ $('grid').innerHTML=list.map(({s,i})=>`<button class="sys" data-i="${i}"><span class="ic">${ico(s.ic)}</span><h3>${s.n}</h3><p>${s.w}</p><span class="meta">${badge(i)}<span class="more">${num(s.f.length)}${tr(' features →','টি ফিচার →')}</span></span></button>`).join('');
+ $('empty').style.display=list.length?'none':'block';
+};
+$('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;cur=b.dataset.g;chips();draw()};
+$('q').oninput=draw;
+
+// detail dialog
+const dlg=$('dlg');let open=0;
+const detail=()=>{const s=sy(S[open]);
+ $('di').innerHTML=ico(s.ic,36);$('dt').textContent=s.n;$('dw').textContent=s.w;
+ $('dl').innerHTML=s.f.map(x=>`<li>${x}</li>`).join('');
+ $('dk').innerHTML=(bn()?['যেকোনো অ্যান্ড্রয়েড ডিভাইস','পিসির নেটিভ ডেস্কটপ অ্যাপ','৫৮ / ৮০ মিমি থার্মাল প্রিন্টার','বিল্ট-ইন হিসাব']:['Any Android device','Native PC desktop app','58 / 80 mm thermal printer','Built-in accounting']).map(x=>`<span>${x}</span>`).join('');
+ $('dp').textContent=tr('Pricing model: ','মূল্য পদ্ধতি: ')+s.p;
+ const lv=stOf(open)=='live';$('dst').innerHTML=badge(open);$('dF').textContent=lv?tr('Features','ফিচার'):tr('Planned features','পরিকল্পিত ফিচার');$('da').textContent=lv?tr('Get a quote','কোটেশন নিন'):tr('Notify me when it launches','চালু হলে আমাকে জানান')};
+$('grid').onclick=e=>{const b=e.target.closest('.sys');if(!b)return;open=+b.dataset.i;detail();dlg.showModal()};
+$('dx').onclick=()=>dlg.close();
+dlg.onclick=e=>{if(e.target==dlg)dlg.close()};
+$('da').onclick=()=>{dlg.close();$('fs').value=open;location.hash='contact';$('fn').focus()};
+
+// configurator
+const checked=n=>document.querySelector(`[name=${n}]:checked`)?.value;
+const opts=(el,arr,name,def)=>{const v=checked(name)||def;$(el).innerHTML=arr.map(dv).map(o=>`<label class="opt"><input type="radio" name="${name}" value="${o.id}" ${o.id==v?'checked':''}><span><b>${o.t}</b><small>${o.s}</small></span></label>`).join('')};
+const selects=()=>{const a=$('cs').value||4,b=$('fs').value||0,o=S.map((s,i)=>`<option value="${i}">${sy(s).n}</option>`).join('');
+ $('cs').innerHTML=o;$('cs').value=a;$('fs').innerHTML=o+`<option value="x">${tr('Something else','অন্য কিছু')}</option>`;$('fs').value=b};
+const plans=()=>{$('opl').innerHTML=PL.map(dv).map(o=>`<label class="opt"><input type="radio" name="plan" value="${o.id}" ${o.id==planOf()?'checked':''}><span><b>${o.t}</b><small>${o.s}</small></span></label>`).join('')};
+const counts=()=>{$('cnt').innerHTML=D.map(dv).map(o=>`<div data-r="${o.id}"><span><b>${o.t}</b><small>${o.s}</small></span><button type="button" data-d="${o.id}" data-v="-1" aria-label="${tr('Remove','কমান')} ${o.t}">−</button><output aria-live="polite"></output><button type="button" data-d="${o.id}" data-v="1" aria-label="${tr('Add','যোগ করুন')} ${o.t}">+</button></div>`).join('');sync()};
+const sync=()=>{for(const r of $('cnt').children){const v=C[r.dataset.r];r.querySelector('output').textContent=num(v);r.classList.toggle('on',v>0)}
+ const pv=planOf();for(const i of document.getElementsByName('plan'))i.checked=i.value==pv};
+$('cnt').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const k=b.dataset.d,v=Math.min(99,Math.max(0,C[k]+ +b.dataset.v));
+ if(C.ph+C.pc-C[k]+v<1)return; // keep at least one device
+ C[k]=v;sync();cfg()};
+const cfg=()=>{
+ const s=sy(S[$('cs').value]),p=dv(P.find(x=>x.id==checked('prn'))),pl=dv(PL.find(x=>x.id==planOf()));
+ const d=dv(D.find(x=>x.id==(C.ph?'ph':'pc'))),and=C.ph;
+ const dl=D.map(dv).filter(o=>C[o.id]).map(o=>bn()?`${num(C[o.id])}টি ${o.t}: ${o.s}`:`${C[o.id]} × ${o.t}${C[o.id]>1?'s':''}: ${o.s}`);
+ $('sumh').textContent=s.n;
+ $('sum').innerHTML=(bn()?[`<b>প্ল্যান: ${pl.t}</b>`,...dl,'সব ডিভাইস আপনার ডেডিকেটেড সার্ভারের সাথে সিঙ্ক হয়',p.id=='none'?'রসিদ PDF বা SMS-এ পাঠানো হয়, প্রিন্টার লাগবে না':`একটি ${p.t} প্রিন্টারই যথেষ্ট`,and?'অ্যান্ড্রয়েড অ্যাপ অফলাইনেও চলে, নেট ফিরলে সিঙ্ক হয়':'অফিসের পিসিতে নেটিভ ডেস্কটপ অ্যাপ হিসেবে চলে']
+  :[`<b>Plan: ${pl.t}</b>`,...dl,'All devices sync with your dedicated server',p.id=='none'?'Receipts sent as PDF or SMS, no printer needed':`1 × ${p.t.toLowerCase()} printer is enough`,and?'Android apps work offline and sync when back online':'Runs as a native desktop app on your office PCs']).map(x=>`<li>${x}</li>`).join('');
+ if(p.id=='none'){$('slipbox').innerHTML=`<div class="noprint">${tr('Receipts are shared digitally. Add a thermal printer any time, no setup change.','রসিদ ডিজিটালি শেয়ার হয়। যেকোনো সময় থার্মাল প্রিন্টার যোগ করুন, সেটআপ বদলাতে হবে না।')}</div>`;return}
+ const [title,sub,lines,total]=s.r;
+ $('slipbox').innerHTML=`<div class="slip" style="width:min(100%,${p.w}px)"><div class="c"><b>NEXUS IT DEMO</b><br>${esc(num(title))}<br>${esc(num(sub))}</div><hr>${lines.map(([a,b])=>`<div class="l"><span>${esc(num(a))}</span><span>${esc(num(b))}</span></div>`).join('')}<hr><div class="l"><b>${tr('TOTAL ৳','মোট ৳')}</b><b>${esc(num(total))}</b></div><hr><div class="c">${tr('Thank you','ধন্যবাদ')}<br>${esc(tr('Printed via '+d.t,d.t+' থেকে প্রিন্ট'))}</div></div><p class="note">${tr(`Sample slip on ${p.t.toLowerCase()} paper`,`${num(p.t)} কাগজে নমুনা রসিদ`)}</p>`;
+};
+document.querySelector('.cfg').addEventListener('input',e=>{if(e.target.name=='plan'){C={...PL.find(x=>x.id==e.target.value).c};sync()}cfg()});
+
+// why + steps
+const IC={phone:'<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',sync:'<path d="M20 12a8 8 0 0 1-14 5M4 12a8 8 0 0 1 14-5"/><path d="M18 3v4h-4M6 21v-4h4"/>',wifi:'<path d="M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0"/><circle cx="12" cy="20" r="1"/>',lock:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>'};
+const why=()=>{
+ $('why').innerHTML=(bn()?[
+  ['phone','নতুন হার্ডওয়্যার লাগবে না','আপনার টিমের হাতে থাকা অ্যান্ড্রয়েড ডিভাইসেই চলে। কাউন্টারের জন্য একটি কম দামের থার্মাল প্রিন্টারই যথেষ্ট।'],
+  ['sync','এক অ্যাকাউন্টে সব শাখা','কর্মীদের অ্যাপ, মালিকের ড্যাশবোর্ড আর হিসাব সব শাখায় রিয়েল টাইমে সিঙ্ক থাকে।'],
+  ['wifi','অফলাইনেও চলে','নেট না থাকলে কালেকশন ও বিল ডিভাইসে জমা থাকে, সংযোগ ফিরলে সিঙ্ক হয়।'],
+  ['lock','আপনার নিজস্ব ডেডিকেটেড হোস্টিং','আপনার হিসাব চলে শুধু আপনার ব্যবসার জন্য নির্ধারিত হোস্টিংয়ে, অন্য কোনো গ্রাহকের সাথে শেয়ার হয় না। মালিক, ম্যানেজার ও কর্মীদের জন্য আলাদা অ্যাক্সেস।']]:[
+  ['phone','No new hardware','Runs on the Android devices your team already carries. One low-cost thermal printer covers the counter.'],
+  ['sync','One account, every branch','Staff apps, owner dashboard and accounting stay in sync, branch by branch, in real time.'],
+  ['wifi','Keeps working offline','Collections and bills are saved on the device during outages and sync when the connection returns.'],
+  ['lock','Your own dedicated hosting','Your accounts run on hosting dedicated to your business, never shared with other customers. Role-based access for owners, managers and staff.']]
+ ).map(([k,t,d])=>`<div><span class="dot"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg></span><b>${t}</b><p>${d}</p></div>`).join('');
+ $('steps').innerHTML=(bn()?['আপনার ব্যবসা নিয়ে আমাদের সাথে কথা বলুন','আমরা আপনার অ্যাকাউন্ট ও ডেটা সেটআপ করি','আপনার অ্যান্ড্রয়েড ডিভাইস ও পিসিতে অ্যাপ ইনস্টল করুন','থার্মাল প্রিন্টার যুক্ত করে চালু করুন']
+  :['Talk to us about your business','We set up your accounts and data','Install the apps on your Android devices and PCs','Pair your thermal printer and go live']).map((t,i)=>`<div><i>${num(i+1)}</i><p>${t}</p></div>`).join('');
+};
+
+// accounting flow chart
+const OUT=[['Profit & loss','লাভ-ক্ষতি'],['Balance sheet','ব্যালান্স শিট'],['Cash flow','নগদ প্রবাহ'],['Dues & payables','পাওনা ও দেনা'],['Branch reports','শাখার রিপোর্ট']];
+let fs=0,auto=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fchips=()=>{$('fch').innerHTML=S.map((x,i)=>`<button class="chip" aria-pressed="${i==fs}" data-f="${i}">${sy(x).k}</button>`).join('')};
+$('fch').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;auto=false;fs=+b.dataset.f;fchips();flow()};
+const flow=()=>{
+ const svg=$('flow'),W=$('flowbox').clientWidth||800,v=W<640,s=sy(S[fs]),top=30,ph=40,IN='#4fb3e8',EX='#ff7a1a';
+ const outs=OUT.map(o=>tr(o[0],o[1]));let H,cx,cy,cw,ch,A=[],B=[],paths='';
+ if(!v){H=top+330;const lw=Math.min(210,W*.24);cw=Math.min(240,W*.27);ch=130;cx=(W-cw)/2;cy=top+(330-ch)/2;
+  A=s.in.map((t,i)=>({x:0,y:top+10+i*((330-20-ph)/3),w:lw}));B=outs.map((t,i)=>({x:W-lw,y:top+i*((330-ph)/4),w:lw}));
+  A.forEach((a,i)=>{const y1=a.y+ph/2,y2=cy+ch/2+(i-1.5)*20,m=(a.w+cx)/2;a.d=`M${a.w},${y1}C${m},${y1} ${m},${y2} ${cx},${y2}`});
+  B.forEach((b,i)=>{const y1=cy+ch/2+(i-2)*16,y2=b.y+ph/2,m=(cx+cw+b.x)/2;b.d=`M${cx+cw},${y1}C${m},${y1} ${m},${y2} ${b.x},${y2}`});
+ }else{const pw=(W-10)/2;cw=W*.84;ch=104;cx=(W-cw)/2;cy=top+130;H=cy+ch+60+3*50;
+  A=s.in.map((t,i)=>({x:(i%2)*(pw+10),y:top+Math.floor(i/2)*50,w:pw}));B=outs.map((t,i)=>({x:(i%2)*(pw+10),y:cy+ch+60+Math.floor(i/2)*50,w:pw}));
+  A.forEach((a,i)=>{const x1=a.x+a.w/2,y1=a.y+ph,x2=cx+cw/2+(i-1.5)*24;a.d=`M${x1},${y1}C${x1},${cy-20} ${x2},${y1+20} ${x2},${cy}`});
+  B.forEach((b,i)=>{const x1=cx+cw/2+(i-2)*20,y1=cy+ch,x2=b.x+b.w/2;b.d=`M${x1},${y1}C${x1},${b.y-10} ${x2},${y1+20} ${x2},${b.y}`});}
+ const pill=(o,t,fill,ink,stroke,cls)=>`<g${cls?' class="pl"':''}><rect x="${o.x+1}" y="${o.y}" width="${o.w-2}" height="${ph}" rx="${ph/2}" style="fill:${fill};stroke:${stroke};stroke-width:1.5"/><text x="${o.x+o.w/2}" y="${o.y+ph/2+5}" text-anchor="middle" font-size="14" font-weight="600" style="fill:${ink}">${esc(t)}</text></g>`;
+ A.forEach((a,i)=>{const c=s.in[i][0]=='+'?IN:EX;paths+=`<path class="fb" d="${a.d}" style="stroke:${c}"/><path class="fl" d="${a.d}" style="stroke:${c}"/>`});
+ B.forEach(b=>{paths+=`<path class="fb" d="${b.d}" style="stroke:${IN}"/><path class="fl" d="${b.d}" style="stroke:var(--ink)"/>`});
+ const lab=(x,y,t,anc)=>`<text x="${x}" y="${y}" text-anchor="${anc}" font-size="13" style="fill:var(--soft)">${esc(t)}</text>`;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);
+ svg.innerHTML=paths
+  +(v?lab(0,16,tr('Every transaction','প্রতিটি লেনদেন'),'start')+lab(0,cy+ch+44,tr('Reports, always current','সবসময় হালনাগাদ রিপোর্ট'),'start')
+     :lab(0,16,tr('Every transaction','প্রতিটি লেনদেন'),'start')+lab(W,16,tr('Reports, always current','সবসময় হালনাগাদ রিপোর্ট'),'end'))
+  +A.map((a,i)=>{const t=s.in[i],inc=t[0]=='+';return pill(a,(inc?'+ ':'− ')+t.slice(1),inc?'#dff1fb':'#ffe6d3','#10223a',inc?IN:EX,1)}).join('')
+  +B.map((b,i)=>pill(b,outs[i],'var(--card)','var(--ink)',IN,0)).join('')
+  +`<rect class="pulse" x="${cx}" y="${cy}" width="${cw}" height="${ch}" rx="22" style="fill:none;stroke:${IN};stroke-width:3"/>`
+  +`<rect x="${cx}" y="${cy}" width="${cw}" height="${ch}" rx="22" style="fill:#10223a;stroke:${IN};stroke-width:2"/>`
+  +`<text x="${cx+cw/2}" y="${cy+ch/2-6}" text-anchor="middle" font-size="19" font-weight="700" style="fill:#fff;font-family:var(--fh)">${tr('Nexus accounting','নেক্সাস হিসাব')}</text>`
+  +`<text x="${cx+cw/2}" y="${cy+ch/2+18}" text-anchor="middle" font-size="13" style="fill:#9fd3f2">${tr('Double-entry · your dedicated hosting','ডাবল-এন্ট্রি · আপনার ডেডিকেটেড হোস্টিং')}</text>`;
+};
+const flowRO=new ResizeObserver(()=>flow());flowRO.observe($('flowbox'));
+setInterval(()=>{if(!auto||document.hidden)return;fs=(fs+1)%S.length;fchips();flow()},3500);
+const AF=[['Double-entry general ledger and chart of accounts','ডাবল-এন্ট্রি জেনারেল লেজার ও হিসাবের খাত'],['Automatic journal entries from every bill and payment','প্রতিটি বিল ও পেমেন্ট থেকে স্বয়ংক্রিয় জার্নাল এন্ট্রি'],['Cash, bank and mobile wallet reconciliation','নগদ, ব্যাংক ও মোবাইল ওয়ালেট রিকনসিলিয়েশন'],
+ ['Receivables, payables and due reminders','পাওনা, দেনা ও বকেয়া রিমাইন্ডার'],['VAT and tax reports','ভ্যাট ও ট্যাক্স রিপোর্ট'],['Trial balance, profit & loss, balance sheet and cash flow','ট্রায়াল ব্যালান্স, লাভ-ক্ষতি, ব্যালান্স শিট ও নগদ প্রবাহ'],
+ ['Branch, project and cost-centre accounts','শাখা, প্রকল্প ও কস্ট-সেন্টারভিত্তিক হিসাব'],['Audit trail and approval controls','অডিট ট্রেইল ও অনুমোদন নিয়ন্ত্রণ'],['Reports in Bangla or English, export to Excel and PDF','বাংলা বা ইংরেজিতে রিপোর্ট, Excel ও PDF-এ এক্সপোর্ট']];
+const BA=[['Receipts written by hand','Printed in seconds from an Android device','হাতে লেখা রসিদ','অ্যান্ড্রয়েড ডিভাইস থেকে মুহূর্তেই প্রিন্ট'],
+ ['Ledgers typed up at month end','Books update with every transaction','মাসশেষে খাতা টাইপ করা','প্রতিটি লেনদেনের সাথে সাথে হিসাব আপডেট'],
+ ['Dues tracked in notebooks','Automatic due lists and reminders','খাতায় বকেয়ার হিসাব','স্বয়ংক্রিয় বকেয়া তালিকা ও রিমাইন্ডার'],
+ ["Calling managers for today's numbers","Live figures on the owner's phone",'আজকের হিসাব জানতে ম্যানেজারকে ফোন','মালিকের ফোনে লাইভ হিসাব'],
+ ['Separate software for billing and accounts','One system for operations and accounting','বিল ও হিসাবের জন্য আলাদা সফটওয়্যার','কাজ ও হিসাব, এক সিস্টেমে']];
+const OQ=[['Did we earn more than we spent?','আমরা কি খরচের চেয়ে বেশি আয় করেছি?'],['What do we own and owe today?','আজ আমাদের সম্পদ ও দায় কত?'],['Where did our cash come from, and where did it go?','নগদ টাকা কোথা থেকে এল, কোথায় গেল?'],['Who still owes us, and whom do we still owe?','কে এখনো আমাদের টাকা দেবে, আর আমরা কাকে দেব?'],['How is each branch or project doing?','প্রতিটি শাখা বা প্রকল্প কেমন চলছে?']];
+const acct=()=>{fchips();flow();$('rqs').innerHTML=OUT.map((o,i)=>`<div><b>${tr(o[0],o[1])}</b><span>${tr(...OQ[i])}</span></div>`).join('');
+ $('af').innerHTML=AF.map(a=>`<li>${tr(a[0],a[1])}</li>`).join('');
+ $('ba').innerHTML=`<div class="th l">${tr('Today','আজ যেভাবে চলে')}</div><div class="th r">${tr('With Nexus IT','নেক্সাস আইটি দিয়ে')}</div>`+BA.map(r=>`<div class="l"><i>✕</i><span>${tr(r[0],r[2])}</span></div><div class="r"><i>✓</i><span>${tr(r[1],r[3])}</span></div>`).join('')};
+
+// pricing: put a price in PRICE[i] (same order as S) to show it instead of "Get a quote"
+const PRICE=['','','','','','','','','',''];
+const INC=[['Full accounting built in','পূর্ণাঙ্গ হিসাব-ব্যবস্থা বিল্ট-ইন'],['Android app and native desktop app','অ্যান্ড্রয়েড অ্যাপ ও নেটিভ ডেস্কটপ অ্যাপ'],['Set up on your own dedicated hosting','আপনার নিজস্ব ডেডিকেটেড হোস্টিংয়ে সেটআপ'],['Thermal receipt printing','থার্মাল রসিদ প্রিন্টিং'],['Works in Bangla and English','বাংলা ও ইংরেজিতে ব্যবহার']];
+const pricing=()=>{
+ $('pt').innerHTML=`<div class="pr"><span>${tr('System','সিস্টেম')}</span><span>${tr('Priced by','মূল্য নির্ধারণ')}</span><span>${tr('Price','মূল্য')}</span></div>`
+  +S.map((x,i)=>{const s=sy(x);return `<div class="pr"><b><span class="ic" style="width:36px;height:36px;border-radius:10px;background:var(--sky2);display:grid;place-items:center;flex:none">${ico(s.ic,22)}</span><span>${s.n}<span style="display:block;margin-top:5px">${badge(i)}</span></span></b><span class="bs">${s.p}</span>${PRICE[i]?`<span class="amt">${num(esc(PRICE[i]))}</span>`:stOf(i)=='live'?`<button class="btn o q" data-qi="${i}">${tr('Get a quote','কোটেশন নিন')}</button>`:`<button class="btn q q2" data-qi="${i}">${tr('Notify me','জানাতে বলুন')}</button>`}</div>`}).join('');
+ $('inc').innerHTML=INC.map(a=>`<li>${tr(a[0],a[1])}</li>`).join('');
+ $('ext').innerHTML=[['Custom functions for your workflow, quoted and charged separately','আপনার কাজের ধরন অনুযায়ী কাস্টম ফাংশন, আলাদা কোটেশন ও চার্জে'],['Your logo and business name on the app','অ্যাপে আপনার লোগো ও প্রতিষ্ঠানের নাম']].map(a=>`<li>${tr(a[0],a[1])}</li>`).join('')};
+$('pt').onclick=e=>{const b=e.target.closest('[data-qi]');if(!b)return;$('fs').value=b.dataset.qi;location.hash='contact';$('fn').focus()};
+
+// hero toasts, phone mock-ups, marquee, spotlight, branding
+const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TO=[['Donation received · ৳2,500','অনুদান গ্রহণ · ৳২,৫০০'],['Receipt printed · Order #1043','রসিদ প্রিন্ট · অর্ডার #১০৪৩'],['Rent collected · Flat B-4','ভাড়া আদায় · ফ্ল্যাট B-৪'],['Ledger updated automatically','লেজার স্বয়ংক্রিয়ভাবে আপডেট'],['Fee reminder sent · Class 8','ফি রিমাইন্ডার পাঠানো · শ্রেণি ৮']];
+let ti=0,scr=0;
+const toast=()=>{$('toasts').innerHTML=`<div class="toast"><i></i>${tr(...TO[ti])}</div>`};
+const SCR=[
+ ()=>`<small>${tr('Collections today','আজকের কালেকশন')}</small><div class="big">৳ ${num('18,500')}</div>`+[['0231','500'],['0187','1,000'],['0412','500']].map(([a,b])=>`<div class="r"><span>${tr('Member','সদস্য')} ${num(a)}</span><b>৳ ${num(b)}</b></div>`).join('')+`<div class="cta">${tr('Print receipt','রসিদ প্রিন্ট')}</div>`,
+ ()=>`<small>${tr('Donation funds','অনুদান তহবিল')}</small>`+[['Winter relief fund','শীতবস্ত্র তহবিল',72,'1,80,000','2,50,000'],['Education fund','শিক্ষা তহবিল',45,'45,000','1,00,000'],['Medical aid','চিকিৎসা সহায়তা',88,'88,000','1,00,000']].map(f=>`<div class="r col"><span>${tr(f[0],f[1])}</span><div class="bar"><i style="width:${f[2]}%"></i></div><small>${bn()?`৳ ${num(f[4])}-এর মধ্যে ৳ ${num(f[3])}`:`৳ ${f[3]} of ৳ ${f[4]}`}</small></div>`).join(''),
+ ()=>`<small>${tr('Members','সদস্য')}</small><div class="tiles"><div><b>${num('1,248')}</b><span>${tr('Active members','সক্রিয় সদস্য')}</span></div><div><b>${num('63')}</b><span>${tr('Dues pending','বকেয়া আছে')}</span></div></div><div class="r"><span>${tr('Collected this month','এ মাসে আদায়')}</span><b>৳ ${num('2,41,500')}</b></div><div class="cta">${tr('Send due reminders','বকেয়া রিমাইন্ডার পাঠান')}</div>`,
+ ()=>`<small>${tr('Monthly report','মাসিক রিপোর্ট')}</small>`+[['Income','আয়',100,'3,20,000'],['Expense','ব্যয়',66,'2,10,000'],['Balance','স্থিতি',34,'1,10,000']].map(f=>`<div class="r col"><span style="display:flex;justify-content:space-between"><span>${tr(f[0],f[1])}</span><b>৳ ${num(f[3])}</b></span><div class="bar"><i style="width:${f[2]}%"></i></div></div>`).join('')];
+const SW=['#1d6fd1','#0e7c66','#b4233c','#7a3fb0','#c45a00','#10223a'];
+const B1={n:'',c:'#2a8fd0',img:null},B2={n:'',c:SW[0],img:null};
+const phone=(el,b,def)=>{const nm=b.n||def,ini=nm.split(/\s+/).filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+ el.style.setProperty('--brand',b.c);
+ el.innerHTML=`<div class="ph-in"><div class="ph-top"><span class="lg">${b.img?`<img src="${b.img}" alt="">`:esc(ini)}</span><b>${esc(nm)}</b></div><div class="ph-scr">${SCR[scr]()}</div><div class="ph-nav">${SCR.map((_,i)=>`<i class="${i==scr?'on':''}"></i>`).join('')}</div></div>`};
+const phones=()=>{phone($('ph1'),B1,tr('Your Welfare Society','আপনার কল্যাণ সমিতি'));phone($('ph2'),B2,tr('Green Valley Welfare Society','গ্রিন ভ্যালি কল্যাণ সমিতি'))};
+const swatches=()=>{$('bsw').innerHTML=SW.map((c,i)=>`<button type="button" data-c="${c}" style="background:${c}" aria-pressed="${c==B2.c}" aria-label="${tr('Colour','রং')} ${num(i+1)}"></button>`).join('')};
+$('bsw').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;B2.c=b.dataset.c;swatches();phones()};
+$('bnm').oninput=()=>{B2.n=$('bnm').value.trim();phones();if(DM)demo()};
+$('blg').onchange=e=>{const f=e.target.files[0];if(!f)return;
+ if(!f.type.startsWith('image/')||f.size>5e6){$('nlg').textContent=tr('Please choose an image under 5 MB.','৫ এমবির কম একটি ছবি বেছে নিন।');return}
+ if(B2.img)URL.revokeObjectURL(B2.img);B2.img=URL.createObjectURL(f);$('fl').checked=true;phones()};
+const toContact=(i,x)=>{if(i!=null)$('fs').value=i;if(x)$('fx').checked=true;location.hash='contact';$('fn').focus()};
+$('nowq').onclick=()=>toContact(5);$('rq').onclick=()=>toContact(4);$('cuq').onclick=()=>toContact(null,1);
+$('nowd').onclick=()=>{open=5;detail();dlg.showModal()};
+const extras=()=>{const h=S.map((x,i)=>`<span class="it">${ico(x.ic,22)}${sy(x).k}${stOf(i)!='soon'?badge(i):''}</span>`).join('');$('mq').innerHTML=h+h;
+ $('nowf').innerHTML=sy(S[5]).f.slice(0,6).map(x=>`<li>${x}</li>`).join('');
+ $('nxi').innerHTML=ico('pot',36);$('nxt').textContent=sy(S[4]).n;
+ $('cst').innerHTML=(bn()?['কী দরকার জানান','আমরা আলাদা কোটেশন পাঠাই','আমরা তৈরি ও পরীক্ষা করি','আপনার অ্যাপে চালু হয়']:['Tell us what you need','We send a separate quote','We build and test it','It goes live in your app']).map(t=>`<li>${t}</li>`).join('');
+ toast();phones();swatches()};
+if(motion)setInterval(()=>{if(document.hidden)return;ti=(ti+1)%TO.length;scr=(scr+1)%SCR.length;toast();phones()},3200);
+
+// ecosystem chart: follow one payment
+const EI={desk:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',col:'<rect x="5" y="2" width="10" height="18" rx="2"/><path d="M15 8h4v12l-2-1-2 1"/>',mem:'<rect x="6" y="2" width="12" height="20" rx="2"/><circle cx="12" cy="9" r="2.5"/><path d="M8.5 15.5c1.2-2.2 5.8-2.2 7 0"/>',web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.5 3.5 3.5 14.5 0 18M12 3c-3.5 3.5-3.5 14.5 0 18"/>',srv:'<rect x="4" y="3" width="16" height="7" rx="2"/><rect x="4" y="14" width="16" height="7" rx="2"/><path d="M8 6.5h.01M8 17.5h.01"/>'};
+const EN={
+ col:{ic:'col',t:['Collector app','কালেক্টর অ্যাপ'],d:['Android + Bluetooth printer','অ্যান্ড্রয়েড + ব্লুটুথ প্রিন্টার'],u:['Collectors in the field','মাঠের কালেক্টর'],f:[['Daily collection list from the office','অফিস থেকে দৈনিক কালেকশন তালিকা'],['Collect dues door to door','বাড়ি বাড়ি গিয়ে বকেয়া আদায়'],['Print the receipt on the spot','সাথে সাথে রসিদ প্রিন্ট'],['See who already paid online','কে অনলাইনে দিয়েছেন তা দেখা']],o:['Works offline: receipts wait on the phone and send later.','অফলাইনেও চলে: রসিদ ফোনে জমা থাকে, পরে পাঠায়।']},
+ srv:{ic:'srv',t:['Your dedicated server','আপনার ডেডিকেটেড সার্ভার'],d:['Every app connects here','সব অ্যাপ এখানে যুক্ত'],u:['Every app, every day','প্রতিটি অ্যাপ, প্রতিদিন'],f:[['All your records and accounts in one database','আপনার সব রেকর্ড ও হিসাব এক ডেটাবেসে'],['Every payment checked: right amount, never counted twice','প্রতিটি পেমেন্ট যাচাই: সঠিক অঙ্ক, কখনো দুবার গোনা নয়'],['Audit log and backups','অডিট লগ ও ব্যাকআপ']],o:['Belongs to your business alone.','শুধু আপনার প্রতিষ্ঠানের জন্য।']},
+ mem:{ic:'mem',t:['Member app','সদস্য অ্যাপ'],d:['Android','অ্যান্ড্রয়েড'],u:['Your members','আপনার সদস্যরা'],f:[['Log in with PIN or OTP','PIN বা OTP দিয়ে লগইন'],['See dues month by month','মাসভিত্তিক বকেয়া দেখা'],['Pay online from the app','অ্যাপ থেকে অনলাইনে পেমেন্ট'],['Download receipts as PDF','PDF রসিদ ডাউনলোড']],o:['Needs internet to pay online.','অনলাইন পেমেন্টে ইন্টারনেট লাগে।']},
+ off:{ic:'desk',t:['Office desktop app','অফিস ডেস্কটপ অ্যাপ'],d:['Office PC','অফিসের পিসি'],u:['Office staff and admins','অফিস কর্মী ও অ্যাডমিন'],f:[['Member, house and road register','সদস্য, বাড়ি ও রোডের রেজিস্টার'],['Receipts, cash book and monthly balances','রসিদ, ক্যাশবুক ও মাসিক ব্যালান্স'],['Salary sheets, yearly budget and staff ID cards','বেতন শিট, বার্ষিক বাজেট ও স্টাফ আইডি কার্ড'],['Due-reminder SMS and website editing','বকেয়া রিমাইন্ডার SMS ও ওয়েবসাইট এডিট']],o:['Works offline: keeps a full copy and syncs every 30 seconds.','অফলাইনেও চলে: পুরো কপি রাখে, প্রতি ৩০ সেকেন্ডে সিঙ্ক হয়।']},
+ web:{ic:'web',t:['Website and member portal','ওয়েবসাইট ও সদস্য পোর্টাল'],d:['Open to the public','সবার জন্য উন্মুক্ত'],u:['The public and your members','সাধারণ মানুষ ও আপনার সদস্যরা'],f:[['About, services, membership and contact pages','পরিচিতি, সেবা, সদস্যপদ ও যোগাযোগ পেজ'],['Notices, events, news and downloads','নোটিশ, ইভেন্ট, খবর ও ডাউনলোড'],['Member login to the portal','পোর্টালে সদস্য লগইন'],['All edited from the office desktop','সবকিছু অফিস ডেস্কটপ থেকে এডিট']],o:['Always online.','সবসময় অনলাইন।']}};
+const STP=[
+ ['col','Collect at the door','দরজায় আদায়','A collector visits a member and takes ৳500 for December. No internet? No problem: the app keeps working.','একজন কালেক্টর সদস্যের বাড়িতে গিয়ে ডিসেম্বরের ৳৫০০ নেন। ইন্টারনেট নেই? সমস্যা নেই, অ্যাপ চলতেই থাকে।'],
+ ['col','Print the receipt','রসিদ প্রিন্ট','The receipt prints on a Bluetooth thermal printer with its own number, so it can never be counted twice.','ব্লুটুথ থার্মাল প্রিন্টারে নিজস্ব নম্বরসহ রসিদ প্রিন্ট হয়, তাই কখনো দুবার গোনা হয় না।'],
+ ['srv','Checked by your server','সার্ভারে যাচাই','Once the phone is online, the payment reaches your server and passes the same checks as every taka: right member, right month, right amount.','ফোন অনলাইনে এলেই পেমেন্ট আপনার সার্ভারে পৌঁছায় এবং প্রতিটি টাকার মতো একই যাচাই পার হয়: সঠিক সদস্য, সঠিক মাস, সঠিক অঙ্ক।'],
+ ['off','The office sees it','অফিসে দেখা যায়',"Within 30 seconds the office desktop shows the receipt. The cash book and the member's dues update on their own.",'৩০ সেকেন্ডের মধ্যে অফিস ডেস্কটপে রসিদটি দেখা যায়। ক্যাশবুক ও সদস্যের বকেয়া নিজে থেকেই আপডেট হয়।'],
+ ['mem','The member sees it too','সদস্যও দেখতে পান','In the member app, December now shows paid, with a PDF receipt. Next month the member can simply pay online.','সদস্য অ্যাপে ডিসেম্বর এখন পরিশোধিত দেখায়, সাথে PDF রসিদ। পরের মাসে সদস্য চাইলে অনলাইনেই দিতে পারবেন।'],
+ ['web','Everyone stays informed','সবাই হালনাগাদ থাকেন','Notices, events and the member portal on your website are updated from the same office app, and month-end reports are ready without any typing.','একই অফিস অ্যাপ থেকে ওয়েবসাইটের নোটিশ, ইভেন্ট ও সদস্য পোর্টাল হালনাগাদ হয়, আর মাসশেষের রিপোর্ট কোনো টাইপ ছাড়াই তৈরি থাকে।']];
+const ECO={"0": {"n": {"col": {"ic": "col", "t": ["Guard & staff app", "গার্ড ও স্টাফ অ্যাপ"], "d": ["Android", "অ্যান্ড্রয়েড"], "u": ["Security guards and maintenance staff", "সিকিউরিটি গার্ড ও মেইনটেন্যান্স স্টাফ"], "f": [["Log visitors at the gate", "গেটে ভিজিটর এন্ট্রি"], ["Enter meter readings flat by flat", "ফ্ল্যাট ধরে মিটার রিডিং"], ["Update work orders on the spot", "সাথে সাথে ওয়ার্ক অর্ডার আপডেট"]], "o": ["Works offline and syncs when back online.", "অফলাইনেও চলে, নেট ফিরলে সিঙ্ক হয়।"]}, "mem": {"ic": "mem", "t": ["Tenant & owner app", "ভাড়াটিয়া ও মালিক অ্যাপ"], "d": ["Android", "অ্যান্ড্রয়েড"], "u": ["Tenants and flat owners", "ভাড়াটিয়া ও ফ্ল্যাট মালিক"], "f": [["See rent, service charge and utility bills", "ভাড়া, সার্ভিস চার্জ ও ইউটিলিটি বিল দেখা"], ["Pay online and get a receipt", "অনলাইনে পেমেন্ট ও রসিদ"], ["Raise a maintenance request", "মেইনটেন্যান্স অনুরোধ পাঠানো"]], "o": ["Needs internet to pay online.", "অনলাইন পেমেন্টে ইন্টারনেট লাগে।"]}, "off": {"ic": "desk", "t": ["Office desktop app", "অফিস ডেস্কটপ অ্যাপ"], "d": ["Office PC", "অফিসের পিসি"], "u": ["Building manager and accounts", "ভবন ম্যানেজার ও হিসাব বিভাগ"], "f": [["Flat, tenant and owner register", "ফ্ল্যাট, ভাড়াটিয়া ও মালিকের রেজিস্টার"], ["Monthly bills and collections", "মাসিক বিল ও আদায়"], ["Building-wise income and expenses", "ভবনভিত্তিক আয় ও ব্যয়"]], "o": ["Works offline and syncs when back online.", "অফলাইনেও চলে, নেট ফিরলে সিঙ্ক হয়।"]}, "web": {"ic": "chart", "t": ["Owner dashboard", "মালিকের ড্যাশবোর্ড"], "d": ["Phone or PC", "ফোন বা পিসি"], "u": ["Building owners and committee", "ভবন মালিক ও কমিটি"], "f": [["Income and expenses per building", "ভবনভিত্তিক আয় ও ব্যয়"], ["Dues list by flat", "ফ্ল্যাটভিত্তিক বকেয়া তালিকা"], ["Monthly statements", "মাসিক বিবরণী"]], "o": ["Always up to date.", "সবসময় হালনাগাদ।"]}}, "s": [["off", "Bills go out", "বিল তৈরি", "On the 1st, the office app creates rent, service charge and utility bills for every flat in one click.", "মাসের ১ তারিখে অফিস অ্যাপ এক ক্লিকে প্রতিটি ফ্ল্যাটের ভাড়া, সার্ভিস চার্জ ও ইউটিলিটি বিল তৈরি করে।"], ["col", "Meter readings", "মিটার রিডিং", "Staff walk the building and enter meter readings on their phone. The utility bill updates itself.", "স্টাফরা ভবন ঘুরে ফোনে মিটার রিডিং দেন। ইউটিলিটি বিল নিজে থেকেই আপডেট হয়।"], ["mem", "Tenant pays", "ভাড়াটিয়া পরিশোধ করেন", "The tenant sees the bill in the app and pays. A receipt arrives straight away.", "ভাড়াটিয়া অ্যাপে বিল দেখে পরিশোধ করেন। সাথে সাথে রসিদ চলে আসে।"], ["srv", "Books update", "হিসাব আপডেট", "Your server records the payment against the right flat and month, and posts it to the accounts.", "আপনার সার্ভার সঠিক ফ্ল্যাট ও মাসে পেমেন্টটি রেকর্ড করে হিসাবে তুলে দেয়।"], ["web", "Owners see it", "মালিকেরা দেখেন", "Owners check income, expenses and dues per building at any time, without asking the office.", "মালিকেরা অফিসকে জিজ্ঞেস না করেই যেকোনো সময় ভবনভিত্তিক আয়, ব্যয় ও বকেয়া দেখেন।"]]}, "1": {"n": {"col": {"ic": "col", "t": ["Sales rep app", "সেলস রিপ্রেজেন্টেটিভ অ্যাপ"], "d": ["Android + printer", "অ্যান্ড্রয়েড + প্রিন্টার"], "u": ["Sales representatives", "সেলস রিপ্রেজেন্টেটিভ"], "f": [["Take retailer orders on the visit", "দোকানে গিয়েই অর্ডার নেওয়া"], ["See each shop's balance", "প্রতিটি দোকানের ব্যালান্স দেখা"], ["Print the order or invoice", "অর্ডার বা ইনভয়েস প্রিন্ট"]], "o": ["Works offline and syncs when back online.", "অফলাইনেও চলে, নেট ফিরলে সিঙ্ক হয়।"]}, "mem": {"ic": "truck", "t": ["Delivery & collection app", "ডেলিভারি ও কালেকশন অ্যাপ"], "d": ["Android + printer", "অ্যান্ড্রয়েড + প্রিন্টার"], "u": ["Drivers and collection agents", "ড্রাইভার ও কালেকশন এজেন্ট"], "f": [["Today's delivery list", "আজকের ডেলিভারি তালিকা"], ["Mark delivered and collect cash", "ডেলিভারি নিশ্চিত ও টাকা আদায়"], ["Print the payment receipt", "পেমেন্ট রসিদ প্রিন্ট"]], "o": ["Works offline and syncs when back online.", "অফলাইনেও চলে, নেট ফিরলে সিঙ্ক হয়।"]}, "off": {"ic": "desk", "t": ["Office desktop app", "অফিস ডেস্কটপ অ্যাপ"], "d": ["Office PC", "অফিসের পিসি"], "u": ["Office, accounts and warehouse", "অফিস, হিসাব ও গুদাম"], "f": [["Stock in and out per warehouse", "গুদামভিত্তিক স্টক আসা-যাওয়া"], ["Credit limits and outstanding balances", "ক্রেডিট লিমিট ও বকেয়া"], ["Supplier and bank reconciliation", "সাপ্লায়ার ও ব্যাংক রিকনসিলিয়েশন"]], "o": ["Works offline and syncs when back online.", "অফলাইনেও চলে, নেট ফিরলে সিঙ্ক হয়।"]}, "web": {"ic": "chart", "t": ["Owner dashboard", "মালিকের ড্যাশবোর্ড"], "d": ["Phone or PC", "ফোন বা পিসি"], "u": ["Owner and managers", "মালিক ও ম্যানেজার"], "f": [["Sales by area and rep", "এলাকা ও রিপ্রেজেন্টেটিভভিত্তিক বিক্রি"], ["Who owes the most", "কার কাছে সবচেয়ে বেশি পাওনা"], ["Stock running low", "কোন স্টক কমে আসছে"]], "o": ["Always up to date.", "সবসময় হালনাগাদ।"]}}, "s": [["col", "Order on the visit", "দোকানেই অর্ডার", "A sales rep visits a shop, checks its balance and takes the order on the phone.", "একজন সেলস রিপ্রেজেন্টেটিভ দোকানে গিয়ে ব্যালান্স দেখে ফোনেই অর্ডার নেন।"], ["srv", "Stock is reserved", "স্টক সংরক্ষণ", "The server checks the credit limit and reserves the stock in the right warehouse.", "সার্ভার ক্রেডিট লিমিট যাচাই করে সঠিক গুদামে স্টক সংরক্ষণ করে।"], ["off", "Packed and dispatched", "প্যাক ও পাঠানো", "The warehouse sees the order, packs it and assigns it to a delivery van.", "গুদাম অর্ডারটি দেখে প্যাক করে ডেলিভারি ভ্যানে তুলে দেয়।"], ["mem", "Delivered and paid", "ডেলিভারি ও পেমেন্ট", "The driver delivers, collects cash and prints the receipt. Anything unpaid goes on the shop's account.", "ড্রাইভার ডেলিভারি দিয়ে টাকা নেন ও রসিদ প্রিন্ট করেন। বাকি থাকলে দোকানের হিসাবে ওঠে।"], ["web", "Owner sees the day", "মালিক দিনের হিসাব দেখেন", "Sales, collections and outstanding balances are on the owner's phone by evening.", "সন্ধ্যার মধ্যেই বিক্রি, আদায় ও বকেয়া মালিকের ফোনে।"]]}, "2": {"n": {"col": {"ic": "user", "t": ["Teacher app", "শিক্ষক অ্যাপ"], "d": ["Android", "অ্যান্ড্রয়েড"], "u": ["Teachers", "শিক্ষকরা"], "f": [["Take attendance in class", "ক্লাসে হাজিরা নেওয়া"], ["Enter exam marks", "পরীক্ষার নম্বর দেওয়া"], ["Send notices to a class", "ক্লাসে নোটিশ পাঠানো"]], "o": ["Works offline and syncs when back online.", "অফলাইনেও চলে, নেট ফিরলে সিঙ্ক হয়।"]}, "mem": {"ic": "mem", "t": ["Student & guardian app", "শিক্ষার্থী ও অভিভাবক অ্যাপ"], "d": ["Android", "অ্যান্ড্রয়েড"], "u": ["Students and guardians", "শিক্ষার্থী ও অভিভাবক"], "f": [["See attendance and results", "হাজিরা ও ফলাফল দেখা"], ["Get fee reminders", "ফি রিমাইন্ডার পাওয়া"], ["Pay fees online", "অনলাইনে ফি পরিশোধ"]], "o": ["Needs internet to pay online.", "অনলাইন পেমেন্টে ইন্টারনেট লাগে।"]}, "off": {"ic": "desk", "t": ["Office desktop app", "অফিস ডেস্কটপ অ্যাপ"], "d": ["Office PC", "অফিসের পিসি"], "u": ["Office and accounts", "অফিস ও হিসাব বিভাগ"], "f": [["Admissions and student records", "ভর্তি ও শিক্ষার্থীর রেকর্ড"], ["Fee collection with printed receipts", "প্রিন্ট করা রসিদসহ ফি আদায়"], ["Payroll and financial statements", "বেতন ও আর্থিক বিবরণী"]], "o": ["Works offline and syncs when back online.", "অফলাইনেও চলে, নেট ফিরলে সিঙ্ক হয়।"]}, "web": {"ic": "bus", "t": ["Transport app", "পরিবহন অ্যাপ"], "d": ["Android", "অ্যান্ড্রয়েড"], "u": ["Bus drivers and transport staff", "বাসচালক ও পরিবহন স্টাফ"], "f": [["Route and student list", "রুট ও শিক্ষার্থীর তালিকা"], ["Mark pick-up and drop-off", "ওঠা-নামা চিহ্নিত করা"], ["Transport fees per student", "শিক্ষার্থীভিত্তিক পরিবহন ফি"]], "o": ["Works offline and syncs when back online.", "অফলাইনেও চলে, নেট ফিরলে সিঙ্ক হয়।"]}}, "s": [["off", "Fees are due", "ফি নির্ধারণ", "At the start of the month the office app sets each student's tuition, transport and other fees.", "মাসের শুরুতে অফিস অ্যাপ প্রতিটি শিক্ষার্থীর বেতন, পরিবহন ও অন্যান্য ফি নির্ধারণ করে।"], ["mem", "Guardian is reminded", "অভিভাবককে রিমাইন্ডার", "Guardians get an automatic reminder and can pay in the app.", "অভিভাবকরা স্বয়ংক্রিয় রিমাইন্ডার পান এবং অ্যাপেই পরিশোধ করতে পারেন।"], ["off", "Or pay at the counter", "অথবা কাউন্টারে", "Paying in cash? The office prints a receipt on the thermal printer in seconds.", "নগদে দিচ্ছেন? অফিস কয়েক সেকেন্ডে থার্মাল প্রিন্টারে রসিদ দেয়।"], ["srv", "Accounts update", "হিসাব আপডেট", "Your server marks the fee paid and posts it to the institution's accounts.", "আপনার সার্ভার ফি পরিশোধিত দেখায় এবং প্রতিষ্ঠানের হিসাবে তুলে দেয়।"], ["col", "Results are ready", "ফলাফল প্রস্তুত", "Attendance and marks from the teacher app feed the same records, so results and reports are ready without extra work.", "শিক্ষক অ্যাপের হাজিরা ও নম্বর একই রেকর্ডে যায়, তাই বাড়তি কাজ ছাড়াই ফলাফল ও রিপোর্ট প্রস্তুত।"]]}, "3": {"n": {"col": {"ic": "hat", "t": ["Site app", "সাইট অ্যাপ"], "d": ["Android", "অ্যান্ড্রয়েড"], "u": ["Site engineers and supervisors", "সাইট ইঞ্জিনিয়ার ও সুপারভাইজার"], "f": [["Daily progress updates", "দৈনিক অগ্রগতি"], ["Materials received at site", "সাইটে নির্মাণসামগ্রী গ্রহণ"], ["Labour and contractor bills", "শ্রমিক ও ঠিকাদারের বিল"]], "o": ["Works offline and syncs when back online.", "অফলাইনেও চলে, নেট ফিরলে সিঙ্ক হয়।"]}, "mem": {"ic": "mem", "t": ["Buyer app", "ক্রেতা অ্যাপ"], "d": ["Android", "অ্যান্ড্রয়েড"], "u": ["Flat and plot buyers", "ফ্ল্যাট ও প্লট ক্রেতা"], "f": [["Booking and installment schedule", "বুকিং ও কিস্তির সূচি"], ["Pay installments online", "অনলাইনে কিস্তি পরিশোধ"], ["Follow construction progress", "নির্মাণ অগ্রগতি দেখা"]], "o": ["Needs internet to pay online.", "অনলাইন পেমেন্টে ইন্টারনেট লাগে।"]}, "off": {"ic": "desk", "t": ["Office desktop app", "অফিস ডেস্কটপ অ্যাপ"], "d": ["Office PC", "অফিসের পিসি"], "u": ["Office, sales and accounts", "অফিস, বিক্রয় ও হিসাব"], "f": [["Projects, flats and plots", "প্রকল্প, ফ্ল্যাট ও প্লট"], ["Bookings and installment collection", "বুকিং ও কিস্তি আদায়"], ["Budgets against actual costs", "বাজেট বনাম প্রকৃত খরচ"]], "o": ["Works offline and syncs when back online.", "অফলাইনেও চলে, নেট ফিরলে সিঙ্ক হয়।"]}, "web": {"ic": "chart", "t": ["Owner dashboard", "মালিকের ড্যাশবোর্ড"], "d": ["Phone or PC", "ফোন বা পিসি"], "u": ["Directors and investors", "পরিচালক ও বিনিয়োগকারী"], "f": [["Cost and progress per project", "প্রকল্পভিত্তিক খরচ ও অগ্রগতি"], ["Collections and dues", "আদায় ও বকেয়া"], ["Investor accounts", "বিনিয়োগকারীর হিসাব"]], "o": ["Always up to date.", "সবসময় হালনাগাদ।"]}}, "s": [["off", "Flat is booked", "ফ্ল্যাট বুকিং", "Sales books a flat in the office app and the installment schedule is created automatically.", "বিক্রয় বিভাগ অফিস অ্যাপে ফ্ল্যাট বুক করে, কিস্তির সূচি নিজে থেকেই তৈরি হয়।"], ["mem", "Buyer pays an installment", "ক্রেতা কিস্তি দেন", "The buyer gets a reminder, pays the installment and receives a receipt.", "ক্রেতা রিমাইন্ডার পান, কিস্তি পরিশোধ করেন এবং রসিদ পান।"], ["col", "Site reports progress", "সাইট থেকে অগ্রগতি", "Engineers record materials, labour and progress from the site, even without internet.", "ইঞ্জিনিয়াররা ইন্টারনেট ছাড়াও সাইট থেকে সামগ্রী, শ্রমিক ও অগ্রগতি লেখেন।"], ["srv", "Costs meet the budget", "বাজেটের সাথে মেলানো", "Your server posts every cost and collection to the right project and compares it with the budget.", "আপনার সার্ভার প্রতিটি খরচ ও আদায় সঠিক প্রকল্পে তুলে বাজেটের সাথে মেলায়।"], ["web", "Directors see the numbers", "পরিচালকরা হিসাব দেখেন", "Directors and investors see cost, progress and collections per project at any time.", "পরিচালক ও বিনিয়োগকারীরা যেকোনো সময় প্রকল্পভিত্তিক খরচ, অগ্রগতি ও আদায় দেখেন।"]]}, "4": {"n": {"col": {"ic": "pos", "t": ["POS app", "POS অ্যাপ"], "d": ["Android + printer", "অ্যান্ড্রয়েড + প্রিন্টার"], "u": ["Cashiers and waiters", "ক্যাশিয়ার ও ওয়েটার"], "f": [["Table, takeaway and online orders", "টেবিল, টেকঅ্যাওয়ে ও অনলাইন অর্ডার"], ["Print the bill", "বিল প্রিন্ট"], ["Cash, card or mobile wallet payment", "নগদ, কার্ড বা মোবাইল ওয়ালেট পেমেন্ট"]], "o": ["Works offline and syncs when back online.", "অফলাইনেও চলে, নেট ফিরলে সিঙ্ক হয়।"]}, "mem": {"ic": "chef", "t": ["Kitchen app", "কিচেন অ্যাপ"], "d": ["Android", "অ্যান্ড্রয়েড"], "u": ["Chefs", "শেফরা"], "f": [["See orders as they come in", "অর্ডার আসামাত্র দেখা"], ["Mark dishes ready", "খাবার প্রস্তুত চিহ্নিত করা"], ["Ingredients reduced by recipe", "রেসিপি অনুযায়ী উপকরণ কমানো"]], "o": ["Works offline and syncs when back online.", "অফলাইনেও চলে, নেট ফিরলে সিঙ্ক হয়।"]}, "off": {"ic": "desk", "t": ["Office desktop app", "অফিস ডেস্কটপ অ্যাপ"], "d": ["Office PC", "অফিসের পিসি"], "u": ["Owner and accounts", "মালিক ও হিসাব বিভাগ"], "f": [["Ingredient stock and purchases", "উপকরণের স্টক ও ক্রয়"], ["Recipe costing and wastage", "রেসিপি খরচ ও অপচয়"], ["Branch accounts and payroll", "শাখার হিসাব ও বেতন"]], "o": ["Works offline and syncs when back online.", "অফলাইনেও চলে, নেট ফিরলে সিঙ্ক হয়।"]}, "web": {"ic": "truck", "t": ["Rider app", "রাইডার অ্যাপ"], "d": ["Android", "অ্যান্ড্রয়েড"], "u": ["Delivery riders", "ডেলিভারি রাইডার"], "f": [["Delivery list and addresses", "ডেলিভারি তালিকা ও ঠিকানা"], ["Mark delivered", "ডেলিভারি নিশ্চিত করা"], ["Hand over cash collected", "আদায়ের টাকা জমা দেওয়া"]], "o": ["Works offline and syncs when back online.", "অফলাইনেও চলে, নেট ফিরলে সিঙ্ক হয়।"]}}, "s": [["col", "Order is taken", "অর্ডার নেওয়া", "A waiter takes the order for table 4 on the POS app.", "একজন ওয়েটার POS অ্যাপে টেবিল ৪-এর অর্ডার নেন।"], ["mem", "The kitchen gets it", "কিচেনে পৌঁছায়", "The order appears in the kitchen straight away, and chefs mark each dish ready.", "অর্ডারটি সাথে সাথে কিচেনে দেখা যায়, শেফরা প্রতিটি খাবার প্রস্তুত চিহ্নিত করেন।"], ["col", "The bill is printed", "বিল প্রিন্ট", "The cashier prints the bill and takes cash, card or mobile wallet payment.", "ক্যাশিয়ার বিল প্রিন্ট করে নগদ, কার্ড বা মোবাইল ওয়ালেটে টাকা নেন।"], ["web", "Or out for delivery", "অথবা ডেলিভারিতে", "Online orders go to a rider, who delivers and hands in the cash.", "অনলাইন অর্ডার রাইডারের কাছে যায়, তিনি ডেলিভারি দিয়ে টাকা জমা দেন।"], ["srv", "Stock and books update", "স্টক ও হিসাব আপডেট", "Your server reduces ingredient stock by recipe and posts the sale to the accounts.", "আপনার সার্ভার রেসিপি অনুযায়ী উপকরণের স্টক কমায় এবং বিক্রি হিসাবে তুলে দেয়।"], ["off", "Owner sees profit", "মালিক লাভ দেখেন", "The owner sees daily sales, food cost and profit for every branch.", "মালিক প্রতিটি শাখার দৈনিক বিক্রি, খাবারের খরচ ও লাভ দেখেন।"]]}, "6": {"n": {"col": {"ic": "pos", "t": ["Reception app", "রিসেপশন অ্যাপ"], "d": ["Android + printer", "অ্যান্ড্রয়েড + প্রিন্টার"], "u": ["Receptionists", "রিসেপশনিস্ট"], "f": [["Register patients", "রোগী নিবন্ধন"], ["Book appointments", "অ্যাপয়েন্টমেন্ট বুকিং"], ["Bill tests and print receipts", "টেস্ট বিল ও রসিদ প্রিন্ট"]], "o": ["Works offline and syncs when back online.", "অফলাইনেও চলে, নেট ফিরলে সিঙ্ক হয়।"]}, "mem": {"ic": "mem", "t": ["Patient app", "রোগী অ্যাপ"], "d": ["Android", "অ্যান্ড্রয়েড"], "u": ["Patients", "রোগীরা"], "f": [["Book an appointment", "অ্যাপয়েন্টমেন্ট বুকিং"], ["Pay bills online", "অনলাইনে বিল পরিশোধ"], ["Download reports when ready", "রিপোর্ট প্রস্তুত হলে ডাউনলোড"]], "o": ["Needs internet to pay online.", "অনলাইন পেমেন্টে ইন্টারনেট লাগে।"]}, "off": {"ic": "desk", "t": ["Office desktop app", "অফিস ডেস্কটপ অ্যাপ"], "d": ["Office PC", "অফিসের পিসি"], "u": ["Lab, pharmacy and accounts", "ল্যাব, ফার্মেসি ও হিসাব"], "f": [["Lab workflow and results", "ল্যাব ওয়ার্কফ্লো ও ফলাফল"], ["Pharmacy stock", "ফার্মেসির স্টক"], ["Doctor commissions and payroll", "ডাক্তার কমিশন ও বেতন"]], "o": ["Works offline and syncs when back online.", "অফলাইনেও চলে, নেট ফিরলে সিঙ্ক হয়।"]}, "web": {"ic": "user", "t": ["Doctor app", "ডাক্তার অ্যাপ"], "d": ["Android", "অ্যান্ড্রয়েড"], "u": ["Doctors", "ডাক্তাররা"], "f": [["Today's appointments", "আজকের অ্যাপয়েন্টমেন্ট"], ["Patient history", "রোগীর ইতিহাস"], ["Commission statement", "কমিশন বিবরণী"]], "o": ["Works offline and syncs when back online.", "অফলাইনেও চলে, নেট ফিরলে সিঙ্ক হয়।"]}}, "s": [["col", "Patient registers", "রোগী নিবন্ধন", "Reception registers the patient and books the doctor.", "রিসেপশন রোগী নিবন্ধন করে ডাক্তারের সিরিয়াল দেয়।"], ["web", "Doctor sees the patient", "ডাক্তার রোগী দেখেন", "The doctor sees the appointment and history, and orders tests.", "ডাক্তার অ্যাপয়েন্টমেন্ট ও ইতিহাস দেখে টেস্ট দেন।"], ["col", "Tests are billed", "টেস্টের বিল", "Tests are added to the bill and the receipt prints on the spot.", "টেস্টগুলো বিলে যোগ হয়, সাথে সাথে রসিদ প্রিন্ট হয়।"], ["off", "The lab does the work", "ল্যাবে কাজ", "The lab sees the test list, enters results and the report is ready.", "ল্যাব টেস্ট তালিকা দেখে ফলাফল দেয়, রিপোর্ট প্রস্তুত হয়।"], ["srv", "Money is split correctly", "সঠিক ভাগে হিসাব", "Your server posts the payment and works out the doctor's commission automatically.", "আপনার সার্ভার পেমেন্ট হিসাবে তোলে এবং ডাক্তারের কমিশন নিজে থেকেই হিসাব করে।"], ["mem", "Patient gets the report", "রোগী রিপোর্ট পান", "The patient is told the report is ready and downloads it from the app.", "রিপোর্ট প্রস্তুত হলে রোগী জানতে পারেন এবং অ্যাপ থেকে ডাউনলোড করেন।"]]}, "7": {"n": {"col": {"ic": "user", "t": ["Driver app", "চালক অ্যাপ"], "d": ["Android", "অ্যান্ড্রয়েড"], "u": ["Drivers and conductors", "চালক ও কন্ডাক্টর"], "f": [["Today's trips", "আজকের ট্রিপ"], ["Fuel and expense entries", "জ্বালানি ও খরচের এন্ট্রি"], ["Ticket and freight collection", "টিকিট ও মালামাল ভাড়া আদায়"]], "o": ["Works offline and syncs when back online.", "অফলাইনেও চলে, নেট ফিরলে সিঙ্ক হয়।"]}, "mem": {"ic": "pos", "t": ["Counter app", "কাউন্টার অ্যাপ"], "d": ["Android + printer", "অ্যান্ড্রয়েড + প্রিন্টার"], "u": ["Ticket counters", "টিকিট কাউন্টার"], "f": [["Sell and print tickets", "টিকিট বিক্রি ও প্রিন্ট"], ["Book freight", "মালামাল বুকিং"], ["Seats left on each trip", "প্রতিটি ট্রিপে খালি সিট"]], "o": ["Works offline and syncs when back online.", "অফলাইনেও চলে, নেট ফিরলে সিঙ্ক হয়।"]}, "off": {"ic": "desk", "t": ["Office desktop app", "অফিস ডেস্কটপ অ্যাপ"], "d": ["Office PC", "অফিসের পিসি"], "u": ["Office and accounts", "অফিস ও হিসাব বিভাগ"], "f": [["Vehicles and drivers", "গাড়ি ও চালক"], ["Salaries and commissions", "বেতন ও কমিশন"], ["Document expiry alerts", "কাগজপত্রের মেয়াদ সতর্কতা"]], "o": ["Works offline and syncs when back online.", "অফলাইনেও চলে, নেট ফিরলে সিঙ্ক হয়।"]}, "web": {"ic": "chart", "t": ["Owner dashboard", "মালিকের ড্যাশবোর্ড"], "d": ["Phone or PC", "ফোন বা পিসি"], "u": ["Owners", "মালিকেরা"], "f": [["Profit and loss per vehicle", "গাড়িভিত্তিক লাভ-ক্ষতি"], ["Income per route", "রুটভিত্তিক আয়"], ["Fuel and maintenance costs", "জ্বালানি ও মেরামত খরচ"]], "o": ["Always up to date.", "সবসময় হালনাগাদ।"]}}, "s": [["off", "Trip is scheduled", "ট্রিপ নির্ধারণ", "The office assigns a bus and driver to the Dhaka to Sylhet trip.", "অফিস ঢাকা-সিলেট ট্রিপের জন্য বাস ও চালক নির্ধারণ করে।"], ["mem", "Tickets are sold", "টিকিট বিক্রি", "The counter sells seats and prints tickets on the thermal printer.", "কাউন্টার সিট বিক্রি করে থার্মাল প্রিন্টারে টিকিট প্রিন্ট করে।"], ["col", "Costs on the road", "পথের খরচ", "The driver records fuel and tolls on the phone during the trip.", "চালক ট্রিপের সময় ফোনে জ্বালানি ও টোল লেখেন।"], ["srv", "Trip is costed", "ট্রিপের হিসাব", "Your server matches income and costs to that vehicle and route.", "আপনার সার্ভার আয় ও খরচ সেই গাড়ি ও রুটের সাথে মেলায়।"], ["web", "Owner sees profit", "মালিক লাভ দেখেন", "The owner sees profit per vehicle and per route, and which documents expire soon.", "মালিক গাড়ি ও রুটভিত্তিক লাভ দেখেন, আর কোন কাগজের মেয়াদ শেষ হচ্ছে তাও।"]]}, "8": {"n": {"col": {"ic": "user", "t": ["Floor app", "ফ্লোর অ্যাপ"], "d": ["Android", "অ্যান্ড্রয়েড"], "u": ["Supervisors", "সুপারভাইজার"], "f": [["Production stage updates", "উৎপাদন ধাপের আপডেট"], ["Wastage and quality checks", "অপচয় ও মান যাচাই"], ["Worker attendance", "শ্রমিক হাজিরা"]], "o": ["Works offline and syncs when back online.", "অফলাইনেও চলে, নেট ফিরলে সিঙ্ক হয়।"]}, "mem": {"ic": "box", "t": ["Store app", "স্টোর অ্যাপ"], "d": ["Android + printer", "অ্যান্ড্রয়েড + প্রিন্টার"], "u": ["Storekeepers", "স্টোরকিপার"], "f": [["Issue raw materials", "কাঁচামাল ইস্যু"], ["Receive finished goods", "তৈরি পণ্য গ্রহণ"], ["Print issue slips", "ইস্যু স্লিপ প্রিন্ট"]], "o": ["Works offline and syncs when back online.", "অফলাইনেও চলে, নেট ফিরলে সিঙ্ক হয়।"]}, "off": {"ic": "desk", "t": ["Office desktop app", "অফিস ডেস্কটপ অ্যাপ"], "d": ["Office PC", "অফিসের পিসি"], "u": ["Purchase, production and accounts", "ক্রয়, উৎপাদন ও হিসাব"], "f": [["Suppliers and purchase orders", "সাপ্লায়ার ও ক্রয় আদেশ"], ["Bill of materials and production orders", "BOM ও প্রোডাকশন অর্ডার"], ["Cost accounting and payroll", "খরচের হিসাব ও বেতন"]], "o": ["Works offline and syncs when back online.", "অফলাইনেও চলে, নেট ফিরলে সিঙ্ক হয়।"]}, "web": {"ic": "chart", "t": ["Owner dashboard", "মালিকের ড্যাশবোর্ড"], "d": ["Phone or PC", "ফোন বা পিসি"], "u": ["Owners", "মালিকেরা"], "f": [["Cost per unit", "প্রতি ইউনিট খরচ"], ["Profit per factory", "কারখানাভিত্তিক লাভ"], ["Raw and finished stock", "কাঁচামাল ও তৈরি পণ্যের স্টক"]], "o": ["Always up to date.", "সবসময় হালনাগাদ।"]}}, "s": [["off", "Production order", "প্রোডাকশন অর্ডার", "The office creates an order, and the bill of materials says exactly what is needed.", "অফিস অর্ডার তৈরি করে, BOM ঠিক কী কী লাগবে তা বলে দেয়।"], ["mem", "Materials are issued", "কাঁচামাল ইস্যু", "The store issues the materials and prints the issue slip.", "স্টোর কাঁচামাল ইস্যু করে স্লিপ প্রিন্ট করে।"], ["col", "Production is tracked", "উৎপাদন ট্র্যাকিং", "Supervisors update each stage and record wastage on the floor.", "সুপারভাইজাররা ফ্লোরে প্রতিটি ধাপ ও অপচয় লেখেন।"], ["srv", "True cost is worked out", "প্রকৃত খরচ নির্ণয়", "Your server adds materials, labour and wastage to give the true cost per unit.", "আপনার সার্ভার কাঁচামাল, শ্রম ও অপচয় যোগ করে প্রতি ইউনিটের প্রকৃত খরচ বের করে।"], ["web", "Owner sees margins", "মালিক মার্জিন দেখেন", "The owner sees cost, stock and profit for every factory.", "মালিক প্রতিটি কারখানার খরচ, স্টক ও লাভ দেখেন।"]]}, "9": {"n": {"col": {"ic": "user", "t": ["Team app", "টিম অ্যাপ"], "d": ["Android", "অ্যান্ড্রয়েড"], "u": ["Staff and freelancers", "কর্মী ও ফ্রিল্যান্সার"], "f": [["Tasks for the day", "দিনের কাজ"], ["Log hours on each project", "প্রকল্পভিত্তিক সময় লেখা"], ["Submit expenses", "খরচ জমা দেওয়া"]], "o": ["Works offline and syncs when back online.", "অফলাইনেও চলে, নেট ফিরলে সিঙ্ক হয়।"]}, "mem": {"ic": "mem", "t": ["Client app", "ক্লায়েন্ট অ্যাপ"], "d": ["Android", "অ্যান্ড্রয়েড"], "u": ["Clients", "ক্লায়েন্টরা"], "f": [["See project progress", "প্রকল্পের অগ্রগতি দেখা"], ["Approve work", "কাজ অনুমোদন"], ["Pay invoices online", "অনলাইনে ইনভয়েস পরিশোধ"]], "o": ["Needs internet to pay online.", "অনলাইন পেমেন্টে ইন্টারনেট লাগে।"]}, "off": {"ic": "desk", "t": ["Office desktop app", "অফিস ডেস্কটপ অ্যাপ"], "d": ["Office PC", "অফিসের পিসি"], "u": ["Management and accounts", "ব্যবস্থাপনা ও হিসাব"], "f": [["Clients and projects", "ক্লায়েন্ট ও প্রকল্প"], ["Invoices and retainers", "ইনভয়েস ও রিটেইনার"], ["Salaries and freelancer payments", "বেতন ও ফ্রিল্যান্সার পেমেন্ট"]], "o": ["Works offline and syncs when back online.", "অফলাইনেও চলে, নেট ফিরলে সিঙ্ক হয়।"]}, "web": {"ic": "chart", "t": ["Owner dashboard", "মালিকের ড্যাশবোর্ড"], "d": ["Phone or PC", "ফোন বা পিসি"], "u": ["Owners", "মালিকেরা"], "f": [["Profit per project", "প্রকল্পভিত্তিক লাভ"], ["Unpaid invoices", "অপরিশোধিত ইনভয়েস"], ["Team hours", "টিমের কাজের সময়"]], "o": ["Always up to date.", "সবসময় হালনাগাদ।"]}}, "s": [["off", "Project starts", "প্রকল্প শুরু", "A project is set up with its budget, team and retainer.", "বাজেট, টিম ও রিটেইনারসহ একটি প্রকল্প সেটআপ হয়।"], ["col", "Team logs time", "টিম সময় লেখে", "Staff and freelancers log hours and expenses against the project.", "কর্মী ও ফ্রিল্যান্সাররা প্রকল্পের বিপরীতে সময় ও খরচ লেখেন।"], ["off", "Invoice goes out", "ইনভয়েস পাঠানো", "Invoices and monthly retainers are raised automatically.", "ইনভয়েস ও মাসিক রিটেইনার নিজে থেকেই তৈরি হয়।"], ["mem", "Client pays", "ক্লায়েন্ট পরিশোধ করেন", "The client approves the work and pays the invoice from the app.", "ক্লায়েন্ট কাজ অনুমোদন করে অ্যাপ থেকে ইনভয়েস পরিশোধ করেন।"], ["srv", "Profit per project", "প্রকল্পভিত্তিক লাভ", "Your server matches hours, costs and income, so you see the profit on every project.", "আপনার সার্ভার সময়, খরচ ও আয় মিলিয়ে প্রতিটি প্রকল্পের লাভ দেখায়।"], ["web", "Owner stays on top", "মালিক সবসময় জানেন", "You see profit per project and which invoices are still unpaid, at any time.", "যেকোনো সময় প্রকল্পভিত্তিক লাভ ও অপরিশোধিত ইনভয়েস দেখেন।"]]}};
+ECO[5]={n:{col:EN.col,mem:EN.mem,off:EN.off,web:EN.web},s:STP};
+Object.assign(EI,{chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',truck:'<path d="M2 6h11v10H2zM13 10h4l4 4v2h-8"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 14.5-4 16 0"/>',bus:'<rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M7 21v-3M17 21v-3"/>',hat:'<path d="M3 17h18M5 17a7 7 0 0 1 14 0M10 10V6h4v4"/>',pos:'<rect x="4" y="9" width="16" height="12" rx="2"/><path d="M8 9V3h8v6M8 14h2M14 14h2M8 17h8"/>',chef:'<path d="M6 13a4 4 0 1 1 2-7.5 4 4 0 0 1 8 0A4 4 0 1 1 18 13v7H6z"/><path d="M6 17h12"/>',box:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>'});
+let es=5,est=0,emode='step',enode='col',eplay=motion;
+const ESL=()=>ECO[es].s,ENN=k=>k=='srv'?EN.srv:ECO[es].n[k];
+const ecoBuild=()=>{const s=sy(S[es]);
+ $('ech').innerHTML=S.map((x,i)=>`<button class="chip" type="button" data-e="${i}" aria-pressed="${i==es}">${sy(x).k}</button>`).join('');
+ $('ecoh').textContent=tr('How it works: ','কীভাবে কাজ করে: ')+s.n;
+ $('econ').innerHTML=stOf(es)=='live'?badge(es)+' '+tr('This is how the system works today.','সিস্টেমটি আজ এভাবেই কাজ করে।'):badge(es)+' '+tr('Planned design. Details may change before launch.','পরিকল্পিত নকশা। চালুর আগে বিস্তারিত বদলাতে পারে।');
+ $('ecomap').innerHTML=['col','srv','mem','off','web'].map(k=>{const n=ENN(k);return `<button type="button" class="en" data-k="${k}"><span class="ei"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${EI[n.ic]}</svg></span><span><b>${tr(...n.t)}</b><small>${tr(...n.d)}</small></span><span class="coin" aria-hidden="true">৳</span></button>`}).join('');ecoDraw()};
+const ecoDraw=()=>{const STP=ESL(),on=emode=='step'?STP[est][0]:enode,n=ENN(on),st=STP[est];
+ for(const b of $('ecomap').children){const k=b.dataset.k;b.classList.toggle('on',k==on);b.classList.toggle('st',emode=='step'&&k==on);b.setAttribute('aria-pressed',k==on)}
+ $('sdots').innerHTML=STP.map((_,i)=>`<i class="${emode=='step'&&i==est?'on':''}"></i>`).join('');
+ $('splay').textContent=eplay?tr('Pause','বিরতি'):tr('Play','চালান');
+ $('epan').innerHTML=emode=='step'
+  ?`<small>${bn()?`ধাপ ${num(est+1)} / ${num(STP.length)}`:`Step ${est+1} of ${STP.length}`} · ${tr(...n.t)}</small><h3>${tr(st[1],st[2])}</h3><p>${tr(st[3],st[4])}</p>`
+  :`<small>${tr('Used by','ব্যবহার করেন')}: ${tr(...n.u)}</small><h3>${tr(...n.t)}</h3><ul>${n.f.map(f=>`<li>${tr(...f)}</li>`).join('')}</ul><p style="margin-top:8px"><b>${tr(...n.o)}</b></p>`};
+const estep=d=>{const L=ESL().length;emode='step';est=(est+d+L)%L;ecoDraw()};
+$('ech').onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;es=+b.dataset.e;est=0;emode='step';ecoBuild()};
+$('ecomap').onclick=e=>{const b=e.target.closest('.en');if(!b)return;emode='node';enode=b.dataset.k;eplay=false;ecoDraw()};
+$('sp').onclick=()=>{eplay=false;estep(-1)};$('sn').onclick=()=>{eplay=false;estep(1)};
+$('splay').onclick=()=>{eplay=!eplay;emode='step';ecoDraw()};
+setInterval(()=>{if(eplay&&!document.hidden)estep(1)},4500);
+
+// hands-on demo: collect dues (sample data)
+const MB=[{n:'Rahim Uddin',b:'রহিম উদ্দিন',id:'0231',h:['House 12, Road 4','বাড়ি ১২, রোড ৪'],p:9},{n:'Nasrin Akter',b:'নাসরিন আক্তার',id:'0187',h:['House 3, Road 1','বাড়ি ৩, রোড ১'],p:11},{n:'Abdul Karim',b:'আব্দুল করিম',id:'0412',h:['House 27, Road 6','বাড়ি ২৭, রোড ৬'],p:6}];
+const MON=[['Jan','জানু'],['Feb','ফেব্রু'],['Mar','মার্চ'],['Apr','এপ্রিল'],['May','মে'],['Jun','জুন'],['Jul','জুলাই'],['Aug','আগস্ট'],['Sep','সেপ্টে'],['Oct','অক্টো'],['Nov','নভে'],['Dec','ডিসে']];
+const FEE=500,YR=new Date().getFullYear(),tk=x=>num(x.toLocaleString('en-IN')),rn=x=>num('R-'+String(x).padStart(6,'0'));
+let DM,dsel=0,sel,rno,last,office,dmsgv;
+const unpaid=m=>[...Array(12).keys()].filter(i=>!m.paid.has(i));
+const demo=()=>{const m=DM[dsel],u=unpaid(m),amt=sel.size*FEE;
+ $('dm').innerHTML=DM.map((x,i)=>`<option value="${i}">${tr(x.n,x.b)} · ${num(x.id)}</option>`).join('');$('dm').value=dsel;
+ $('dmeta').innerHTML=`<span>${tr(...m.h)}</span><b>${u.length?(bn()?`বকেয়া ৳${tk(u.length*FEE)}, ${num(u.length)} মাস`:`Owes ৳${tk(u.length*FEE)} for ${u.length} month${u.length>1?'s':''}`):tr(`All paid for ${YR}`,`${num(YR)} সালের সব পরিশোধিত`)}</b>`;
+ $('mon').innerHTML=MON.map((x,i)=>`<button type="button" data-m="${i}" class="${m.paid.has(i)?'pd':sel.has(i)?'sl':''}" aria-pressed="${sel.has(i)}">${tr(...x)}<small>${m.paid.has(i)?tr('Paid','পরিশোধিত'):'৳'+num(FEE)}</small></button>`).join('');
+ $('dmsg').className='dmsg'+(dmsgv?' '+dmsgv[0]:'');$('dmsg').textContent=dmsgv?tr(dmsgv[1],dmsgv[2]):'';
+ $('dgo').textContent=sel.size?tr(`Collect ৳${tk(amt)} and print`,`৳${tk(amt)} আদায় করে প্রিন্ট`):tr('Choose unpaid months','বকেয়া মাস বেছে নিন');
+ const sn=B2.n||tr('Green Valley Welfare Society','গ্রিন ভ্যালি কল্যাণ সমিতি'),lm=last&&DM[last.m];
+ $('dslip').innerHTML=last?`<div class="slip" style="width:min(100%,260px)"><div class="c"><b>${esc(sn)}</b><br>${tr('MONEY RECEIPT','মানি রসিদ')}<br>${rn(last.no)}</div><hr><div class="l"><span>${tr('Member','সদস্য')} ${num(lm.id)}</span></div><div>${tr(lm.n,lm.b)}</div><hr>${last.ms.map(i=>`<div class="l"><span>${tr(...MON[i])} ${num(YR)}</span><span>${num(FEE)}</span></div>`).join('')}<hr><div class="l"><b>${tr('TOTAL ৳','মোট ৳')}</b><b>${tk(last.amt)}</b></div><hr><div class="c">${last.sync?tr('Synced to office ✓','অফিসে সিঙ্ক হয়েছে ✓'):tr('Waiting to sync…','সিঙ্কের অপেক্ষায়…')}</div></div>`
+  :`<div class="noprint" style="width:100%">${tr('Your receipt will print here.','আপনার রসিদ এখানে প্রিন্ট হবে।')}</div>`;
+ const due=DM.filter(x=>unpaid(x).length).length;
+ $('dash').innerHTML=`<h3>${tr('Office desktop','অফিস ডেস্কটপ')}</h3><div class="ds"><div><b>৳ ${tk(office.amt)}</b><span>${tr('Collected today','আজ আদায়')}</span></div><div><b>${num(office.n)}</b><span>${tr('Receipts today','আজকের রসিদ')}</span></div><div><b>${num(due)} / ${num(DM.length)}</b><span>${tr('Members with dues','বকেয়াদার সদস্য')}</span></div></div><p class="note" style="text-align:left;margin:0">${last&&!last.sync?tr('A new receipt is on its way from the collector…','কালেক্টরের কাছ থেকে নতুন রসিদ আসছে…'):tr('Updates by itself when a receipt syncs.','রসিদ সিঙ্ক হলে নিজে থেকেই আপডেট হয়।')}</p><div><button class="btn g2 sm" id="drs" type="button">${tr('Reset demo','ডেমো রিসেট')}</button></div>`};
+const dreset=()=>{DM=MB.map(m=>({...m,paid:new Set([...Array(m.p).keys()])}));sel=new Set();rno=124;last=null;office={amt:0,n:0};dmsgv=null;demo()};
+$('dm').onchange=()=>{dsel=+$('dm').value;sel=new Set();dmsgv=null;demo()};
+$('mon').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const i=+b.dataset.m,m=DM[dsel];
+ if(m.paid.has(i))dmsgv=['bad',`Refused: ${MON[i][0]} ${YR} is already paid. The system never takes the same month twice.`,`প্রত্যাখ্যাত: ${MON[i][1]} ${num(YR)} আগেই পরিশোধিত। একই মাসের টাকা সিস্টেম কখনো দুবার নেয় না।`];
+ else{sel.has(i)?sel.delete(i):sel.add(i);dmsgv=null}
+ demo()};
+$('dgo').onclick=()=>{const m=DM[dsel],u=unpaid(m),s=[...sel].sort((a,b)=>a-b);
+ if(!s.length){dmsgv=['bad','Choose at least one unpaid month first.','আগে অন্তত একটি বকেয়া মাস বেছে নিন।'];return demo()}
+ if(s.some((x,k)=>x!=u[k])){dmsgv=['bad',`Refused: pay the oldest unpaid month (${MON[u[0]][0]}) first.`,`প্রত্যাখ্যাত: আগে সবচেয়ে পুরনো বকেয়া মাস (${MON[u[0]][1]}) পরিশোধ করুন।`];return demo()}
+ s.forEach(x=>m.paid.add(x));sel=new Set();rno++;
+ const r={no:rno,m:dsel,ms:s,amt:s.length*FEE,sync:false};last=r;
+ dmsgv=['ok',`Receipt R-${String(rno).padStart(6,'0')} printed.`,`রসিদ ${rn(rno)} প্রিন্ট হয়েছে।`];demo();
+ setTimeout(()=>{r.sync=true;office.amt+=r.amt;office.n++;demo()},motion?1600:200)};
+$('dash').onclick=e=>{if(e.target.id=='drs')dreset()};
+dreset();
+
+// faq
+const FAQ=[
+ ['Do I need to buy new devices?','No. Any Android device running Android 8 or newer works, and office computers run the Nexus IT desktop app.',
+  'নতুন ডিভাইস কিনতে হবে?','না। Android 8 বা নতুন সংস্করণের যেকোনো অ্যান্ড্রয়েড ডিভাইসে চলবে, আর অফিসের কম্পিউটারে চলবে নেক্সাস আইটির ডেস্কটপ অ্যাপ।'],
+ ['Can I start Android only and add PCs later?','Yes. Move between Android only, hybrid and PC only at any time. Add or remove Android devices and computers without moving your data.',
+  'শুধু অ্যান্ড্রয়েড দিয়ে শুরু করে পরে পিসি যোগ করা যাবে?','হ্যাঁ। যেকোনো সময় শুধু অ্যান্ড্রয়েড, হাইব্রিড বা শুধু পিসি প্ল্যানে যেতে পারবেন। ডেটা না সরিয়েই অ্যান্ড্রয়েড ডিভাইস ও কম্পিউটার যোগ বা বাদ দিতে পারবেন।'],
+ ['Which thermal printers work?','Common 58 mm Bluetooth printers and 80 mm receipt printers over USB, Wi-Fi or Bluetooth. We confirm your model before setup.',
+  'কোন থার্মাল প্রিন্টার চলবে?','প্রচলিত 58 মিমি ব্লুটুথ প্রিন্টার এবং USB, Wi-Fi বা ব্লুটুথের 80 মিমি রসিদ প্রিন্টার। সেটআপের আগে আমরা আপনার মডেল যাচাই করে নেব।'],
+ ['Will receipts print in Bangla?','Yes. Receipts, bills and reports are planned in both Bangla and English, and you choose per business.',
+  'রসিদ কি বাংলায় প্রিন্ট হবে?','হ্যাঁ। রসিদ, বিল ও রিপোর্ট বাংলা ও ইংরেজি দুই ভাষাতেই থাকবে, প্রতিষ্ঠান অনুযায়ী বেছে নিতে পারবেন।'],
+ ['What if the internet goes down?','The Android apps keep working offline. Bills and collections are saved on the device and sync once the connection returns.',
+  'ইন্টারনেট চলে গেলে কী হবে?','অ্যান্ড্রয়েড অ্যাপ অফলাইনেও চলবে। বিল ও কালেকশন ডিভাইসে জমা থাকবে এবং সংযোগ ফিরলে সিঙ্ক হবে।'],
+ ['Where is my accounting data kept?','On dedicated hosting set up for your business alone. Your books are never shared with another customer, and every device syncs to it.',
+  'আমার হিসাবের ডেটা কোথায় থাকবে?','শুধু আপনার ব্যবসার জন্য সেটআপ করা ডেডিকেটেড হোস্টিংয়ে। আপনার হিসাব অন্য কোনো গ্রাহকের সাথে শেয়ার হয় না, আর সব ডিভাইস এর সাথেই সিঙ্ক হয়।'],
+ ['Do I have to buy all ten systems?','No. Each system is sold on its own. Buy the one built for your business, and add another only if you run a second kind of business.',
+  'দশটি সিস্টেমই কিনতে হবে?','না। প্রতিটি সিস্টেম আলাদাভাবে বিক্রি হয়। আপনার ব্যবসার জন্য তৈরি সিস্টেমটি কিনুন, আরেক ধরনের ব্যবসা থাকলে তবেই আরেকটি যোগ করুন।'],
+ ['Which systems can I buy today?','The Welfare Society system is available now. The Restaurant system is in development, and the other eight are coming soon. Leave your details and we will tell you when yours is ready.',
+  'কোন সিস্টেম আজই কেনা যাবে?','ওয়েলফেয়ার সোসাইটি সিস্টেম এখনই পাওয়া যাচ্ছে। রেস্টুরেন্ট সিস্টেম তৈরি হচ্ছে, আর বাকি আটটি শীঘ্রই আসছে। আপনার তথ্য দিন, আপনার সিস্টেম প্রস্তুত হলেই আমরা জানাব।'],
+ ['Can you add features just for my business?','Yes. Tell us what you need and we will send a separate quote. Custom functions are charged on top of the system price.',
+  'শুধু আমার ব্যবসার জন্য ফিচার যোগ করা যাবে?','হ্যাঁ। কী দরকার জানান, আমরা আলাদা কোটেশন পাঠাব। কাস্টম ফাংশনের চার্জ সিস্টেমের দামের বাইরে আলাদাভাবে প্রযোজ্য।'],
+ ['Can the app show my own logo?','Yes. If you want, we put your logo and business name on the app, so your staff and members see your brand.',
+  'অ্যাপে কি আমার নিজের লোগো দেখানো যাবে?','হ্যাঁ। আপনি চাইলে অ্যাপে আপনার লোগো ও প্রতিষ্ঠানের নাম বসিয়ে দেব, যাতে কর্মী ও সদস্যরা আপনার ব্র্যান্ড দেখেন।']];
+const faq=()=>{$('faql').innerHTML=FAQ.map(([q,a,bq,ba])=>`<details><summary>${num(tr(q,bq))}</summary><p>${num(tr(a,ba))}</p></details>`).join('')};
+
+// contact (no backend yet)
+$('f').onsubmit=e=>{e.preventDefault();$('ok').style.display='block';
+ const nm=$('fn').value.trim();
+ if(!nm||!$('fc').value.trim()){$('ok').textContent=tr('Please add your name and a phone number or email.','অনুগ্রহ করে আপনার নাম এবং ফোন নম্বর বা ইমেইল দিন।');return}
+ const sv=$('fs').value,sn=sv=='x'?tr('a custom system','অন্য একটি সিস্টেম'):sy(S[sv]).n;
+ $('ok').textContent=tr(`Thanks, ${nm}. Your interest in ${sn} is noted on this page. (This form is not connected to email yet.)`,`ধন্যবাদ, ${nm}। ${sn}-এ আপনার আগ্রহ এই পেজে নোট করা হয়েছে। (এই ফর্মটি এখনো ইমেইলের সাথে যুক্ত নয়।)`)+($('fx').checked?tr(' We will also quote your custom functions.',' আপনার কাস্টম ফাংশনের কোটেশনও পাঠাব।'):'');
+};
+
+// language switch: swap static text, then re-render everything dynamic
+const apply=()=>{
+ document.documentElement.lang=L;
+ for(const el of document.querySelectorAll('[data-t]')){el.dataset.en??=el.textContent;el.textContent=bn()?BN[el.dataset.t]:el.dataset.en}
+ for(const el of document.querySelectorAll('[data-tp]')){el.dataset.en??=el.placeholder;el.placeholder=bn()?BN[el.dataset.tp]:el.dataset.en}
+ $('lang').innerHTML=bn()?'English':'<span>বাংলা</span>';
+ $('lang').setAttribute('aria-label',bn()?'Switch to English':'বাংলায় দেখুন / Switch to Bangla');
+ $('yr').textContent=num(new Date().getFullYear());
+ chips();draw();plans();counts();opts('op',P,'prn','58');selects();cfg();why();faq();acct();pricing();extras();ecoBuild();demo();
+ if(dlg.open)detail();
+ if($('ok').style.display=='block')$('f').requestSubmit();
+};
+$('lang').onclick=()=>{L=bn()?'en':'bn';try{localStorage.setItem('nx-lang',L)}catch(e){}apply()};
+apply();
+}
+</script>
+</body>
+</html>
