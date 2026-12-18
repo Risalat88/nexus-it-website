@@ -2,18 +2,47 @@
 
 namespace App\Http\Controllers;
 
+use App\Contracts\MfsGateway;
+use App\Models\Order;
+use App\Models\Payment;
+use App\Services\Payments\OfficialApiGateway;
+use App\Services\Payments\TrxIdGateway;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
-// shortcut: handlers are stubs (501) until the payments/ledger tables exist; the mode gating is real.
 class MfsPaymentController extends Controller
 {
-    public function officialCallback(string $provider): JsonResponse
+    public function checkout(Request $request, MfsGateway $gateway): JsonResponse
     {
-        return response()->json(['message' => 'Not implemented.'], 501);
+        $data = $request->validate([
+            'order_id' => ['required', 'integer', 'exists:orders,id'],
+            'provider' => ['required', 'in:bkash,nagad'],
+            'phone' => ['required', 'regex:/^01[3-9]\d{8}$/'],
+        ]);
+
+        return response()->json($gateway->checkout(Order::findOrFail($data['order_id']), $data['provider'], $data['phone']), 201);
     }
 
-    public function approveTrxId(string $payment): JsonResponse
+    public function submitTrxId(Request $request, Payment $payment, TrxIdGateway $gateway): JsonResponse
     {
-        return response()->json(['message' => 'Not implemented.'], 501);
+        $data = $request->validate([
+            'phone' => ['required', 'regex:/^01[3-9]\d{8}$/'],
+            'trx_id' => ['required', 'string', 'alpha_num', 'between:8,20'],
+            'sender_last4' => ['required', 'digits:4'],
+        ]);
+
+        $payment = $gateway->submitTrxId($payment, $data['phone'], $data['trx_id'], $data['sender_last4']);
+
+        return response()->json(['payment_id' => $payment->id, 'status' => $payment->status]);
+    }
+
+    public function smsReaderWebhook(Request $request, TrxIdGateway $gateway): JsonResponse
+    {
+        return response()->json($gateway->handleWebhook($request));
+    }
+
+    public function officialCallback(Request $request, OfficialApiGateway $gateway): JsonResponse
+    {
+        return response()->json($gateway->handleWebhook($request));
     }
 }

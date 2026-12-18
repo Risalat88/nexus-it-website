@@ -7,6 +7,11 @@ return [
     // trxid | official_api (mutually exclusive). Unknown values fall back to manual TrxID.
     'mfs_mode' => in_array($mode, ['trxid', 'official_api'], true) ? $mode : 'trxid',
 
+    // Optional 3rd-party SMS reader (trxid mode). Unset = webhook returns 404.
+    'sms_reader' => [
+        'secret' => env('MFS_SMS_READER_SECRET'),
+    ],
+
     'bkash' => [
         'base_url' => env('BKASH_BASE_URL'),
         'app_key' => env('BKASH_APP_KEY'),

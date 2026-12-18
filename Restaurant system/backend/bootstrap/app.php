@@ -16,6 +16,11 @@ return Application::configure(basePath: dirname(__DIR__))
             'mfs.mode' => \App\Http\Middleware\RequireMfsMode::class,
             'role' => \App\Http\Middleware\RequireRole::class,
         ]);
+        // A disabled MFS mode must 404 before auth can answer 401.
+        $middleware->prependToPriorityList(
+            before: \Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class,
+            prepend: \App\Http\Middleware\RequireMfsMode::class,
+        );
     })
     ->withExceptions(function (Exceptions $exceptions) {
         // Business-rule violations (ledger, quotas) are client errors, not 500s.

@@ -12,14 +12,16 @@ class MfsModeTest extends TestCase
 
         $this->postJson('/api/v1/payments/bkash/callback')->assertNotFound();
         $this->postJson('/api/v1/payments/nagad/callback')->assertNotFound();
-        $this->postJson('/api/v1/payments/1/trxid/approve')->assertStatus(501);
+        $this->postJson('/api/v1/manager/orders/1/approve-trxid')->assertUnauthorized();
     }
 
-    public function test_official_api_mode_hides_trxid_approval(): void
+    public function test_official_api_mode_hides_trxid_routes(): void
     {
         config(['payments.mfs_mode' => 'official_api']);
 
-        $this->postJson('/api/v1/payments/1/trxid/approve')->assertNotFound();
+        $this->postJson('/api/v1/manager/orders/1/approve-trxid')->assertNotFound();
+        $this->postJson('/api/v1/payments/1/trxid')->assertNotFound();
+        $this->postJson('/api/v1/payments/sms-reader/webhook')->assertNotFound();
         $this->postJson('/api/v1/payments/bkash/callback')->assertStatus(501);
     }
 
