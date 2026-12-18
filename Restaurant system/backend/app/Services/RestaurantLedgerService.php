@@ -48,11 +48,22 @@ class RestaurantLedgerService
             throw new DomainException('VAT exceeds the amount paid.');
         }
 
-        return $this->post('order_paid', $payment, $order->virtual_brand_id, [
-            [$this->receiptAccount($payment, $order->mode === 'dine_in' ? 'cash' : 'cod_clearing'), $amount, 0],
-            ['food_sales_revenue', 0, $amount - $vat],
-            ['vat_payable', 0, $vat],
-        ]);
+        // Multi-brand basket: each brand's food lines go to its own cost center; delivery fee and rounding to the order's brand.
+        $revenue = $amount - $vat;
+        $lines = [[$this->receiptAccount($payment, $order->mode === 'dine_in' ? 'cash' : 'cod_clearing'), $amount, 0]];
+        $byBrand = DB::table('order_items')->join('menu_items', 'menu_items.id', '=', 'order_items.menu_item_id')
+            ->where('order_items.order_id', $order->id)->where('menu_items.virtual_brand_id', '!=', $order->virtual_brand_id)
+            ->groupBy('menu_items.virtual_brand_id')->selectRaw('menu_items.virtual_brand_id AS brand, SUM(order_items.line_total) AS total')
+            ->pluck('total', 'brand');
+        foreach ($byBrand as $brand => $total) {
+            $share = min($revenue, $this->minor($total));
+            $lines[] = ['food_sales_revenue', 0, $share, (int) $brand];
+            $revenue -= $share;
+        }
+        $lines[] = ['food_sales_revenue', 0, $revenue];
+        $lines[] = ['vat_payable', 0, $vat];
+
+        return $this->post('order_paid', $payment, $order->virtual_brand_id, $lines);
     }
 
     public function postSubscriptionUpfront(MealSubscription $sub, Payment $payment): JournalEntry
@@ -159,7 +170,7 @@ class RestaurantLedgerService
             throw new DomainException('A void needs approval from a different manager.');
         }
 
-        $lines = $journal->lines->map(fn ($l) => [$l->account_code, $this->minor($l->credit), $this->minor($l->debit)])->all();
+        $lines = $journal->lines->map(fn ($l) => [$l->account_code, $this->minor($l->credit), $this->minor($l->debit), $this->brand($l->cost_center_brand_id)])->all();
 
         return $this->post('reversal', $journal, $journal->cost_center_brand_id, $lines, [
             'reverses_entry_id' => $journal->id,
@@ -175,7 +186,7 @@ class RestaurantLedgerService
     {
         $prev = null;
         foreach (JournalEntry::with('lines')->lazyById() as $entry) {
-            $lines = $entry->lines->map(fn ($l) => [$l->account_code, $this->minor($l->debit), $this->minor($l->credit)])->all();
+            $lines = $entry->lines->map(fn ($l) => [$l->account_code, $this->minor($l->debit), $this->minor($l->credit), $this->brand($l->cost_center_brand_id)])->all();
             $attrs = $entry->getAttributes();
             if ($attrs['prev_hash'] !== $prev || $attrs['hash'] !== $this->digest($prev, $attrs, $lines)) {
                 return false;
@@ -189,7 +200,9 @@ class RestaurantLedgerService
     /** @param  list<array{0: string, 1: int, 2: int}>  $lines  [account_code, debit paisa, credit paisa] */
     private function post(string $event, Model $source, ?int $brandId, array $lines, array $extra = []): JournalEntry
     {
-        $lines = array_values(array_filter($lines, fn (array $l) => $l[1] !== 0 || $l[2] !== 0));
+        // Each line: [code, debit, credit, brand]; brand defaults to the entry's cost center and is part of the hash.
+        $lines = array_values(array_map(fn (array $l) => [$l[0], $l[1], $l[2], $this->brand($l[3] ?? $brandId)],
+            array_filter($lines, fn (array $l) => $l[1] !== 0 || $l[2] !== 0)));
         $this->assertBalanced($lines);
         $postedAt = now()->format('Y-m-d H:i:s');
         $this->assertPeriodOpen($postedAt);
@@ -211,10 +224,10 @@ class RestaurantLedgerService
             $prev = JournalEntry::orderByDesc('id')->lockForUpdate()->value('hash');
             $entry = JournalEntry::forceCreate($attrs + ['prev_hash' => $prev, 'hash' => $this->digest($prev, $attrs, $lines)]);
 
-            foreach ($lines as [$code, $debit, $credit]) {
+            foreach ($lines as [$code, $debit, $credit, $lineBrand]) {
                 $entry->lines()->forceCreate([
                     'account_code' => $code,
-                    'cost_center_brand_id' => $brandId,
+                    'cost_center_brand_id' => $lineBrand,
                     'debit' => $this->decimal($debit),
                     'credit' => $this->decimal($credit),
                 ]);
@@ -285,6 +298,11 @@ class RestaurantLedgerService
         $header = array_map(fn ($k) => isset($attrs[$k]) ? (string) $attrs[$k] : null, array_combine(self::HASHED, self::HASHED));
 
         return hash('sha256', json_encode([$prev, $header, $lines]));
+    }
+
+    private function brand(mixed $id): ?int
+    {
+        return $id === null ? null : (int) $id;
     }
 
     private function minor(string|float|int|null $amount): int

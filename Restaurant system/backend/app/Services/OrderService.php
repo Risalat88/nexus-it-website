@@ -49,19 +49,19 @@ class OrderService
         return DB::transaction(function () use ($customer, $data) {
             $menu = DB::table('menu_items')->whereIn('id', array_column($data['items'], 'menu_item_id'))
                 ->where('is_active', true)->where('is_sold_out', false)->get()->keyBy('id');
-            if ($menu->count() !== count(array_unique(array_column($data['items'], 'menu_item_id'))) || $menu->pluck('virtual_brand_id')->unique()->count() !== 1) {
-                throw new DomainException('Items must be available and from one brand.');
+            if ($menu->count() !== count(array_unique(array_column($data['items'], 'menu_item_id')))) {
+                throw new DomainException('Some items are no longer available.');
             }
 
             $lines = [];
             $subtotal = 0.0;
+            $byBrand = [];
             foreach ($data['items'] as $line) {
                 $optionIds = $line['combo_option_ids'] ?? [];
-                $extra = $optionIds ? (float) DB::table('combo_options')->join('combo_groups', 'combo_groups.id', '=', 'combo_options.combo_group_id')
-                    ->where('combo_groups.menu_item_id', $line['menu_item_id'])->whereIn('combo_options.id', $optionIds)
-                    ->where('combo_options.is_sold_out', false)->sum('combo_options.extra_price') : 0.0;
-                $unit = (float) $menu[$line['menu_item_id']]->price + $extra;
+                $unit = (float) $menu[$line['menu_item_id']]->price + $this->comboExtra($line['menu_item_id'], $optionIds);
                 $subtotal += $unit * $line['qty'];
+                $brand = $menu[$line['menu_item_id']]->virtual_brand_id;
+                $byBrand[$brand] = ($byBrand[$brand] ?? 0) + $unit * $line['qty'];
                 $lines[] = [
                     'menu_item_id' => $line['menu_item_id'], 'qty' => $line['qty'], 'unit_price' => round($unit, 2),
                     'line_total' => round($unit * $line['qty'], 2), 'options_json' => $optionIds ? json_encode(['combo_option_ids' => $optionIds]) : null,
@@ -77,8 +77,10 @@ class OrderService
             $subtotal = round($subtotal, 2);
             $vat = round($subtotal * config('system.vat_rate'), 2);
 
+            arsort($byBrand);
             $order = Order::forceCreate([
-                'virtual_brand_id' => $menu->first()->virtual_brand_id,
+                // Primary cost center = brand with the biggest share; the ledger splits revenue per brand.
+                'virtual_brand_id' => array_key_first($byBrand),
                 'customer_id' => $customer->id,
                 'delivery_zone_id' => $zone?->id,
                 'drop_lat' => $data['drop_lat'] ?? null,
@@ -173,6 +175,12 @@ class OrderService
         return [
             'order_id' => $order->id,
             'status' => $order->status,
+            'label' => $order->label,
+            'total' => $order->total,
+            'timeline' => collect(['placed' => $order->created_at, 'accepted' => $order->accepted_at, 'ready' => $order->ready_at,
+                'picked_up' => $order->picked_up_at, 'delivered' => $order->delivered_at])
+                ->map(fn ($at) => $at ? \Illuminate\Support\Carbon::parse($at)->toIso8601String() : null),
+            'drop' => $order->drop_lat === null ? null : ['lat' => (float) $order->drop_lat, 'lng' => (float) $order->drop_lng],
             'eta_minutes' => $eta,
             'delivery_otp' => $out ? $order->delivery_otp : null,
             'rider_location' => $gps ? [
@@ -180,6 +188,28 @@ class OrderService
                 'heading' => $gps->heading, 'speed' => $gps->speed === null ? null : (float) $gps->speed, 'updated_at' => $gps->updated_at,
             ] : null,
         ];
+    }
+
+    /** Combo picks must come from the item's own groups, be in stock, and fit each group's min/max. */
+    private function comboExtra(int $menuItemId, array $optionIds): float
+    {
+        $groups = DB::table('combo_groups')->where('menu_item_id', $menuItemId)->get()->keyBy('id');
+        if ($groups->isEmpty() && $optionIds === []) {
+            return 0.0;
+        }
+        $options = DB::table('combo_options')->whereIn('id', $optionIds)->whereIn('combo_group_id', $groups->keys())
+            ->where('is_sold_out', false)->get();
+        if ($options->count() !== count(array_unique($optionIds))) {
+            throw new DomainException('Some combo choices are unavailable.');
+        }
+        foreach ($groups as $group) {
+            $picked = $options->where('combo_group_id', $group->id)->count();
+            if ($picked < $group->min_select || $picked > $group->max_select) {
+                throw new DomainException("Pick {$group->min_select}-{$group->max_select} for {$group->name}.");
+            }
+        }
+
+        return (float) $options->sum('extra_price');
     }
 
     public function usesTodaysQuota(Order $order): bool

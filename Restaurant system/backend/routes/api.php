@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\KitchenController;
 use App\Http\Controllers\Manager\InventoryController;
 use App\Http\Controllers\Manager\OrderController as ManagerOrderController;
@@ -7,6 +9,7 @@ use App\Http\Controllers\Manager\TrxIdApprovalController;
 use App\Http\Controllers\MenuAvailabilityController;
 use App\Http\Controllers\MfsPaymentController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\PublicController;
 use App\Http\Controllers\RiderController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\SystemManifestController;
@@ -15,6 +18,10 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->group(function () {
     Route::get('system/manifest', SystemManifestController::class);
     Route::get('menu/availability', MenuAvailabilityController::class);
+    Route::get('delivery-zones', [PublicController::class, 'zones']);
+    Route::get('push/vapid-key', [PublicController::class, 'vapidKey']);
+    Route::post('auth/otp', [AuthController::class, 'requestOtp'])->middleware('throttle:5,1');
+    Route::post('auth/otp/verify', [AuthController::class, 'verifyOtp'])->middleware('throttle:10,1');
 
     Route::prefix('manager')->middleware(['auth:sanctum', 'role:manager,owner'])->controller(InventoryController::class)->group(function () {
         Route::post('pantry/restocks', 'restock');
@@ -31,6 +38,9 @@ Route::prefix('v1')->group(function () {
     });
 
     Route::middleware(['auth:sanctum', 'role:customer'])->group(function () {
+        Route::get('me', [CustomerController::class, 'me']);
+        Route::get('orders', [CustomerController::class, 'orders']);
+        Route::post('push/subscribe', [CustomerController::class, 'subscribePush']);
         Route::post('orders', [OrderController::class, 'store'])->middleware('throttle:10,1');
         Route::get('orders/{order}/tracking', [OrderController::class, 'tracking']);
         Route::post('subscriptions', [SubscriptionController::class, 'store']);

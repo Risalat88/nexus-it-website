@@ -141,6 +141,7 @@ class InventoryQuotaService
     }
 
     /** One-tap publish: writes the day's quota per item, keeping qty already locked or committed. */
+    /** @param  array<int, int|null>  $onDemandByItem  null keeps the item's current on_demand_qty */
     public function publishQuotas(string $date, array $onDemandByItem): void
     {
         $reserved = $this->subscriptionReservations($date);
@@ -148,6 +149,7 @@ class InventoryQuotaService
         DB::transaction(function () use ($date, $onDemandByItem, $reserved) {
             foreach ($onDemandByItem as $itemId => $onDemand) {
                 $q = DB::table('daily_quotas')->where('date', $date)->where('menu_item_id', $itemId)->lockForUpdate()->first();
+                $onDemand ??= $q->on_demand_qty ?? 0;
                 $res = $reserved[$itemId] ?? 0;
                 $held = $q ? $q->total_qty - $q->subscription_reserved_qty - $q->on_demand_qty : 0;
                 DB::table('daily_quotas')->updateOrInsert(
@@ -159,6 +161,17 @@ class InventoryQuotaService
         });
 
         $this->checkAlarms();
+    }
+
+    /** Morning cron: refreshes each quota's subscription_reserved_qty for the day, leaving on-demand untouched. */
+    public function reserveSubscriptionQuotas(string $date): void
+    {
+        $items = array_unique([
+            ...array_keys($this->subscriptionReservations($date)),
+            ...DB::table('daily_quotas')->where('date', $date)->pluck('menu_item_id')->all(),
+        ]);
+
+        $this->publishQuotas($date, array_fill_keys($items, null));
     }
 
     /** Moves the order's qty from on_demand to soft_locked for $ttlMinutes; 409 if any item is short. */
@@ -312,25 +325,37 @@ class InventoryQuotaService
         $this->refreshSoldOut();
     }
 
-    /** Public menu: what can be ordered right now. No costs or stock levels. */
+    /** Public menu: today's published dishes (those with a quota row). No costs or stock levels. */
     public function availability(): array
     {
         $quotas = DB::table('daily_quotas')->where('date', today()->toDateString())->pluck('on_demand_qty', 'menu_item_id');
-        $options = DB::table('combo_options')->join('combo_groups', 'combo_groups.id', '=', 'combo_options.combo_group_id')
-            ->get(['combo_groups.menu_item_id AS combo_item_id', 'combo_options.id', 'combo_options.menu_item_id', 'combo_options.is_sold_out'])
-            ->groupBy('combo_item_id');
+        $brands = DB::table('virtual_brands')->pluck('name', 'id');
+        $groups = DB::table('combo_groups')->orderBy('sort_order')->orderBy('id')->get()->groupBy('menu_item_id');
+        $options = DB::table('combo_options')->join('menu_items', 'menu_items.id', '=', 'combo_options.menu_item_id')
+            ->orderBy('combo_options.sort_order')->orderBy('combo_options.id')
+            ->get(['combo_options.id', 'combo_options.combo_group_id', 'combo_options.extra_price', 'combo_options.is_sold_out',
+                'menu_items.id AS menu_item_id', 'menu_items.name', 'menu_items.kcal', 'menu_items.protein_g'])
+            ->groupBy('combo_group_id');
 
-        return DB::table('menu_items')->where('is_active', true)->orderBy('id')
-            ->get(['id', 'virtual_brand_id', 'name', 'price', 'is_combo', 'is_sold_out'])
+        return DB::table('menu_items')->where('is_active', true)->whereIn('id', $quotas->keys())->orderBy('virtual_brand_id')->orderBy('id')
+            ->get(['id', 'virtual_brand_id', 'name', 'price', 'kcal', 'protein_g', 'is_combo', 'is_sold_out'])
             ->map(fn ($item) => [
                 'menu_item_id' => $item->id,
                 'virtual_brand_id' => $item->virtual_brand_id,
+                'brand' => $brands[$item->virtual_brand_id] ?? null,
                 'name' => $item->name,
-                'price' => $item->price,
-                'remaining_qty' => (int) ($quotas[$item->id] ?? 0),
-                'sold_out' => (bool) $item->is_sold_out || ($quotas[$item->id] ?? 0) <= 0,
-                'combo_options' => $item->is_combo ? ($options[$item->id] ?? collect())->map(fn ($o) => [
-                    'combo_option_id' => $o->id, 'menu_item_id' => $o->menu_item_id, 'sold_out' => (bool) $o->is_sold_out,
+                'price' => number_format((float) $item->price, 2, '.', ''),
+                'kcal' => $item->kcal,
+                'protein_g' => $item->protein_g === null ? null : (float) $item->protein_g,
+                'remaining_qty' => (int) $quotas[$item->id],
+                'sold_out' => (bool) $item->is_sold_out || $quotas[$item->id] <= 0,
+                'combo_groups' => $item->is_combo ? ($groups[$item->id] ?? collect())->map(fn ($g) => [
+                    'combo_group_id' => $g->id, 'name' => $g->name, 'min' => $g->min_select, 'max' => $g->max_select,
+                    'options' => ($options[$g->id] ?? collect())->map(fn ($o) => [
+                        'combo_option_id' => $o->id, 'menu_item_id' => $o->menu_item_id, 'name' => $o->name,
+                        'extra_price' => number_format((float) $o->extra_price, 2, '.', ''), 'kcal' => $o->kcal,
+                        'protein_g' => $o->protein_g === null ? null : (float) $o->protein_g, 'sold_out' => (bool) $o->is_sold_out,
+                    ])->values()->all(),
                 ])->values()->all() : [],
             ])->all();
     }

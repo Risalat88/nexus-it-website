@@ -14,12 +14,13 @@ class SubscriptionController extends Controller
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'menu_item_id' => ['required', 'integer'],
+            'menu_item_ids' => ['required', 'array', 'between:1,7'],
+            'menu_item_ids.*' => ['integer'],
             'plan_days' => ['required', 'integer', 'in:15,20,30'],
             'plan_type' => ['required', 'string', 'max:32'],
             'start_date' => ['required', 'date_format:Y-m-d', 'after:today'],
         ]);
-        $sub = $this->subscriptions->create($request->user(), $data['menu_item_id'], $data['plan_days'], $data['plan_type'], $data['start_date']);
+        $sub = $this->subscriptions->create($request->user(), $data['menu_item_ids'], $data['plan_days'], $data['plan_type'], $data['start_date']);
 
         return response()->json([
             'subscription_id' => $sub->id, 'status' => $sub->status, 'price' => number_format((float) $sub->price, 2, '.', ''), 'end_date' => $sub->end_date,
@@ -30,7 +31,13 @@ class SubscriptionController extends Controller
     {
         $this->own($request, $subscription);
 
-        return response()->json(['end_date' => $subscription->end_date, 'days' => $this->subscriptions->calendar($subscription)]);
+        return response()->json([
+            'status' => $subscription->status,
+            'end_date' => $subscription->end_date,
+            'days' => $this->subscriptions->calendar($subscription),
+            'swap_options' => \Illuminate\Support\Facades\DB::table('menu_items')->where('virtual_brand_id', $subscription->virtual_brand_id)
+                ->where('is_active', true)->where('is_combo', false)->orderBy('name')->get(['id', 'name']),
+        ]);
     }
 
     public function updateDay(Request $request, MealSubscription $subscription, string $date): JsonResponse

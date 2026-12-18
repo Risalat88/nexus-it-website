@@ -80,7 +80,8 @@ class TrxIdGateway implements MfsGateway
             'send_to' => $payment->sim->number,
             'amount' => number_format((float) $payment->amount, 2, '.', ''),
             'note' => 'Use "Send Money" only (not Cash Out or Payment). Send the exact amount, then submit your TrxID and the last 4 digits of your number.',
-            'expires_at' => DB::table('quota_locks')->where('order_id', $order->id)->min('expires_at'),
+            'expires_at' => ($expires = DB::table('quota_locks')->where('order_id', $order->id)->min('expires_at'))
+                ? \Illuminate\Support\Carbon::parse($expires)->toIso8601String() : null,
         ];
     }
 

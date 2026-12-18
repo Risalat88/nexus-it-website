@@ -40,8 +40,8 @@ class SubscriptionTest extends TestCase
     public function test_create_plan_builds_calendar_and_skip_or_pause_extend_end_date(): void
     {
         $start = today()->addDay()->toDateString();
-        $sub = $this->postJson('/api/v1/subscriptions', ['menu_item_id' => $this->biryani, 'plan_days' => 15, 'plan_type' => 'lunch', 'start_date' => $start])
-            ->assertCreated()->assertJsonPath('price', '3000.00')->json();
+        $sub = $this->postJson('/api/v1/subscriptions', ['menu_item_ids' => [$this->biryani], 'plan_days' => 15, 'plan_type' => 'lunch', 'start_date' => $start])
+            ->assertCreated()->assertJsonPath('price', '2550.00')->json();
         $this->assertSame(15, DB::table('subscription_calendar')->where('meal_subscription_id', $sub['subscription_id'])->count());
         $this->assertSame(today()->addDays(15)->toDateString(), $sub['end_date']);
 
@@ -62,7 +62,7 @@ class SubscriptionTest extends TestCase
 
     public function test_changes_close_at_the_evening_cutoff_and_others_cannot_edit(): void
     {
-        $subId = $this->postJson('/api/v1/subscriptions', ['menu_item_id' => $this->biryani, 'plan_days' => 15, 'plan_type' => 'lunch', 'start_date' => today()->addDays(2)->toDateString()])
+        $subId = $this->postJson('/api/v1/subscriptions', ['menu_item_ids' => [$this->biryani], 'plan_days' => 15, 'plan_type' => 'lunch', 'start_date' => today()->addDays(2)->toDateString()])
             ->json('subscription_id');
         $day = today()->addDays(2)->toDateString();
 
@@ -75,7 +75,7 @@ class SubscriptionTest extends TestCase
 
     public function test_piggyback_addon_rides_free_before_cutoff_and_lands_on_prep_sheet(): void
     {
-        $subId = $this->postJson('/api/v1/subscriptions', ['menu_item_id' => $this->biryani, 'plan_days' => 15, 'plan_type' => 'lunch', 'start_date' => today()->addDay()->toDateString()])
+        $subId = $this->postJson('/api/v1/subscriptions', ['menu_item_ids' => [$this->biryani], 'plan_days' => 15, 'plan_type' => 'lunch', 'start_date' => today()->addDay()->toDateString()])
             ->json('subscription_id');
         MealSubscription::whereKey($subId)->update(['status' => 'active']);
         $tomorrow = today()->addDay()->toDateString();

@@ -22,4 +22,14 @@ return [
 
     'on_time_bonus_points' => (int) env('ON_TIME_BONUS_POINTS', 10),
 
+    // Meal plan discount vs ordering the same meals one by one.
+    'plan_discounts' => [15 => 0.15, 20 => 0.175, 30 => 0.20],
+
+    // Web Push (PWA). Generate once: php artisan webpush:vapid
+    'vapid' => [
+        'subject' => env('VAPID_SUBJECT', env('APP_URL')),
+        'public_key' => env('VAPID_PUBLIC_KEY'),
+        'private_key' => env('VAPID_PRIVATE_KEY'),
+    ],
+
 ];

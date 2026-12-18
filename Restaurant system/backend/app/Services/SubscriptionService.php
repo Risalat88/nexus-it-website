@@ -22,8 +22,8 @@ class SubscriptionService
         return CarbonImmutable::parse($date)->subDay()->setTimeFromTimeString(config('system.subscription_cutoff'));
     }
 
-    /** Starts pending; activation happens when the upfront payment is approved. */
-    public function create(User $customer, int $menuItemId, int $planDays, string $planType, string $startDate): MealSubscription
+    /** Starts pending; activation happens when the upfront payment is approved. Dishes rotate day by day. */
+    public function create(User $customer, array $menuItemIds, int $planDays, string $planType, string $startDate): MealSubscription
     {
         if (! in_array($planDays, self::PLAN_DAYS, true)) {
             throw new DomainException('Plans are 15, 20 or 30 days.');
@@ -31,20 +31,25 @@ class SubscriptionService
         if (now()->gte($this->cutoff($startDate))) {
             throw new DomainException('Too late to start on that date; the cutoff has passed.');
         }
-        $item = DB::table('menu_items')->where('id', $menuItemId)->where('is_active', true)->first()
-            ?? throw new DomainException('This dish is not available.');
+        $menuItemIds = array_values(array_unique($menuItemIds));
+        $items = DB::table('menu_items')->whereIn('id', $menuItemIds)->where('is_active', true)->get()->keyBy('id');
+        if ($items->count() !== count($menuItemIds) || $items->pluck('virtual_brand_id')->unique()->count() !== 1) {
+            throw new DomainException('Pick available dishes from one brand.');
+        }
 
-        return DB::transaction(function () use ($customer, $item, $planDays, $planType, $startDate) {
+        return DB::transaction(function () use ($customer, $items, $menuItemIds, $planDays, $planType, $startDate) {
             $start = CarbonImmutable::parse($startDate);
+            $rotation = array_map(fn (int $d) => $menuItemIds[$d % count($menuItemIds)], range(0, $planDays - 1));
+            $full = array_sum(array_map(fn (int $id) => (float) $items[$id]->price, $rotation));
             $sub = MealSubscription::forceCreate([
-                'customer_id' => $customer->id, 'virtual_brand_id' => $item->virtual_brand_id, 'plan_days' => $planDays,
-                'plan_type' => $planType, 'status' => 'pending', 'price' => round((float) $item->price * $planDays, 2),
+                'customer_id' => $customer->id, 'virtual_brand_id' => $items->first()->virtual_brand_id, 'plan_days' => $planDays,
+                'plan_type' => $planType, 'status' => 'pending',
+                'price' => round($full * (1 - (config('system.plan_discounts')[$planDays] ?? 0)), 2),
                 'start_date' => $start->toDateString(), 'end_date' => $start->addDays($planDays - 1)->toDateString(),
             ]);
-            $selection = json_encode([['menu_item_id' => $item->id, 'qty' => 1]]);
             DB::table('subscription_calendar')->insert(array_map(fn (int $d) => [
                 'meal_subscription_id' => $sub->id, 'date' => $start->addDays($d)->toDateString(), 'status' => 'scheduled',
-                'menu_selection_json' => $selection, 'created_at' => now(), 'updated_at' => now(),
+                'menu_selection_json' => json_encode([['menu_item_id' => $rotation[$d], 'qty' => 1]]), 'created_at' => now(), 'updated_at' => now(),
             ], range(0, $planDays - 1)));
 
             return $sub;
