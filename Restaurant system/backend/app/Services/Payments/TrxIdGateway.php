@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\Payment;
 use App\Models\User;
 use App\Services\InventoryQuotaService;
+use App\Services\OrderService;
 use App\Services\RestaurantLedgerService;
 use DomainException;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -26,7 +27,11 @@ class TrxIdGateway implements MfsGateway
 
     private const WEBHOOK_MAX_SKEW_SECONDS = 300;
 
-    public function __construct(private InventoryQuotaService $inventory, private RestaurantLedgerService $ledger) {}
+    public function __construct(
+        private InventoryQuotaService $inventory,
+        private RestaurantLedgerService $ledger,
+        private OrderService $orders,
+    ) {}
 
     public function activeSim(string $provider): MfsPersonalSim
     {
@@ -40,7 +45,7 @@ class TrxIdGateway implements MfsGateway
     public function checkout(Order $order, string $provider, string $payerPhone): array
     {
         $this->assertEnabled();
-        if ($order->status !== 'pending' || $this->minor($order->total) <= 0) {
+        if ($order->status !== 'pending_payment' || $order->payment_method !== $provider || $this->minor($order->total) <= 0) {
             throw new DomainException('This order is not awaiting payment.');
         }
 
@@ -54,7 +59,7 @@ class TrxIdGateway implements MfsGateway
             if (Payment::where('payer_phone', $payerPhone)->where('mode', 'trxid')->whereIn('status', self::AWAITING)->exists()) {
                 throw new ConflictHttpException('This phone number already has a payment waiting for verification.');
             }
-            if (! DB::table('quota_locks')->where('order_id', $order->id)->exists()) {
+            if ($this->orders->usesTodaysQuota($order) && ! DB::table('quota_locks')->where('order_id', $order->id)->exists()) {
                 $this->inventory->lockQuota($order);
             }
 
@@ -87,7 +92,10 @@ class TrxIdGateway implements MfsGateway
         }
 
         try {
-            $payment->forceFill(['trx_id' => strtoupper(trim($trxId)), 'sender_last4' => $senderLast4])->save();
+            DB::transaction(function () use ($payment, $trxId, $senderLast4) {
+                $payment->forceFill(['trx_id' => strtoupper(trim($trxId)), 'sender_last4' => $senderLast4])->save();
+                $this->orders->transition(Order::whereKey($payment->order_id)->lockForUpdate()->first(), 'pending_approval');
+            });
         } catch (UniqueConstraintViolationException) {
             throw new ConflictHttpException('This TrxID has already been used.');
         }
@@ -138,8 +146,8 @@ class TrxIdGateway implements MfsGateway
             $payment = Payment::where('order_id', $order->id)->where('mode', 'trxid')->whereIn('status', self::AWAITING)
                 ->whereNotNull('trx_id')->lockForUpdate()->first()
                 ?? throw new DomainException('No submitted TrxID payment to approve for this order.');
-            if ($order->status !== 'pending') {
-                throw new DomainException('This order is not awaiting payment.');
+            if ($order->status !== 'pending_approval') {
+                throw new DomainException('This order is not awaiting approval.');
             }
 
             $received = $receivedAmount ?? $payment->received_amount ?? throw new DomainException('Confirm the amount received on the SIM.');
@@ -148,10 +156,7 @@ class TrxIdGateway implements MfsGateway
             }
 
             // A lock that expired while the customer was paying is taken again; 409 if the dish sold out meanwhile.
-            if (! DB::table('quota_locks')->where('order_id', $order->id)->exists()) {
-                $this->inventory->lockQuota($order);
-            }
-            $this->inventory->commitQuota($order);
+            $this->orders->commitQuotaFor($order);
 
             $payment->forceFill([
                 'status' => 'approved', 'received_amount' => $received, 'approved_by' => $manager->id, 'approved_at' => now(),
@@ -161,7 +166,7 @@ class TrxIdGateway implements MfsGateway
             $month = now()->format('Y-m');
             $sim->forceFill(['month_used' => round($this->usedThisMonth($sim, $month) + (float) $payment->amount, 2), 'usage_month' => $month])->save();
 
-            $order->forceFill(['status' => 'confirmed', 'kot_requested_at' => now()])->save();
+            $this->orders->transition($order, 'accepted', ['kot_requested_at' => now()]);
             $this->ledger->postOrderPaid($order, $payment);
 
             return $payment;

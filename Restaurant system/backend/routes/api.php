@@ -1,9 +1,14 @@
 <?php
 
+use App\Http\Controllers\KitchenController;
 use App\Http\Controllers\Manager\InventoryController;
+use App\Http\Controllers\Manager\OrderController as ManagerOrderController;
 use App\Http\Controllers\Manager\TrxIdApprovalController;
 use App\Http\Controllers\MenuAvailabilityController;
 use App\Http\Controllers\MfsPaymentController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\RiderController;
+use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\SystemManifestController;
 use Illuminate\Support\Facades\Route;
 
@@ -18,6 +23,35 @@ Route::prefix('v1')->group(function () {
         Route::post('quotas/publish', 'publish');
         Route::post('orders/{order}/quota/commit', 'commitQuota');
         Route::post('orders/{order}/bom/deduct', 'deductBom');
+    });
+
+    Route::prefix('manager')->middleware(['auth:sanctum', 'role:manager,owner'])->controller(ManagerOrderController::class)->group(function () {
+        Route::post('orders/{order}/accept', 'accept');
+        Route::post('orders/{order}/cancel', 'cancel');
+    });
+
+    Route::middleware(['auth:sanctum', 'role:customer'])->group(function () {
+        Route::post('orders', [OrderController::class, 'store'])->middleware('throttle:10,1');
+        Route::get('orders/{order}/tracking', [OrderController::class, 'tracking']);
+        Route::post('subscriptions', [SubscriptionController::class, 'store']);
+        Route::get('subscriptions/{subscription}/calendar', [SubscriptionController::class, 'calendar']);
+        Route::patch('subscriptions/{subscription}/calendar/{date}', [SubscriptionController::class, 'updateDay'])
+            ->where('date', '\d{4}-\d{2}-\d{2}');
+    });
+
+    Route::prefix('kitchen')->middleware(['auth:sanctum', 'role:kitchen,manager,owner'])->controller(KitchenController::class)->group(function () {
+        Route::post('orders/{order}/status', 'status');
+        Route::post('orders/{order}/handover', 'handover')->middleware('throttle:10,1');
+        Route::get('prep-sheet', 'prepSheet');
+    });
+
+    Route::prefix('rider')->middleware(['auth:sanctum', 'role:rider'])->controller(RiderController::class)->group(function () {
+        Route::get('gigs', 'gigs');
+        Route::get('orders/{order}', 'show');
+        Route::post('orders/{order}/claim', 'claim');
+        Route::post('orders/{order}/location', 'location')->middleware('throttle:30,1');
+        Route::post('orders/{order}/deliver', 'deliver');
+        Route::post('rewards/redeem', 'redeem');
     });
 
     Route::post('checkout/mfs', [MfsPaymentController::class, 'checkout'])->middleware('throttle:10,1');

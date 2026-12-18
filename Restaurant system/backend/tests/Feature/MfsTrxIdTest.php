@@ -88,7 +88,7 @@ class MfsTrxIdTest extends TestCase
             ->assertOk()->assertJsonPath('status', 'approved');
 
         $order->refresh();
-        $this->assertSame('confirmed', $order->status);
+        $this->assertSame('accepted', $order->status);
         $this->assertNotNull($order->kot_requested_at);
         $this->assertSame(0, (int) DB::table('daily_quotas')->where('menu_item_id', $this->itemId)->value('soft_locked_qty'));
         $this->assertSame(0, DB::table('quota_locks')->count());
@@ -116,11 +116,11 @@ class MfsTrxIdTest extends TestCase
             ->assertOk()->assertJsonPath('matched', true);
 
         $this->assertDatabaseHas('payments', ['id' => $paymentId, 'status' => 'auto_matched']);
-        $this->assertSame('pending', $order->refresh()->status);
+        $this->assertSame('pending_approval', $order->refresh()->status);
 
         Sanctum::actingAs(User::factory()->create(['role' => 'owner']), ['trxid:approve']);
         $this->postJson("/api/v1/manager/orders/{$order->id}/approve-trxid")->assertOk();
-        $this->assertSame('confirmed', $order->refresh()->status);
+        $this->assertSame('accepted', $order->refresh()->status);
     }
 
     public function test_official_gateway_refuses_to_run_in_trxid_mode(): void
@@ -133,7 +133,7 @@ class MfsTrxIdTest extends TestCase
 
     private function order(): Order
     {
-        $order = Order::forceCreate(['virtual_brand_id' => $this->brandId, 'mode' => 'on_demand', 'total' => '250.00']);
+        $order = Order::forceCreate(['virtual_brand_id' => $this->brandId, 'mode' => 'on_demand', 'payment_method' => 'bkash', 'total' => '250.00']);
         DB::table('order_items')->insert(['order_id' => $order->id, 'menu_item_id' => $this->itemId, 'qty' => 1, 'unit_price' => 250, 'line_total' => 250]);
 
         return $order;

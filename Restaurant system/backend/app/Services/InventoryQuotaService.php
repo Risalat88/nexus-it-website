@@ -102,7 +102,7 @@ class InventoryQuotaService
         }
 
         $sold = DB::table('order_items')->join('orders', 'orders.id', '=', 'order_items.order_id')
-            ->where('orders.created_at', '>=', now()->subDays(self::SALES_WINDOW_DAYS))->where('orders.status', '!=', 'cancelled')
+            ->where('orders.created_at', '>=', now()->subDays(self::SALES_WINDOW_DAYS))->whereNotIn('orders.status', ['cancelled', 'voided'])
             ->groupBy('order_items.menu_item_id')->selectRaw('order_items.menu_item_id, SUM(order_items.qty) AS qty')
             ->pluck('qty', 'menu_item_id');
 
@@ -216,11 +216,40 @@ class InventoryQuotaService
         $this->checkAlarms();
     }
 
+    /** Commits the order's lock, taking a fresh one first if it expired; 409 if the dish sold out meanwhile. */
+    public function secureAndCommit(Order $order): void
+    {
+        DB::transaction(function () use ($order) {
+            if (! DB::table('quota_locks')->where('order_id', $order->id)->exists()) {
+                $this->lockQuota($order);
+            }
+            $this->commitQuota($order);
+        });
+    }
+
     /** Cron: returns expired soft locks to the on-demand pool. */
     public function releaseExpiredLocks(): int
     {
-        $released = DB::transaction(function () {
-            $locks = DB::table('quota_locks')->where('expires_at', '<=', now())->orderBy('daily_quota_id')->lockForUpdate()->get();
+        return $this->releaseLocks(DB::table('quota_locks')->where('expires_at', '<=', now()));
+    }
+
+    /** Cancelled order: returns its soft lock (if any) to the pool. */
+    public function releaseOrderLock(Order $order): int
+    {
+        return $this->releaseLocks(DB::table('quota_locks')->where('order_id', $order->id));
+    }
+
+    public function canMake(int $menuItemId, int $qty = 1): bool
+    {
+        $stock = DB::table('raw_ingredients')->pluck('current_qty', 'id');
+
+        return collect($this->portionNeeds($menuItemId))->every(fn ($need, $ingId) => (float) ($stock[$ingId] ?? 0) >= $need * $qty);
+    }
+
+    private function releaseLocks(\Illuminate\Database\Query\Builder $query): int
+    {
+        $released = DB::transaction(function () use ($query) {
+            $locks = $query->orderBy('daily_quota_id')->lockForUpdate()->get();
             foreach ($locks as $lock) {
                 DB::table('daily_quotas')->where('id', $lock->daily_quota_id)->update([
                     'on_demand_qty' => DB::raw("on_demand_qty + {$lock->qty}"), 'soft_locked_qty' => DB::raw("soft_locked_qty - {$lock->qty}"),
@@ -340,7 +369,7 @@ class InventoryQuotaService
     }
 
     /** Active subscription meals per menu item for $date; menu_selection_json is [{menu_item_id, qty}]. */
-    private function subscriptionReservations(string $date): array
+    public function subscriptionReservations(string $date): array
     {
         $reserved = [];
         DB::table('subscription_calendar')->join('meal_subscriptions', 'meal_subscriptions.id', '=', 'subscription_calendar.meal_subscription_id')
@@ -356,7 +385,7 @@ class InventoryQuotaService
     }
 
     /** Raw qty per ingredient for one portion, incl. wastage_pct. Combos with no picks use each required group's first options. */
-    private function portionNeeds(int $menuItemId, ?array $comboOptionIds = null): array
+    public function portionNeeds(int $menuItemId, ?array $comboOptionIds = null): array
     {
         $comboOptionIds ??= DB::table('combo_groups')->where('menu_item_id', $menuItemId)->where('min_select', '>', 0)->get()
             ->flatMap(fn ($g) => DB::table('combo_options')->where('combo_group_id', $g->id)->orderBy('sort_order')->orderBy('id')->limit($g->min_select)->pluck('id'))
