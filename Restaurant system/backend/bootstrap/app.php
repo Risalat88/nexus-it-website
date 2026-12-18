@@ -12,8 +12,14 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        $middleware->alias(['mfs.mode' => \App\Http\Middleware\RequireMfsMode::class]);
+        $middleware->alias([
+            'mfs.mode' => \App\Http\Middleware\RequireMfsMode::class,
+            'role' => \App\Http\Middleware\RequireRole::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        // Business-rule violations (ledger, quotas) are client errors, not 500s.
+        $exceptions->render(fn (\DomainException $e, $request) => $request->is('api/*')
+            ? response()->json(['message' => $e->getMessage()], 422)
+            : null);
     })->create();
