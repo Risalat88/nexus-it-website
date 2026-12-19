@@ -5,7 +5,7 @@
 @section('content')
 <div x-data="plan({{ (int) $subscriptionId }})" x-cloak class="space-y-4">
     <div class="flex items-baseline justify-between">
-        <h1 class="text-2xl font-bold tracking-tight">Meal plan</h1>
+        <h1 class="rise text-4xl font-extrabold">Meal plan</h1>
         <span class="text-sm muted" x-text="data ? `ends ${day(data.end_date)}` : ''"></span>
     </div>
     <p x-show="data?.status === 'pending'" class="note note-warn">Awaiting payment. The plan starts once payment is confirmed.</p>

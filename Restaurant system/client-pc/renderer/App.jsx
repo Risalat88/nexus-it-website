@@ -60,17 +60,17 @@ function Login({ s, onIn }) {
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   return (
     <main className="grid h-screen grid-cols-[1fr_1.1fr]">
-      <div className="flex flex-col justify-between bg-gradient-to-br from-slate-900 to-brand-700 p-10 text-white">
-        <div className="flex items-center gap-3 text-lg font-bold"><span className="grid h-9 w-9 place-items-center rounded-lg bg-white/15">N</span>Nexis Restaurant PC</div>
-        <div>
-          <h2 className="text-3xl font-bold leading-tight">Orders, kitchen and counter<br />on one screen.</h2>
-          <p className="mt-3 max-w-sm text-white/70">Keeps working when the internet drops. Everything you do offline uploads as soon as the server is reachable.</p>
+      <div className="relative flex flex-col justify-between overflow-hidden bg-slate-950 p-12 text-slate-100">
+        <div className="display text-2xl font-extrabold">Nexis<span className="text-brand-500">.</span> <span className="font-sans text-base font-medium text-slate-400">Restaurant PC</span></div>
+        <div className="animate-rise">
+          <h2 className="text-6xl font-extrabold leading-[.95]">Orders, kitchen<br />and counter.<br /><span className="text-brand-500">One screen.</span></h2>
+          <p className="mt-5 max-w-sm text-slate-400">Keeps working when the internet drops. Everything you do offline uploads as soon as the server is reachable.</p>
         </div>
-        <p className="text-xs text-white/50">Ctrl+1–9 jumps between screens once you are signed in.</p>
+        <p className="text-xs text-slate-500">Ctrl+1–9 jumps between screens once you are signed in.</p>
       </div>
       <div className="grid place-items-center bg-slate-50">
-        <form onSubmit={submit} className="flex w-96 flex-col gap-4">
-          <div><h1 className="text-2xl font-bold tracking-tight">Sign in</h1><p className="mt-1 text-sm text-slate-500">Manager, kitchen and counter staff sign in with their own account.</p></div>
+        <form onSubmit={submit} className="flex w-96 animate-rise flex-col gap-4 [animation-delay:120ms]">
+          <div><h1 className="text-4xl font-extrabold">Sign in</h1><p className="mt-1 text-sm text-slate-500">Manager, kitchen and counter staff sign in with their own account.</p></div>
           <Field label="Email or phone"><input className="!py-2.5" value={f.login} onChange={set('login')} autoFocus required /></Field>
           <Field label="Password">
             <span className="relative flex">
@@ -119,22 +119,21 @@ function Shell({ s }) {
   return (
     <div className="grid h-screen grid-cols-[14rem_1fr] grid-rows-[auto_1fr]">
       <aside className="row-span-2 flex flex-col bg-slate-950 text-slate-300">
-        <div className="flex items-center gap-2.5 px-4 py-4 text-base font-bold text-white">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand-600 text-sm">N</span>Nexis PC
-        </div>
+        <div className="display px-5 pb-3 pt-5 text-2xl font-extrabold text-white">Nexis<span className="text-brand-500">.</span></div>
         <nav className="flex flex-1 flex-col gap-4 overflow-auto px-2 pb-3" aria-label="Screens">
           {groups.map((g) => (
             <div key={g} className="flex flex-col gap-0.5">
-              <div className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500">{g}</div>
+              <div className="px-3 pb-1 text-xs font-medium text-slate-500">{g}</div>
               {screens.filter((x) => x.group === g).map((x) => {
                 const n = screens.indexOf(x) + 1;
                 return (
                   <button key={x.id} type="button" onClick={() => setTab(x.id)} aria-current={tab === x.id ? 'page' : undefined} title={n <= 9 ? `Ctrl+${n}` : undefined}
-                    className={`group flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm transition ${tab === x.id ? 'bg-brand-600 font-semibold text-white' : 'hover:bg-slate-800/80 hover:text-white'}`}>
-                    <Icon d={x.icon} />
+                    className={`group relative flex items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm transition duration-200 ${tab === x.id ? 'bg-white/10 font-semibold text-white' : 'hover:translate-x-0.5 hover:bg-white/5 hover:text-white'}`}>
+                    {tab === x.id && <span className="absolute inset-y-2 -left-2 w-1 animate-pop rounded-full bg-brand-500" aria-hidden />}
+                    <Icon d={x.icon} className={`h-4 w-4 ${tab === x.id ? 'text-brand-500' : ''}`} />
                     <span className="flex-1">{x.name}</span>
                     {x.id === 'alarms' && open.length > 0
-                      ? <span className={`rounded-full px-1.5 text-xs font-bold ${red ? 'bg-red-600 text-white' : 'bg-amber-400 text-slate-950'}`}>{open.length}</span>
+                      ? <span className={`rounded-full px-1.5 text-xs font-bold ${red ? 'breathe bg-red-600 text-white' : 'bg-turmeric text-slate-950'}`}>{open.length}</span>
                       : n <= 9 && <kbd className="hidden text-[10px] text-slate-500 group-hover:inline">^{n}</kbd>}
                   </button>
                 );
@@ -152,7 +151,7 @@ function Shell({ s }) {
       </aside>
       <header className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-white px-6 py-2.5 text-sm">
         <Pill tone={s.online ? 'green' : 'red'}>
-          <span className={`h-2 w-2 rounded-full ${s.online ? 'bg-emerald-500' : 'animate-pulse bg-red-600'}`} aria-hidden />
+          <span className={`h-2 w-2 rounded-full ${s.online ? 'breathe bg-emerald-500' : 'animate-pulse bg-red-600'}`} aria-hidden />
           {s.online ? 'Online' : 'Offline: working from this PC'}
         </Pill>
         {s.lastSyncAt && <Pill>Synced {new Date(s.lastSyncAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</Pill>}
@@ -162,18 +161,18 @@ function Shell({ s }) {
         {s.unprinted > 0 && <Pill tone="amber">{s.unprinted} slips waiting for a printer</Pill>}
         <span className="ml-auto flex items-center gap-3 text-slate-500">
           <span>{s.manifest?.mfs_mode === 'trxid' ? 'bKash/Nagad: TrxID' : 'bKash/Nagad: official API'}</span>
-          <span className="font-semibold tabular-nums text-slate-800">{new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+          <span className="display text-base font-bold tabular-nums text-slate-900">{new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
         </span>
       </header>
-      <main className="relative min-h-0 overflow-hidden bg-slate-100">
+      <main className="relative min-h-0 overflow-hidden bg-slate-50">
         {(red > 0 || amber > 0) && tab !== 'alarms' && (
           <button type="button" onClick={() => setTab('alarms')}
-            className={`flex w-full items-center gap-2 px-6 py-2 text-left text-sm font-semibold ${red ? 'bg-red-600 text-white' : 'bg-amber-400 text-slate-950'}`}>
+            className={`flex w-full items-center gap-2 px-6 py-2 text-left text-sm font-semibold ${red ? 'bg-red-600 text-white' : 'bg-turmeric text-slate-950'}`}>
             <Icon d={SCREENS.find((x) => x.id === 'alarms').icon} />
             {red > 0 && `${red} red alarm${red > 1 ? 's' : ''} (out of stock). `}{amber > 0 && `${amber} amber (running low). `}<span className="ml-auto">Open alarms →</span>
           </button>
         )}
-        <Screen s={s} />
+        <div key={tab} className="h-full animate-rise"><Screen s={s} /></div>
         <Toasts />
       </main>
     </div>
@@ -197,7 +196,7 @@ function Toasts() {
   return (
     <div className="pointer-events-none absolute bottom-4 right-4 z-50 flex w-96 flex-col gap-2" role="status" aria-live="polite">
       {items.map((t, i) => (
-        <div key={i} className={`pointer-events-auto flex items-start gap-3 rounded-xl px-4 py-3 text-sm shadow-xl ring-1 ring-black/5 ${t.tone === 'bad' ? 'bg-red-600 text-white' : t.tone === 'warn' ? 'bg-amber-400 text-slate-950' : 'bg-slate-900 text-white'}`}>
+        <div key={i} className={`pointer-events-auto flex animate-toast items-start gap-3 rounded-2xl px-4 py-3 text-sm shadow-2xl shadow-slate-950/20 ${t.tone === 'bad' ? 'bg-red-600 text-white' : t.tone === 'warn' ? 'bg-turmeric text-slate-950' : 'bg-slate-950 text-white'}`}>
           <span className="flex-1">{t.msg}</span>
           <button type="button" aria-label="Dismiss" className="-m-1 rounded p-1 opacity-70 hover:opacity-100" onClick={() => setItems((xs) => xs.filter((x) => x !== t))}>✕</button>
         </div>

@@ -81,18 +81,43 @@ class _HomeScreenState extends State<HomeScreen> {
           ? null
           : ListenableBuilder(
               listenable: scope.basket,
-              builder: (context, _) => scope.basket.count == 0
-                  ? const SizedBox.shrink()
-                  : SafeArea(
-                      child: Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: FilledButton(
-                          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-                          onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const CheckoutScreen())),
-                          child: Text('${scope.basket.count} in basket · ${money(scope.basket.subtotal)}'),
+              builder: (context, _) {
+                final s = Theme.of(context).colorScheme;
+                final text = Theme.of(context).textTheme;
+                return AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 420),
+                  switchInCurve: Curves.easeOutBack,
+                  transitionBuilder: (c, a) => SlideTransition(position: Tween(begin: const Offset(0, 1.2), end: Offset.zero).animate(a), child: c),
+                  child: scope.basket.count == 0
+                      ? const SizedBox.shrink(key: ValueKey('empty'))
+                      : SafeArea(
+                          key: const ValueKey('bar'),
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                            child: Material(
+                              color: s.onSurface,
+                              shape: const StadiumBorder(),
+                              elevation: 8,
+                              shadowColor: Colors.black45,
+                              child: InkWell(
+                                customBorder: const StadiumBorder(),
+                                onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const CheckoutScreen())),
+                                child: Padding(
+                                  padding: const EdgeInsets.fromLTRB(8, 8, 22, 8),
+                                  child: Row(children: [
+                                    _Bump(scope.basket.count),
+                                    const SizedBox(width: 12),
+                                    Text('Checkout', style: text.titleMedium?.copyWith(color: s.surface)),
+                                    const Spacer(),
+                                    Text(money(scope.basket.subtotal), style: text.titleLarge?.copyWith(color: s.surface)),
+                                  ]),
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
+                );
+              },
             ),
     );
   }
@@ -104,12 +129,30 @@ class _HomeScreenState extends State<HomeScreen> {
     final lunches = _me?['lunch_orders_this_week'] as int? ?? 0;
     final hasActivePlan = (_me?['subscriptions'] as List? ?? []).any((s) => s['status'] == 'active');
 
-    return ListView(padding: const EdgeInsets.all(12), children: [
+    final t = Theme.of(context);
+    final cooking = _menu.where((i) => i['sold_out'] != true).length;
+    return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
+      Rise(
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('What are you\nhungry for?', style: t.textTheme.displaySmall),
+            if (cooking > 0) ...[
+              const SizedBox(height: 8),
+              Row(children: [
+                Container(width: 8, height: 8, decoration: BoxDecoration(color: t.colorScheme.primary, shape: BoxShape.circle)),
+                const SizedBox(width: 8),
+                Text('$cooking dishes cooking today', style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+              ]),
+            ],
+          ]),
+        ),
+      ),
       if (piggyback != null)
         ListenableBuilder(
           listenable: basket,
           builder: (context, _) => _Banner(
-            color: Colors.green.shade50,
+            color: Theme.of(context).colorScheme.primaryContainer,
             text: 'Add extras to your ${dayLabel(piggyback['date'] as String)} meal-plan delivery: free delivery until ${timeLabel(piggyback['free_until'] as String)}.',
             action: basket.piggybackCalendarId == null ? 'Attach my basket' : 'Attached ✓',
             onAction: () => basket.setPiggyback(basket.piggybackCalendarId == null ? piggyback['subscription_calendar_id'] as int : null),
@@ -117,7 +160,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       if (lunches >= 3 && !hasActivePlan)
         _Banner(
-          color: Colors.amber.shade50,
+          color: nexisTurmeric.withValues(alpha: .25),
           text: 'You ordered lunch $lunches times this week. A 30-day plan saves about ${(asDouble((_me!['plan_discounts'] as Map)['30']) * 100).round()}%.',
           action: 'See plans',
           onAction: () => setState(() => _plans = true),
@@ -134,7 +177,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       if (_loading) const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator())),
       if (!_loading && shown.isEmpty) const EmptyState(icon: Icons.restaurant_menu, title: 'Nothing on the menu right now', message: 'Check back soon — the menu refreshes on its own.'),
-      for (final item in shown) _MenuCard(item: item, onAdd: () => _add(item, basket)),
+      ...riseAll([for (final item in shown) _MenuCard(key: ValueKey(item['menu_item_id']), item: item, basket: basket, onAdd: () => _add(item, basket))]),
     ]);
   }
 
@@ -150,33 +193,115 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 class _MenuCard extends StatelessWidget {
-  const _MenuCard({required this.item, required this.onAdd});
+  const _MenuCard({super.key, required this.item, required this.basket, required this.onAdd});
 
   final Map<String, dynamic> item;
+  final Basket basket;
   final VoidCallback onAdd;
 
   @override
   Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    final s = t.colorScheme;
+    final name = item['name'] as String;
     final soldOut = item['sold_out'] == true;
     final left = item['remaining_qty'] as int;
-    final badge = soldOut ? 'Sold Out' : left <= 5 ? 'Only $left left' : null;
+    final badge = soldOut ? 'Sold out' : left <= 5 ? 'Only $left left' : null;
     final kcal = item['kcal'];
-    return Card(
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        title: Text(item['name'] as String, style: const TextStyle(fontWeight: FontWeight.w600)),
-        subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(item['brand'] as String),
-          Text([money(asDouble(item['price'])), if (kcal != null) '$kcal kcal · ${item['protein_g'] ?? 0} g protein'].join(' · ')),
-          if (badge != null)
-            Container(
-              margin: const EdgeInsets.only(top: 4),
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: BoxDecoration(color: soldOut ? Colors.grey.shade300 : Colors.amber.shade100, borderRadius: BorderRadius.circular(4)),
-              child: Text(badge, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: soldOut ? Colors.grey.shade700 : Colors.amber.shade900)),
+    final combo = (item['combo_groups'] as List).isNotEmpty;
+    final key = '${item['menu_item_id']}';
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: s.outlineVariant))),
+      child: Row(children: [
+        Expanded(
+          child: Opacity(
+            opacity: soldOut ? .45 : 1,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(name, style: t.textTheme.titleLarge),
+              const SizedBox(height: 4),
+              Text([item['brand'], if (kcal != null) '$kcal kcal · ${item['protein_g'] ?? 0} g protein'].join(' · '),
+                  style: t.textTheme.bodyMedium?.copyWith(color: s.onSurfaceVariant)),
+              if (badge != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(badge, style: t.textTheme.labelLarge?.copyWith(color: soldOut ? s.onSurfaceVariant : s.primary))),
+            ]),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          Opacity(opacity: soldOut ? .45 : 1, child: Text(money(asDouble(item['price'])), style: t.textTheme.titleLarge)),
+          const SizedBox(height: 8),
+          if (combo)
+            OutlinedButton(
+              style: OutlinedButton.styleFrom(minimumSize: const Size(64, 40), padding: const EdgeInsets.symmetric(horizontal: 18)),
+              onPressed: soldOut ? null : onAdd,
+              child: const Text('Build'),
+            )
+          else
+            ListenableBuilder(
+              listenable: basket,
+              builder: (context, _) {
+                final qty = basket.lines.where((l) => l.key == key).fold(0, (n, l) => n + l.qty);
+                return AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 320),
+                  transitionBuilder: (c, a) => ScaleTransition(scale: CurvedAnimation(parent: a, curve: Curves.easeOutBack), child: FadeTransition(opacity: a, child: c)),
+                  child: qty == 0
+                      ? IconButton.filled(key: const ValueKey('add'), tooltip: 'Add $name', onPressed: soldOut ? null : onAdd, icon: const Icon(Icons.add))
+                      : _Stepper(key: const ValueKey('stepper'), name: name, qty: qty, onLess: () => basket.change(key, -1), onMore: qty >= left ? null : onAdd),
+                );
+              },
             ),
         ]),
-        trailing: FilledButton(onPressed: soldOut ? null : onAdd, child: Text((item['combo_groups'] as List).isEmpty ? 'Add' : 'Build')),
+      ]),
+    );
+  }
+}
+
+class _Stepper extends StatelessWidget {
+  const _Stepper({super.key, required this.name, required this.qty, required this.onLess, required this.onMore});
+
+  final String name;
+  final int qty;
+  final VoidCallback onLess;
+  final VoidCallback? onMore;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: ShapeDecoration(color: s.onSurface, shape: const StadiumBorder()),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        IconButton(tooltip: 'One less $name', color: s.surface, onPressed: onLess, icon: const Icon(Icons.remove)),
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 220),
+          transitionBuilder: (c, a) => SlideTransition(position: Tween(begin: const Offset(0, .6), end: Offset.zero).animate(a), child: FadeTransition(opacity: a, child: c)),
+          child: Text('$qty', key: ValueKey(qty), style: Theme.of(context).textTheme.titleMedium?.copyWith(color: s.surface)),
+        ),
+        IconButton(tooltip: 'One more $name', color: s.surface, disabledColor: s.surface.withValues(alpha: .4), onPressed: onMore, icon: const Icon(Icons.add)),
+      ]),
+    );
+  }
+}
+
+/// Count bubble that springs each time the number changes.
+class _Bump extends StatelessWidget {
+  const _Bump(this.count);
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Theme.of(context).colorScheme;
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 380),
+      transitionBuilder: (c, a) => ScaleTransition(scale: CurvedAnimation(parent: a, curve: Curves.elasticOut), child: c),
+      child: Container(
+        key: ValueKey(count),
+        constraints: const BoxConstraints(minWidth: 40),
+        height: 40,
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        decoration: ShapeDecoration(color: s.primary, shape: const StadiumBorder()),
+        child: Text('$count', style: Theme.of(context).textTheme.titleMedium?.copyWith(color: s.onPrimary)),
       ),
     );
   }

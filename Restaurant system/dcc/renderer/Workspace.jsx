@@ -68,7 +68,7 @@ function Settings({ profile, info, onSaved, onRemoved }) {
   return (
     <Card className="space-y-3">
       <h2 className="font-semibold">Profile</h2>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="stagger grid grid-cols-2 gap-3">
         <Field label="Name"><input value={form.display_name} onChange={(e) => setForm({ ...form, display_name: e.target.value })} /></Field>
         <Field label="Expected vertical"><input value={form.expected_vertical} onChange={(e) => setForm({ ...form, expected_vertical: e.target.value })} /></Field>
       </div>
@@ -128,7 +128,7 @@ export default function Workspace({ profile, info, onSaved, onRemoved }) {
       <div className="grid grid-cols-[1fr_300px] gap-4">
         <Card><Topology profile={profile} selected={node} onSelect={setNode} /></Card>
         <Card className="space-y-2">
-          <div className="text-xs uppercase text-zinc-500">Selected</div>
+          <div className="text-xs text-zinc-500">Selected</div>
           <div className="flex items-center gap-2 font-semibold"><Dot level={n.level} />{n.name}</div>
           <p className="text-sm text-zinc-300">{n.text}</p>
           <hr className="border-zinc-800" />
@@ -139,7 +139,7 @@ export default function Workspace({ profile, info, onSaved, onRemoved }) {
       </div>
 
       {h && (
-        <div className="grid grid-cols-3 gap-4">
+        <div className="stagger grid grid-cols-3 gap-4">
           <Card>
             <h2 className="font-semibold">GPS relay</h2>
             <p className="mt-2 text-sm">{h.gps.on_road} rider(s) on the road · {h.gps.stale} silent over 2 min · {h.gps.orphans} orphaned pin(s)</p>

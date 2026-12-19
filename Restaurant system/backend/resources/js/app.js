@@ -86,6 +86,7 @@ Alpine.data('home', () => ({
         const q = this.q.trim().toLowerCase();
         return this.items.filter((i) => (this.brand === 'All' || i.brand === this.brand) && (!q || i.name.toLowerCase().includes(q)));
     },
+    qty(i) { return Alpine.store('basket').items.find((l) => l.key === `${i.menu_item_id}`)?.qty ?? 0; },
     badge(i) { return i.sold_out ? 'Sold Out' : i.remaining_qty <= 5 ? `Only ${i.remaining_qty} left` : ''; },
     pct(d) { return Math.round((window.STORE.discounts[d] ?? 0) * 100) + '%'; },
     get smartPrompt() { return this.me?.lunch_orders_this_week >= 3 && !this.me.subscriptions.some((s) => s.status === 'active'); },

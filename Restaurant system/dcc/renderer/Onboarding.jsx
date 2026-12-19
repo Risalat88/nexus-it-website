@@ -52,7 +52,7 @@ export default function Onboarding({ info, onDone }) {
       <div className="mt-2 grid grid-cols-2 gap-3">
         {Object.entries(TEMPLATES).map(([k, t]) => (
           <button key={k} type="button" onClick={() => setForm({ ...form, setup_type: k })} aria-pressed={form.setup_type === k}
-            className={`rounded-lg border p-4 text-left ${form.setup_type === k ? 'border-sky-500 bg-sky-950/40' : 'border-zinc-800 bg-zinc-900 hover:bg-zinc-800'}`}>
+            className={`rounded-2xl border p-4 text-left transition ${form.setup_type === k ? 'border-turmeric bg-turmeric/10' : 'border-zinc-800 bg-zinc-900 hover:bg-zinc-800'}`}>
             <div className="font-semibold">{t.title}</div>
             <p className="mt-1 text-xs text-zinc-400">{t.text}</p>
           </button>

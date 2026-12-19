@@ -4,9 +4,9 @@
 
 @section('content')
 <div x-data="login" class="mx-auto mt-8 max-w-sm">
-    <div class="card space-y-5 p-6">
+    <div class="rise card space-y-5 p-6">
         <div>
-            <h1 class="text-2xl font-bold tracking-tight">Sign in</h1>
+            <h1 class="text-4xl font-extrabold">Sign in</h1>
             <p class="mt-1 text-sm muted" x-text="sent ? `We sent a 6-digit code to ${phone}.` : 'No password needed — we text you a code.'"></p>
         </div>
         <form x-show="!sent" @submit.prevent="send" class="space-y-3">

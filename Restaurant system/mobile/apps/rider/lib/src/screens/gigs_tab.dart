@@ -23,7 +23,7 @@ class GigsTab extends StatelessWidget {
           child: Text('COD orders above ${money(asDouble(me['cod_headroom']))} are hidden until you settle cash.', style: Theme.of(context).textTheme.bodySmall),
         ),
         if (gigs.isEmpty) const EmptyState(icon: Icons.delivery_dining, title: 'No gigs right now', message: 'New ones appear automatically.'),
-        for (final g in gigs) _GigCard(gig: g, onClaimed: onClaimed),
+        ...riseAll([for (final g in gigs) _GigCard(gig: g, onClaimed: onClaimed)]),
       ]),
     );
   }

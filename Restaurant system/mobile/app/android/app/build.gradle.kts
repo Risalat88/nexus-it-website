@@ -29,6 +29,7 @@ android {
         versionName = flutter.versionName
     }
 
+    buildFeatures { resValues = true }
     flavorDimensions += "role"
     productFlavors {
         create("customer") { dimension = "role"; applicationIdSuffix = ".customer"; resValue("string", "app_name", "Nexis") }

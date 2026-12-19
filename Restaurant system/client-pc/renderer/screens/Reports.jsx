@@ -7,7 +7,7 @@ export default function Reports() {
   const [pnl] = useRemote('pnl', range);
   const d = pnl.data;
   const tile = (name, v, tone) => (
-    <Card><div className="text-xs uppercase text-slate-500">{name}</div><div className={`text-2xl font-semibold ${tone}`}>{money(v)}</div></Card>
+    <Card><div className="text-sm text-slate-500">{name}</div><div className={`display num text-3xl font-extrabold ${tone}`}>{money(v)}</div></Card>
   );
 
   return (

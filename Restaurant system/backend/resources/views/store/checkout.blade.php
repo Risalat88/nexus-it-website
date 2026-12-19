@@ -4,7 +4,7 @@
 
 @section('content')
 <div x-data="checkout" x-cloak class="space-y-4">
-    <h1 class="text-2xl font-bold tracking-tight">Checkout</h1>
+    <h1 class="rise text-4xl font-extrabold">Checkout</h1>
 
     <template x-if="!mfs">
         <div class="space-y-4">
@@ -12,7 +12,7 @@
                 <p class="muted">Your basket is empty.</p>
                 <a href="/" class="btn-primary mt-4">Browse the menu</a>
             </div>
-            <ul x-show="$store.basket.count" class="card divide-y divide-stone-100 dark:divide-stone-800">
+            <ul x-show="$store.basket.count" class="rise card divide-y divide-ink/10 dark:divide-white/10">
                 <template x-for="l in $store.basket.items" :key="l.key">
                     <li class="flex items-center justify-between gap-2 p-4">
                         <div class="min-w-0">
@@ -31,7 +31,7 @@
                 </template>
             </ul>
 
-            <div x-show="$store.basket.count" class="card space-y-5 p-5">
+            <div x-show="$store.basket.count" class="rise card space-y-5 p-5" style="--i:2">
                 <label class="block text-sm font-medium">Delivery area
                     <select x-model.number="zone" class="input mt-1">
                         <template x-for="z in zones" :key="z.id"><option :value="z.id" x-text="`${z.name} · ${money(z.base_fee)} · ~${z.sla_minutes} min`"></option></template>

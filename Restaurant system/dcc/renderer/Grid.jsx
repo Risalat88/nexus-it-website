@@ -22,7 +22,7 @@ export default function Grid({ profiles, onOpen, onAdd }) {
         {['red', 'amber', 'green'].map((l) => <span key={l} className="flex items-center gap-1.5"><Dot level={l} />{counts[l] ?? 0} {LEVEL[l].label.toLowerCase()}</span>)}
         <Btn tone="ghost" className="ml-auto" onClick={() => window.dcc.profiles.refresh().catch((e) => toast(e.message, 'bad'))}>Check all now</Btn>
       </div>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-4">
+      <div className="stagger grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-4">
         {profiles.map((p) => {
           const h = p.error ? null : p.health;
           const l = p.assessment.level;

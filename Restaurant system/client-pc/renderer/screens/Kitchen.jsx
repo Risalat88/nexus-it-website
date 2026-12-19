@@ -21,9 +21,9 @@ export default function Kitchen() {
         {COLUMNS.map((c) => {
           const list = (orders ?? []).filter((o) => o.status === c.status).sort((a, b) => Date.parse(a.kot_requested_at ?? a.accepted_at) - Date.parse(b.kot_requested_at ?? b.accepted_at));
           return (
-            <div key={c.status} className="flex min-h-0 flex-col gap-3 rounded-lg bg-slate-200/60 p-3">
-              <h2 className="font-semibold">{c.title} <span className="text-slate-500">({list.length})</span></h2>
-              <div className="flex flex-col gap-3 overflow-auto">{list.map((o) => <Ticket key={o.id} o={o} col={c} now={now} />)}</div>
+            <div key={c.status} className="flex min-h-0 flex-col gap-3 rounded-2xl bg-slate-100 p-3">
+              <h2 className="flex items-center gap-2 px-1 text-lg font-bold">{c.title} <span key={list.length} className="num grid h-6 min-w-6 animate-pop place-items-center rounded-full bg-slate-900 px-1.5 font-sans text-xs text-white">{list.length}</span></h2>
+              <div className="stagger flex flex-col gap-3 overflow-auto">{list.map((o) => <Ticket key={o.id} o={o} col={c} now={now} />)}</div>
             </div>
           );
         })}
@@ -37,15 +37,15 @@ function Ticket({ o, col, now }) {
   const [pin, setPin] = useState('');
   const mins = Math.floor((now - Date.parse(o.kot_requested_at ?? o.accepted_at)) / 60000);
   const secs = Math.floor((now - Date.parse(o.kot_requested_at ?? o.accepted_at)) / 1000) % 60;
-  const tone = mins >= RED_MIN ? 'border-red-600 bg-red-50' : mins >= AMBER_MIN ? 'border-amber-500 bg-amber-50' : 'border-transparent';
+  const tone = mins >= RED_MIN ? 'breathe border-red-600 bg-red-50' : mins >= AMBER_MIN ? 'border-amber-500 bg-amber-50' : 'border-transparent';
   const status = (to, ok) => run(() => window.desk.action('kitchenStatus', { orderId: o.id, status: to }), ok);
   const delivery = o.delivery_zone_id != null;
 
   return (
     <Card className={`flex flex-col gap-2 border-2 ${tone}`}>
       <div className="flex items-center justify-between">
-        <span className="text-lg font-bold">{o.label ?? `#${o.id}`}</span>
-        <span className={`font-mono text-lg font-semibold ${mins >= RED_MIN ? 'text-red-700' : mins >= AMBER_MIN ? 'text-amber-800' : ''}`} aria-label={`${mins} minutes since order`}>
+        <span className="display text-xl font-extrabold">{o.label ?? `#${o.id}`}</span>
+        <span className={`display num text-xl font-bold ${mins >= RED_MIN ? 'text-red-700' : mins >= AMBER_MIN ? 'text-amber-800' : ''}`} aria-label={`${mins} minutes since order`}>
           {mins}:{String(secs).padStart(2, '0')}
         </span>
       </div>

@@ -48,7 +48,7 @@ export default function Pos() {
             const list = dishes.filter((d) => d.virtual_brand_id === b.id);
             return list.length > 0 && (
               <div key={b.id} className="mb-4">
-                <h2 className="mb-2 text-sm font-semibold uppercase text-slate-500">{b.name}</h2>
+                <h2 className="mb-2 text-sm font-semibold text-slate-500">{b.name}</h2>
                 <div className="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-2">
                   {list.map((m) => {
                     const n = left.get(m.id);
@@ -88,7 +88,7 @@ function TabPanel({ tab, busy, run, setLines, onClosed }) {
       <h2 className="text-lg font-semibold">Table {tab.table_label}</h2>
       {tab.lines.length > 0 && (
         <div className="rounded-md bg-amber-50 p-3">
-          <div className="mb-1 text-xs font-semibold uppercase text-amber-900">Not sent yet</div>
+          <div className="mb-1 text-xs font-semibold text-amber-900">Not sent yet</div>
           {tab.lines.map((l) => (
             <div key={l.menu_item_id} className="flex items-center gap-2 py-1 text-sm">
               <Btn tone="ghost" className="!px-2 !py-0.5" aria-label={`One less ${l.name}`} onClick={() => qty(l, -1)}>−</Btn>
@@ -103,7 +103,7 @@ function TabPanel({ tab, busy, run, setLines, onClosed }) {
 
       {lines.length > 0 && (
         <>
-          <div className="text-xs font-semibold uppercase text-slate-500">Served</div>
+          <div className="text-xs font-semibold text-slate-500">Served</div>
           {lines.map((l, i) => (
             <div key={i} className="flex items-center gap-2 text-sm">
               {mode === 'items' && (

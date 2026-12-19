@@ -84,7 +84,7 @@ class _TrackerScreenState extends State<TrackerScreen> with WidgetsBindingObserv
                     for (final (key, label) in _steps)
                       ListTile(
                         dense: true,
-                        leading: Icon(timeline[key] != null ? Icons.check_circle : Icons.radio_button_unchecked, color: timeline[key] != null ? Colors.green.shade700 : Colors.grey),
+                        leading: Icon(timeline[key] != null ? Icons.check_circle : Icons.radio_button_unchecked, color: timeline[key] != null ? Theme.of(context).colorScheme.primary : Colors.grey),
                         title: Text(label, style: TextStyle(color: timeline[key] != null ? null : Colors.grey)),
                         trailing: timeline[key] == null ? null : Text(timeLabel(timeline[key] as String)),
                       ),

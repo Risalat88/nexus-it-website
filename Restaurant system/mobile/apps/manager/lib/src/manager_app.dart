@@ -106,7 +106,7 @@ class _ManagerHomeState extends State<ManagerHome> with WidgetsBindingObserver {
                           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                           itemCount: shown.length,
                           separatorBuilder: (_, _) => const SizedBox(height: 12),
-                          itemBuilder: (_, i) => OrderCard(key: ValueKey(shown[i]['id']), order: shown[i], api: widget.api, onDone: _poller.wake),
+                          itemBuilder: (_, i) => Rise(key: ValueKey(shown[i]['id']), index: i, child: OrderCard(order: shown[i], api: widget.api, onDone: _poller.wake)),
                         ),
                 ),
         ),

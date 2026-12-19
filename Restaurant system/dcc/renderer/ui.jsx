@@ -16,22 +16,22 @@ export const LEVEL = {
 export const BADGE = { slate: 'bg-slate-400', emerald: 'bg-emerald-400', sky: 'bg-sky-400', violet: 'bg-violet-400', rose: 'bg-rose-400', amber: 'bg-amber-400' };
 
 const TONES = {
-  primary: 'bg-sky-600 text-white hover:bg-sky-500',
+  primary: 'bg-turmeric text-zinc-950 hover:brightness-110',
   ghost: 'border border-zinc-700 bg-zinc-900 text-zinc-100 hover:bg-zinc-800',
   green: 'bg-emerald-600 text-white hover:bg-emerald-500',
   amber: 'bg-amber-500 text-zinc-950 hover:bg-amber-400',
   red: 'bg-red-600 text-white hover:bg-red-500',
 };
 export const Btn = ({ tone = 'primary', className = '', ...p }) => (
-  <button type="button" className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold transition active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100 ${TONES[tone]} ${className}`} {...p} />
+  <button type="button" className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition duration-200 ease-[var(--ease-spring)] hover:-translate-y-px active:translate-y-0 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100 ${TONES[tone]} ${className}`} {...p} />
 );
-export const Dot = ({ level }) => <span className={`inline-block h-2.5 w-2.5 shrink-0 rounded-full ${LEVEL[level].dot}`} aria-label={LEVEL[level].label} />;
-export const Card = ({ className = '', ...p }) => <div className={`rounded-xl border border-zinc-800 bg-zinc-900/80 p-4 shadow-lg shadow-black/20 ${className}`} {...p} />;
+export const Dot = ({ level }) => <span className={`inline-block h-2.5 w-2.5 shrink-0 rounded-full ${LEVEL[level].dot} ${level === 'red' ? 'breathe' : ''}`} aria-label={LEVEL[level].label} />;
+export const Card = ({ className = '', ...p }) => <div className={`rounded-2xl border border-zinc-800 bg-zinc-900 p-4 transition duration-300 hover:border-zinc-700 ${className}`} {...p} />;
 export const Field = ({ label, children, className = '' }) => (
   <label className={`flex flex-col gap-1 text-xs font-medium text-zinc-400 ${className}`}>{label}{children}</label>
 );
 export const Stat = ({ label, children, level }) => (
-  <div><div className="text-[11px] uppercase tracking-wide text-zinc-500">{label}</div><div className={`text-sm font-medium ${level ? LEVEL[level].text : ''}`}>{children}</div></div>
+  <div><div className="text-xs text-zinc-500">{label}</div><div className={`text-sm font-medium ${level ? LEVEL[level].text : ''}`}>{children}</div></div>
 );
 
 export function useTick(ms = 5000) {
@@ -52,7 +52,7 @@ export function Toasts() {
   return (
     <div className="fixed bottom-4 right-4 z-50 flex w-96 flex-col gap-2" role="status" aria-live="polite">
       {list.map((t) => (
-        <div key={t.at} className={`flex items-start gap-3 rounded-xl px-4 py-3 text-sm shadow-xl ring-1 ring-white/10 ${t.tone === 'bad' ? 'bg-red-700' : 'bg-zinc-800'}`}>
+        <div key={t.at} className={`flex animate-toast items-start gap-3 rounded-2xl px-4 py-3 text-sm shadow-2xl ring-1 ring-white/10 ${t.tone === 'bad' ? 'bg-red-700' : 'bg-zinc-800'}`}>
           <span className="flex-1">{t.msg}</span>
           <button type="button" aria-label="Dismiss" className="-m-1 rounded p-1 opacity-70 hover:opacity-100" onClick={() => setList((l) => l.filter((x) => x !== t))}>✕</button>
         </div>
