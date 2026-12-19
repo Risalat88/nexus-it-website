@@ -28,10 +28,13 @@ class MfsTrxIdTest extends TestCase
 
     private MfsPersonalSim $simB;
 
+    private User $customer;
+
     protected function setUp(): void
     {
         parent::setUp();
         config(['payments.mfs_mode' => 'trxid']);
+        $this->customer = User::factory()->create(['role' => 'customer']);
         $this->brandId = DB::table('virtual_brands')->insertGetId(['name' => 'Biryani Box', 'slug' => 'biryani-box']);
         $this->itemId = DB::table('menu_items')->insertGetId(['virtual_brand_id' => $this->brandId, 'name' => 'Biryani', 'price' => 250]);
         app(InventoryQuotaService::class)->publishQuotas(today()->toDateString(), [$this->itemId => 5]);
@@ -56,26 +59,39 @@ class MfsTrxIdTest extends TestCase
     {
         $order = $this->order();
 
-        $first = $this->postJson('/api/v1/checkout/mfs', ['order_id' => $order->id, 'provider' => 'bkash', 'phone' => '01899999999'])
+        $first = $this->asCustomer()->postJson('/api/v1/checkout/mfs', ['order_id' => $order->id, 'provider' => 'bkash', 'phone' => '01899999999'])
             ->assertCreated()
             ->assertJsonPath('send_to', '01711111111')
             ->assertJsonPath('amount', '250.00')
             ->assertJsonPath('note', fn ($note) => str_contains($note, 'Send Money'));
         $this->assertSame(1, DB::table('quota_locks')->where('order_id', $order->id)->count());
 
-        $this->postJson('/api/v1/checkout/mfs', ['order_id' => $order->id, 'provider' => 'bkash', 'phone' => '01899999999'])
+        $this->asCustomer()->postJson('/api/v1/checkout/mfs', ['order_id' => $order->id, 'provider' => 'bkash', 'phone' => '01899999999'])
             ->assertCreated()->assertJsonPath('payment_id', $first->json('payment_id'));
-        $this->postJson('/api/v1/checkout/mfs', ['order_id' => $this->order()->id, 'provider' => 'bkash', 'phone' => '01899999999'])
+        $this->asCustomer()->postJson('/api/v1/checkout/mfs', ['order_id' => $this->order()->id, 'provider' => 'bkash', 'phone' => '01899999999'])
             ->assertConflict();
+    }
+
+    public function test_only_the_orders_customer_can_pay_it(): void
+    {
+        $order = $this->order();
+        $this->postJson('/api/v1/checkout/mfs', ['order_id' => $order->id, 'provider' => 'bkash', 'phone' => '01899999999'])->assertUnauthorized();
+        $stranger = User::factory()->create(['role' => 'customer']);
+        $this->asCustomer($stranger)->postJson('/api/v1/checkout/mfs', ['order_id' => $order->id, 'provider' => 'bkash', 'phone' => '01866666666'])->assertNotFound();
+        $this->assertSame(0, DB::table('payments')->count());
+
+        $paymentId = $this->checkout($order, '01899999999');
+        $this->asCustomer($stranger)->postJson("/api/v1/payments/{$paymentId}/trxid", ['phone' => '01899999999', 'trx_id' => 'BKX55555AB', 'sender_last4' => '9999'])->assertNotFound();
+        $this->assertNull(DB::table('payments')->value('trx_id'));
     }
 
     public function test_manager_app_approval_enforces_exact_amount_and_posts_everything(): void
     {
         $order = $this->order();
         $paymentId = $this->checkout($order, '01899999999');
-        $this->postJson("/api/v1/payments/{$paymentId}/trxid", ['phone' => '01800000000', 'trx_id' => 'BKX12345AB', 'sender_last4' => '9999'])
+        $this->asCustomer()->postJson("/api/v1/payments/{$paymentId}/trxid", ['phone' => '01800000000', 'trx_id' => 'BKX12345AB', 'sender_last4' => '9999'])
             ->assertStatus(422);
-        $this->postJson("/api/v1/payments/{$paymentId}/trxid", ['phone' => '01899999999', 'trx_id' => 'bkx12345ab', 'sender_last4' => '9999'])
+        $this->asCustomer()->postJson("/api/v1/payments/{$paymentId}/trxid", ['phone' => '01899999999', 'trx_id' => 'bkx12345ab', 'sender_last4' => '9999'])
             ->assertOk();
 
         $manager = User::factory()->create(['role' => 'manager']);
@@ -97,7 +113,7 @@ class MfsTrxIdTest extends TestCase
 
         // The same TrxID cannot be reused on another order.
         $other = $this->checkout($this->order(), '01877777777');
-        $this->postJson("/api/v1/payments/{$other}/trxid", ['phone' => '01877777777', 'trx_id' => 'BKX12345AB', 'sender_last4' => '7777'])
+        $this->asCustomer()->postJson("/api/v1/payments/{$other}/trxid", ['phone' => '01877777777', 'trx_id' => 'BKX12345AB', 'sender_last4' => '7777'])
             ->assertConflict();
     }
 
@@ -106,7 +122,7 @@ class MfsTrxIdTest extends TestCase
         config(['payments.sms_reader.secret' => 'test-secret']);
         $order = $this->order();
         $paymentId = $this->checkout($order, '01899999999');
-        $this->postJson("/api/v1/payments/{$paymentId}/trxid", ['phone' => '01899999999', 'trx_id' => 'BKX99999ZZ', 'sender_last4' => '9999']);
+        $this->asCustomer()->postJson("/api/v1/payments/{$paymentId}/trxid", ['phone' => '01899999999', 'trx_id' => 'BKX99999ZZ', 'sender_last4' => '9999']);
 
         $this->sms(['provider' => 'bkash', 'sim_number' => '01711111111', 'trx_id' => 'BKX99999ZZ', 'amount' => '250.00'], 'wrong-secret')
             ->assertUnauthorized();
@@ -131,17 +147,53 @@ class MfsTrxIdTest extends TestCase
         app(OfficialApiGateway::class)->checkout($this->order(), 'bkash', '01899999999');
     }
 
+    public function test_manager_phone_app_signs_in_lists_the_queue_and_approves(): void
+    {
+        config(['system.setup_type' => 'mobile_only']);
+        User::factory()->create(['role' => 'manager', 'email' => 'm@nexis.test', 'password' => 'secret-pass']);
+        User::factory()->create(['role' => 'kitchen', 'email' => 'k@nexis.test', 'password' => 'secret-pass']);
+        $this->postJson('/api/v1/auth/staff/login', ['login' => 'm@nexis.test', 'password' => 'wrong'])->assertStatus(422);
+        $this->postJson('/api/v1/auth/staff/login', ['login' => $this->customer->phone, 'password' => 'password'])->assertStatus(422);
+        $this->postJson('/api/v1/auth/staff/login', ['login' => 'k@nexis.test', 'password' => 'secret-pass'])->assertOk();
+        $this->assertSame([], User::where('role', 'kitchen')->first()->tokens()->first()->abilities);
+
+        $token = $this->postJson('/api/v1/auth/staff/login', ['login' => 'm@nexis.test', 'password' => 'secret-pass'])
+            ->assertOk()->assertJsonPath('user.role', 'manager')->json('token');
+
+        $order = $this->order();
+        $paymentId = $this->checkout($order, '01899999999');
+        $this->asCustomer()->postJson("/api/v1/payments/{$paymentId}/trxid", ['phone' => '01899999999', 'trx_id' => 'BKX12345AB', 'sender_last4' => '9999'])->assertOk();
+        $this->app['auth']->forgetGuards();
+
+        $this->withToken($token)->getJson('/api/v1/manager/orders')->assertOk()
+            ->assertJsonPath('orders.0.id', $order->id)->assertJsonPath('orders.0.status', 'pending_approval')
+            ->assertJsonPath('orders.0.items.0.name', 'Biryani')->assertJsonPath('orders.0.payment.trx_id', 'BKX12345AB')
+            ->assertJsonPath('orders.0.payment.sim_number', '01711111111');
+        $this->withToken($token)->postJson("/api/v1/manager/orders/{$order->id}/approve-trxid", ['received_amount' => '250.00'])->assertOk();
+        $this->assertSame('accepted', $order->refresh()->status);
+
+        config(['system.setup_type' => 'hybrid']);
+        $this->postJson('/api/v1/auth/staff/login', ['login' => 'm@nexis.test', 'password' => 'secret-pass'])->assertNotFound();
+    }
+
     private function order(): Order
     {
-        $order = Order::forceCreate(['virtual_brand_id' => $this->brandId, 'mode' => 'on_demand', 'payment_method' => 'bkash', 'total' => '250.00']);
+        $order = Order::forceCreate(['virtual_brand_id' => $this->brandId, 'customer_id' => $this->customer->id, 'mode' => 'on_demand', 'payment_method' => 'bkash', 'total' => '250.00']);
         DB::table('order_items')->insert(['order_id' => $order->id, 'menu_item_id' => $this->itemId, 'qty' => 1, 'unit_price' => 250, 'line_total' => 250]);
 
         return $order;
     }
 
+    private function asCustomer(?User $user = null): static
+    {
+        Sanctum::actingAs($user ?? $this->customer, ['*']);
+
+        return $this;
+    }
+
     private function checkout(Order $order, string $phone): int
     {
-        return $this->postJson('/api/v1/checkout/mfs', ['order_id' => $order->id, 'provider' => 'bkash', 'phone' => $phone])->json('payment_id');
+        return $this->asCustomer()->postJson('/api/v1/checkout/mfs', ['order_id' => $order->id, 'provider' => 'bkash', 'phone' => $phone])->json('payment_id');
     }
 
     private function sms(array $payload, string $secret = 'test-secret')

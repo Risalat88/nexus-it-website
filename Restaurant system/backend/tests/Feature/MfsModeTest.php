@@ -40,6 +40,7 @@ class MfsModeTest extends TestCase
                 'setup_type' => 'hybrid',
                 'verticals' => ['restaurant' => true, 'isp' => false],
                 'mfs_mode' => 'official_api',
+                'vat_rate' => 0,
             ]);
 
         $this->assertStringNotContainsString('should-not-leak', $response->getContent());

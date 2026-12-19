@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+@theme { --font-sans: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; }
+
+input, select { @apply rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-sm text-zinc-100 transition focus:border-sky-500 focus:outline-none focus:ring-4 focus:ring-sky-500/20; }
+:focus-visible { @apply outline-2 outline-offset-2 outline-sky-500; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { @apply rounded-full border-2 border-transparent bg-zinc-700 bg-clip-padding; }
+@keyframes flow { to { stroke-dashoffset: -20; } }
+.flow { stroke-dasharray: 6 4; animation: flow 1.2s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .flow, *, ::before, ::after { animation: none !important; transition: none !important; } }

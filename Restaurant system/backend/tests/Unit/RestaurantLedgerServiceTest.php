@@ -128,6 +128,11 @@ class RestaurantLedgerServiceTest extends TestCase
         } catch (LogicException) {
         }
 
+        if (in_array(DB::getDriverName(), ['mariadb', 'mysql'], true)) {
+            // MariaDB triggers refuse even raw SQL edits; the chain stays intact.
+            $this->expectExceptionMessage('journal_lines is append-only');
+            DB::table('journal_lines')->where('id', $entry->lines[0]->id)->update(['debit' => '99.00']);
+        }
         DB::table('journal_lines')->where('id', $entry->lines[0]->id)->update(['debit' => '99.00']);
         $this->assertFalse($this->ledger->verifyChain());
     }

@@ -20,7 +20,10 @@ class MfsPaymentController extends Controller
             'phone' => ['required', 'regex:/^01[3-9]\d{8}$/'],
         ]);
 
-        return response()->json($gateway->checkout(Order::findOrFail($data['order_id']), $data['provider'], $data['phone']), 201);
+        $order = Order::findOrFail($data['order_id']);
+        abort_unless((int) $order->customer_id === $request->user()->id, 404); // only the customer's own order
+
+        return response()->json($gateway->checkout($order, $data['provider'], $data['phone']), 201);
     }
 
     public function submitTrxId(Request $request, Payment $payment, TrxIdGateway $gateway): JsonResponse
@@ -31,6 +34,7 @@ class MfsPaymentController extends Controller
             'sender_last4' => ['required', 'digits:4'],
         ]);
 
+        abort_unless((int) Order::whereKey($payment->order_id)->value('customer_id') === $request->user()->id, 404);
         $payment = $gateway->submitTrxId($payment, $data['phone'], $data['trx_id'], $data['sender_last4']);
 
         return response()->json(['payment_id' => $payment->id, 'status' => $payment->status]);

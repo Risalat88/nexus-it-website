@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
@@ -53,14 +54,51 @@ class AuthController extends Controller
 
         $user = User::where('phone', $data['phone'])->first()
             ?? User::forceCreate(['name' => 'Customer', 'phone' => $data['phone'], 'role' => 'customer']);
-        if ($user->role !== 'customer') {
-            return response()->json(['message' => 'Staff accounts sign in from the staff apps.'], 403);
+        // Phone OTP is for customers and riders only; counter and management roles need stronger sign-in.
+        if (! in_array($user->role, ['customer', 'rider'], true)) {
+            return response()->json(['message' => 'This account cannot sign in with an SMS code.'], 403);
         }
         $user->forceFill(['phone_verified_at' => now()])->save();
 
         return response()->json([
             'token' => $user->createToken('storefront')->plainTextToken,
-            'user' => ['id' => $user->id, 'name' => $user->name, 'phone' => $user->phone],
+            'user' => ['id' => $user->id, 'name' => $user->name, 'phone' => $user->phone, 'role' => $user->role],
         ]);
+    }
+
+    /** Manager / Kitchen phone apps (mobile-only setups; hybrid setups use the Client PC's desk/login). */
+    public function staffLogin(Request $request): JsonResponse
+    {
+        abort_if(config('system.setup_type') === 'hybrid', 404);
+        $user = self::staff($request, ['kitchen', 'manager', 'owner']);
+        if ($user instanceof JsonResponse) {
+            return $user;
+        }
+        $abilities = in_array($user->role, ['manager', 'owner'], true) ? ['trxid:approve'] : [];
+
+        return response()->json([
+            'token' => $user->createToken('staff-app:'.($request->input('device') ?? 'phone'), $abilities)->plainTextToken,
+            'user' => ['id' => $user->id, 'name' => $user->name, 'phone' => $user->phone, 'role' => $user->role],
+        ]);
+    }
+
+    /** Password check shared by staff sign-ins; returns the user, or the error response to send. */
+    public static function staff(Request $request, array $roles): User|JsonResponse
+    {
+        $data = $request->validate(['login' => ['required', 'string', 'max:255'], 'password' => ['required', 'string', 'max:255'], 'device' => ['nullable', 'string', 'max:64']]);
+        $key = 'desk-login:'.Str::lower($data['login']).'|'.$request->ip();
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            return response()->json(['message' => 'Too many attempts. Try again in a few minutes.'], 429);
+        }
+
+        $user = User::where('email', $data['login'])->orWhere('phone', $data['login'])->first();
+        if (! $user || ! $user->password || ! Hash::check($data['password'], $user->password) || ! in_array($user->role, $roles, true)) {
+            RateLimiter::hit($key, 300);
+
+            return response()->json(['message' => 'Wrong login or password.'], 422);
+        }
+        RateLimiter::clear($key);
+
+        return $user;
     }
 }

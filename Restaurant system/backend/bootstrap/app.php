@@ -15,11 +15,18 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'mfs.mode' => \App\Http\Middleware\RequireMfsMode::class,
             'role' => \App\Http\Middleware\RequireRole::class,
+            'dcc.hmac' => \App\Http\Middleware\VerifyDccSignature::class,
         ]);
+        $middleware->appendToGroup('api', [\App\Http\Middleware\RejectDccCredentials::class, \App\Http\Middleware\RecordAppVersion::class]);
         // A disabled MFS mode must 404 before auth can answer 401.
         $middleware->prependToPriorityList(
             before: \Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class,
             prepend: \App\Http\Middleware\RequireMfsMode::class,
+        );
+        // A DCC-signed call to a staff route must get 403 before auth looks at any token it carries.
+        $middleware->prependToPriorityList(
+            before: \Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class,
+            prepend: \App\Http\Middleware\RejectDccCredentials::class,
         );
     })
     ->withExceptions(function (Exceptions $exceptions) {
@@ -27,4 +34,5 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->render(fn (\DomainException $e, $request) => $request->is('api/*')
             ? response()->json(['message' => $e->getMessage()], 422)
             : null);
+        $exceptions->dontReport(\DomainException::class); // expected refusals (wrong PIN, sold out) must not fill the host's log quota
     })->create();

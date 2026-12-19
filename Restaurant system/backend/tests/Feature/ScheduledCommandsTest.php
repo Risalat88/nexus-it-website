@@ -59,7 +59,8 @@ class ScheduledCommandsTest extends TestCase
 
     public function test_failed_backup_never_records_success(): void
     {
-        $this->artisan('backup:database')->assertFailed(); // in-memory DB cannot be dumped
+        config(['backup.dump_binary' => 'no-such-dump-binary']); // MariaDB: dump tool missing; SQLite: in-memory DB cannot be copied
+        $this->artisan('backup:database')->assertFailed();
 
         config(['backup.key' => null]);
         $db = "{$this->dir}/source.sqlite";

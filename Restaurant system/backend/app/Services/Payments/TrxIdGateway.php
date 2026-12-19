@@ -133,6 +133,7 @@ class TrxIdGateway implements MfsGateway
         }
 
         $payment->forceFill(['status' => 'auto_matched', 'received_amount' => $data['amount']])->save();
+        Order::whereKey($payment->order_id)->update(['updated_at' => now()]); // so the Client PC's next sync picks it up
 
         return ['matched' => true, 'payment_id' => $payment->id];
     }

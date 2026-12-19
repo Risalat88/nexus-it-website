@@ -22,6 +22,9 @@ return [
 
     'on_time_bonus_points' => (int) env('ON_TIME_BONUS_POINTS', 10),
 
+    // Oldest app build still supported; the Developer Diagnostics PC flags anything older.
+    'min_app_version' => env('MIN_APP_VERSION', '0.1.0'),
+
     // Meal plan discount vs ordering the same meals one by one.
     'plan_discounts' => [15 => 0.15, 20 => 0.175, 30 => 0.20],
 

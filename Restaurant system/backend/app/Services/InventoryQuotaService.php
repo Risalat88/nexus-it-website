@@ -200,7 +200,7 @@ class InventoryQuotaService
             foreach ($wanted as $itemId => $qty) {
                 $qty = (int) $qty;
                 DB::table('daily_quotas')->where('id', $quotas[$itemId]->id)->update([
-                    'on_demand_qty' => DB::raw("on_demand_qty - {$qty}"), 'soft_locked_qty' => DB::raw("soft_locked_qty + {$qty}"),
+                    'on_demand_qty' => DB::raw("on_demand_qty - {$qty}"), 'soft_locked_qty' => DB::raw("soft_locked_qty + {$qty}"), 'updated_at' => now(),
                 ]);
                 DB::table('quota_locks')->insert([
                     'daily_quota_id' => $quotas[$itemId]->id, 'order_id' => $order->id, 'qty' => $qty,
@@ -221,7 +221,7 @@ class InventoryQuotaService
                 throw new ConflictHttpException('No active quota lock for this order (it may have expired).');
             }
             foreach ($locks as $lock) {
-                DB::table('daily_quotas')->where('id', $lock->daily_quota_id)->update(['soft_locked_qty' => DB::raw("soft_locked_qty - {$lock->qty}")]);
+                DB::table('daily_quotas')->where('id', $lock->daily_quota_id)->update(['soft_locked_qty' => DB::raw("soft_locked_qty - {$lock->qty}"), 'updated_at' => now()]);
             }
             DB::table('quota_locks')->whereIn('id', $locks->pluck('id'))->delete();
         });
@@ -265,7 +265,7 @@ class InventoryQuotaService
             $locks = $query->orderBy('daily_quota_id')->lockForUpdate()->get();
             foreach ($locks as $lock) {
                 DB::table('daily_quotas')->where('id', $lock->daily_quota_id)->update([
-                    'on_demand_qty' => DB::raw("on_demand_qty + {$lock->qty}"), 'soft_locked_qty' => DB::raw("soft_locked_qty - {$lock->qty}"),
+                    'on_demand_qty' => DB::raw("on_demand_qty + {$lock->qty}"), 'soft_locked_qty' => DB::raw("soft_locked_qty - {$lock->qty}"), 'updated_at' => now(),
                 ]);
             }
             DB::table('quota_locks')->whereIn('id', $locks->pluck('id'))->delete();
@@ -280,10 +280,14 @@ class InventoryQuotaService
         return $released;
     }
 
-    /** Takes raw stock for the order's BOM and posts COGS (or rider-incentive expense for reward meals). */
+    /** Takes raw stock for the order's BOM and posts COGS (or rider-incentive expense for reward meals). Once per order. */
     public function deductBomForOrder(Order $order): void
     {
         DB::transaction(function () use ($order) {
+            $order = Order::whereKey($order->id)->lockForUpdate()->first();
+            if ($order->bom_deducted_at !== null) {
+                return;
+            }
             $use = [];
             foreach (DB::table('order_items')->where('order_id', $order->id)->get() as $line) {
                 $options = json_decode($line->options_json ?? 'null', true)['combo_option_ids'] ?? null;
@@ -305,6 +309,7 @@ class InventoryQuotaService
                     ? $this->ledger->postRiderMealRedemption($order, round($cogs, 2))
                     : $this->ledger->postBomCogs($order, round($cogs, 2));
             }
+            $order->forceFill(['bom_deducted_at' => now()])->save();
         });
 
         $this->checkAlarms();
@@ -383,14 +388,16 @@ class InventoryQuotaService
         $options = DB::table('recipe_bom_lines')->whereIn('raw_ingredient_id', $out)->whereNotNull('combo_option_id')->pluck('combo_option_id')
             ->merge(DB::table('combo_options')->whereIn('menu_item_id', $items)->pluck('id'));
 
-        DB::table('combo_options')->update(['is_sold_out' => false]);
-        DB::table('combo_options')->whereIn('id', $options)->update(['is_sold_out' => true]);
+        // Only rows that flip are written, so their updated_at tells the Client PC what changed.
+        DB::table('combo_options')->where('is_sold_out', true)->whereNotIn('id', $options)->update(['is_sold_out' => false, 'updated_at' => now()]);
+        DB::table('combo_options')->where('is_sold_out', false)->whereIn('id', $options)->update(['is_sold_out' => true, 'updated_at' => now()]);
 
         $combos = DB::table('combo_groups')->where('min_select', '>', 0)->get()->filter(fn ($g) => DB::table('combo_options')
             ->where('combo_group_id', $g->id)->where('is_sold_out', false)->count() < $g->min_select)->pluck('menu_item_id');
 
-        DB::table('menu_items')->update(['is_sold_out' => false]);
-        DB::table('menu_items')->whereIn('id', $items->merge($combos)->unique())->update(['is_sold_out' => true]);
+        $soldOut = $items->merge($combos)->unique();
+        DB::table('menu_items')->where('is_sold_out', true)->whereNotIn('id', $soldOut)->update(['is_sold_out' => false, 'updated_at' => now()]);
+        DB::table('menu_items')->where('is_sold_out', false)->whereIn('id', $soldOut)->update(['is_sold_out' => true, 'updated_at' => now()]);
     }
 
     /** Active subscription meals per menu item for $date; menu_selection_json is [{menu_item_id, qty}]. */

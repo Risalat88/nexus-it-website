@@ -16,6 +16,10 @@ Before go-live (.env):
                            Store a copy OFF the server; without it backups cannot be restored.
   BACKUP_DUMP_BINARY=      mysqldump or mariadb-dump (whichever `hosting:check` reports runnable)
 
+After every upload (and after any .env change):
+  php artisan config:cache && php artisan route:cache
+  Without it each request re-reads .env; under threaded PHP that intermittently loses settings (seen as random 500s).
+
 After the first cron minute:
   php artisan hosting:check --verify-ledger      (exit code 1 = something FAILED)
 

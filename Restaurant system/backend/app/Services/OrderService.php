@@ -27,7 +27,7 @@ class OrderService
         'delivered' => 'delivered_at',
     ];
 
-    public function __construct(private InventoryQuotaService $inventory, private SubscriptionService $subscriptions) {}
+    public function __construct(private InventoryQuotaService $inventory, private SubscriptionService $subscriptions, private RestaurantLedgerService $ledger) {}
 
     public function transition(Order $order, string $to, array $extra = []): Order
     {
@@ -36,8 +36,32 @@ class OrderService
         }
 
         $order->forceFill(['status' => $to] + (isset(self::STAMPS[$to]) ? [self::STAMPS[$to] => now()] : []) + $extra)->save();
+        if ($to === 'ready_for_pickup') {
+            $this->inventory->deductBomForOrder($order); // the food is cooked: stock and COGS follow
+        }
 
         return $order;
+    }
+
+    /** Takeaway handed over at the counter; a COD order's cash is taken there and posted. */
+    public function completePickup(Order $order, User $staff): Order
+    {
+        return DB::transaction(function () use ($order, $staff) {
+            $order = Order::whereKey($order->id)->lockForUpdate()->first();
+            if ($order->delivery_zone_id !== null) {
+                throw new DomainException('Delivery orders are completed by the rider.');
+            }
+            $this->transition($order, 'delivered');
+            if ($order->mode === 'on_demand' && $order->payment_method === 'cod') {
+                $payment = Payment::where('order_id', $order->id)->where('method', 'cod')->where('status', 'pending')->lockForUpdate()->first();
+                if ($payment) {
+                    $payment->forceFill(['status' => 'approved', 'received_amount' => $order->total, 'approved_by' => $staff->id, 'approved_at' => now()])->save();
+                    $this->ledger->postOrderPaid($order, $payment);
+                }
+            }
+
+            return $order;
+        });
     }
 
     /**
@@ -47,26 +71,7 @@ class OrderService
     public function place(User $customer, array $data): Order
     {
         return DB::transaction(function () use ($customer, $data) {
-            $menu = DB::table('menu_items')->whereIn('id', array_column($data['items'], 'menu_item_id'))
-                ->where('is_active', true)->where('is_sold_out', false)->get()->keyBy('id');
-            if ($menu->count() !== count(array_unique(array_column($data['items'], 'menu_item_id')))) {
-                throw new DomainException('Some items are no longer available.');
-            }
-
-            $lines = [];
-            $subtotal = 0.0;
-            $byBrand = [];
-            foreach ($data['items'] as $line) {
-                $optionIds = $line['combo_option_ids'] ?? [];
-                $unit = (float) $menu[$line['menu_item_id']]->price + $this->comboExtra($line['menu_item_id'], $optionIds);
-                $subtotal += $unit * $line['qty'];
-                $brand = $menu[$line['menu_item_id']]->virtual_brand_id;
-                $byBrand[$brand] = ($byBrand[$brand] ?? 0) + $unit * $line['qty'];
-                $lines[] = [
-                    'menu_item_id' => $line['menu_item_id'], 'qty' => $line['qty'], 'unit_price' => round($unit, 2),
-                    'line_total' => round($unit * $line['qty'], 2), 'options_json' => $optionIds ? json_encode(['combo_option_ids' => $optionIds]) : null,
-                ];
-            }
+            [$lines, $subtotal, $byBrand] = $this->priceLines($data['items']);
 
             $zone = isset($data['delivery_zone_id']) ? DB::table('delivery_zones')->where('id', $data['delivery_zone_id'])->where('is_active', true)->first() : null;
             $fee = (float) ($zone->base_fee ?? 0);
@@ -106,6 +111,88 @@ class OrderService
                     $this->inventory->lockQuota($order);
                 }
             }
+
+            return $order;
+        });
+    }
+
+    /** @return array{0: list<array<string, mixed>>, 1: float, 2: array<int, float>} order_items rows, subtotal, total per brand */
+    private function priceLines(array $items): array
+    {
+        $menu = DB::table('menu_items')->whereIn('id', array_column($items, 'menu_item_id'))
+            ->where('is_active', true)->where('is_sold_out', false)->get()->keyBy('id');
+        if ($menu->count() !== count(array_unique(array_column($items, 'menu_item_id')))) {
+            throw new DomainException('Some items are no longer available.');
+        }
+
+        $lines = [];
+        $subtotal = 0.0;
+        $byBrand = [];
+        foreach ($items as $line) {
+            $optionIds = $line['combo_option_ids'] ?? [];
+            $unit = (float) $menu[$line['menu_item_id']]->price + $this->comboExtra($line['menu_item_id'], $optionIds);
+            $subtotal += $unit * $line['qty'];
+            $brand = $menu[$line['menu_item_id']]->virtual_brand_id;
+            $byBrand[$brand] = ($byBrand[$brand] ?? 0) + $unit * $line['qty'];
+            $lines[] = [
+                'menu_item_id' => $line['menu_item_id'], 'qty' => $line['qty'], 'unit_price' => round($unit, 2),
+                'line_total' => round($unit * $line['qty'], 2), 'options_json' => $optionIds ? json_encode(['combo_option_ids' => $optionIds]) : null,
+            ];
+        }
+
+        return [$lines, $subtotal, $byBrand];
+    }
+
+    /** Client PC table order: fired straight to the kitchen, paid at the table when the guests leave. */
+    public function placeDineIn(array $data): Order
+    {
+        return DB::transaction(function () use ($data) {
+            [$lines, $subtotal, $byBrand] = $this->priceLines($data['items']);
+            $subtotal = round($subtotal, 2);
+            $vat = round($subtotal * config('system.vat_rate'), 2);
+            arsort($byBrand);
+            $order = Order::forceCreate([
+                'virtual_brand_id' => array_key_first($byBrand),
+                'mode' => 'dine_in',
+                'payment_method' => 'cod',
+                'label' => 'Table '.$data['table'],
+                'client_ref' => $data['client_ref'],
+                'status' => 'accepted',
+                'accepted_at' => now(),
+                'kot_requested_at' => now(),
+                'subtotal' => $subtotal,
+                'vat_amount' => $vat,
+                'total' => round($subtotal + $vat, 2),
+            ]);
+            DB::table('order_items')->insert(array_map(fn ($l) => $l + ['order_id' => $order->id, 'created_at' => now(), 'updated_at' => now()], $lines));
+            $this->commitQuotaFor($order);
+
+            return $order;
+        });
+    }
+
+    /** Cash at the counter for the whole check (split bills are split on paper); serves the order and uses up its ingredients. */
+    public function settleDineIn(Order $order, User $cashier): Order
+    {
+        return DB::transaction(function () use ($order, $cashier) {
+            $order = Order::whereKey($order->id)->lockForUpdate()->first();
+            if ($order->mode !== 'dine_in' || in_array($order->status, ['cancelled', 'voided'], true)) {
+                throw new DomainException('Only open table orders can be settled.');
+            }
+            if (Payment::where('order_id', $order->id)->where('status', 'approved')->exists()) {
+                return $order;
+            }
+            $payment = Payment::forceCreate([
+                'order_id' => $order->id, 'method' => 'cod', 'amount' => $order->total, 'received_amount' => $order->total,
+                'status' => 'approved', 'approved_by' => $cashier->id, 'approved_at' => now(),
+            ]);
+            $this->ledger->postOrderPaid($order, $payment);
+            foreach (['preparing', 'ready_for_pickup', 'delivered'] as $next) {
+                if (in_array($next, self::FLOW[$order->status] ?? [], true)) {
+                    $this->transition($order, $next);
+                }
+            }
+            $this->inventory->deductBomForOrder($order);
 
             return $order;
         });

@@ -17,7 +17,38 @@ class RiderController extends Controller
         return response()->json(['orders' => $this->riders->gigFeed($this->rider($request))]);
     }
 
-    /** Assigned rider only: the pickup PIN and drop pin. */
+    /** Status, deposit and points; works before KYC so the app can show where verification stands. */
+    public function me(Request $request): JsonResponse
+    {
+        $profile = RiderProfile::where('user_id', $request->user()->id)->first() ?? abort(404, 'No rider profile for this account.');
+        $verified = $profile->kyc_status === 'verified';
+
+        return response()->json([
+            'kyc_status' => $profile->kyc_status,
+            'is_online' => (bool) $profile->is_online,
+            'cod_deposit_balance' => number_format((float) $profile->cod_deposit_balance, 2, '.', ''),
+            'cod_cap' => number_format((float) $profile->cod_cap, 2, '.', ''),
+            'cod_headroom' => number_format(max(0, $this->riders->codHeadroom($profile)), 2, '.', ''),
+            'tier' => $profile->tier,
+            'tier_multipliers' => RiderService::TIER_MULTIPLIER,
+            'points_balance' => (int) $profile->points_balance,
+            'points_per_taka' => (float) config('system.reward_points_per_taka'),
+            'active_orders' => $verified ? Order::where('rider_profile_id', $profile->id)
+                ->whereIn('status', ['accepted', 'preparing', 'ready_for_pickup', 'out_for_delivery'])->orderBy('id')->get(['id', 'status'])
+                ->map(fn (Order $o) => ['order_id' => $o->id, 'status' => $o->status]) : [],
+        ]);
+    }
+
+    public function online(Request $request): JsonResponse
+    {
+        $online = $request->validate(['online' => ['required', 'boolean']])['online'];
+        $profile = $this->rider($request);
+        $profile->forceFill(['is_online' => $online])->save();
+
+        return response()->json(['is_online' => (bool) $profile->is_online]);
+    }
+
+    /** Assigned rider only: pickup PIN, drop pin and customer phone while the delivery is active. */
     public function show(Request $request, Order $order): JsonResponse
     {
         $this->riders->assertAssigned($this->rider($request), $order);
@@ -26,6 +57,9 @@ class RiderController extends Controller
             'order_id' => $order->id, 'status' => $order->status, 'pickup_pin' => $order->pickup_pin,
             'drop_lat' => $order->drop_lat, 'drop_lng' => $order->drop_lng,
             'cash_to_collect' => $order->payment_method === 'cod' ? $order->total : '0.00',
+            'customer_phone' => $order->customer_id ? \App\Models\User::whereKey($order->customer_id)->value('phone') : null,
+            'sla_minutes' => $order->sla_minutes,
+            'picked_up_at' => $order->picked_up_at?->toIso8601String(),
         ]);
     }
 

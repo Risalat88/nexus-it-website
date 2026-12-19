@@ -15,6 +15,7 @@ class SystemManifestController extends Controller
             'verticals' => collect(config('system.verticals'))
                 ->mapWithKeys(fn (string $v) => [$v => in_array($v, $active, true)]),
             'mfs_mode' => config('payments.mfs_mode'),
+            'vat_rate' => config('system.vat_rate'),
         ]);
     }
 }

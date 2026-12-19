@@ -51,7 +51,7 @@ class OrderLifecycleTest extends TestCase
         $this->manager = User::factory()->create(['role' => 'manager']);
         $this->riderUser = User::factory()->create(['role' => 'rider']);
         $this->rider = RiderProfile::forceCreate([
-            'user_id' => $this->riderUser->id, 'kyc_status' => 'verified', 'tier' => 'gold', 'cod_deposit_balance' => 1000, 'cod_cap' => 500, 'points_balance' => 0,
+            'user_id' => $this->riderUser->id, 'kyc_status' => 'verified', 'is_online' => true, 'tier' => 'gold', 'cod_deposit_balance' => 1000, 'cod_cap' => 500, 'points_balance' => 0,
         ]);
     }
 
@@ -128,6 +128,32 @@ class OrderLifecycleTest extends TestCase
         $this->postJson("/api/v1/rider/orders/{$orderId}/claim")->assertStatus(422);
     }
 
+    public function test_rider_status_online_toggle_and_gig_payout(): void
+    {
+        $orderId = $this->placeCod(qty: 1);
+        $this->as($this->manager)->postJson("/api/v1/manager/orders/{$orderId}/accept");
+        $this->as($this->riderUser);
+
+        $this->getJson('/api/v1/rider/me')->assertOk()->assertJsonPath('kyc_status', 'verified')->assertJsonPath('cod_headroom', '500.00')
+            ->assertJsonPath('tier', 'gold')->assertJsonPath('active_orders', []);
+        // Gold 1.2x of Gulshan base 50 + bonus 20.
+        $this->getJson('/api/v1/rider/gigs')->assertOk()->assertJsonPath('orders.0.zone', 'Gulshan')
+            ->assertJsonPath('orders.0.payout_base', '60.00')->assertJsonPath('orders.0.payout_on_time_bonus', '24.00')->assertJsonPath('orders.0.on_time_points', 10);
+
+        $this->postJson('/api/v1/rider/online', ['online' => false])->assertOk()->assertJsonPath('is_online', false);
+        $this->getJson('/api/v1/rider/gigs')->assertJsonCount(0, 'orders');
+        $this->postJson("/api/v1/rider/orders/{$orderId}/claim")->assertStatus(422);
+
+        $this->postJson('/api/v1/rider/online', ['online' => true]);
+        $this->postJson("/api/v1/rider/orders/{$orderId}/claim")->assertOk();
+        $this->getJson('/api/v1/rider/me')->assertJsonPath('active_orders.0.order_id', $orderId)->assertJsonPath('cod_headroom', '250.00');
+        $this->getJson("/api/v1/rider/orders/{$orderId}")->assertJsonPath('customer_phone', $this->customer->phone)->assertJsonPath('sla_minutes', 30);
+
+        $this->rider->forceFill(['kyc_status' => 'pending'])->save();
+        $this->getJson('/api/v1/rider/me')->assertOk()->assertJsonPath('kyc_status', 'pending')->assertJsonPath('active_orders', []);
+        $this->getJson('/api/v1/rider/gigs')->assertForbidden();
+    }
+
     public function test_rider_redeems_points_for_a_zero_taka_meal(): void
     {
         $this->rider->forceFill(['points_balance' => 250])->save();
@@ -149,6 +175,29 @@ class OrderLifecycleTest extends TestCase
         $this->as($this->customer);
         $this->getJson('/api/v1/kitchen/prep-sheet')->assertForbidden();
         $this->getJson('/api/v1/rider/gigs')->assertForbidden();
+    }
+
+    public function test_cooking_uses_stock_once_and_counter_pickup_posts_the_cash(): void
+    {
+        $orderId = $this->readyAndPickedUp();
+        // 0.25 kg rice for one biryani, taken when the kitchen marks it ready; COGS 0.25 * 100.
+        $this->assertEquals(9.75, (float) DB::table('raw_ingredients')->value('current_qty'));
+        $this->assertSame(1, JournalEntry::where('event', 'bom_cogs')->count());
+        $this->as($this->manager)->postJson("/api/v1/manager/orders/{$orderId}/bom/deduct")->assertNoContent();
+        $this->assertEquals(9.75, (float) DB::table('raw_ingredients')->value('current_qty'), 'second deduction must be a no-op');
+
+        $pickupId = $this->as($this->customer)->postJson('/api/v1/orders', ['items' => [['menu_item_id' => $this->itemId, 'qty' => 2]], 'payment_method' => 'cod'])
+            ->assertCreated()->json('order_id');
+        $this->as($this->manager)->postJson("/api/v1/manager/orders/{$pickupId}/accept")->assertOk();
+        $this->as($this->kitchen);
+        foreach (['preparing', 'ready_for_pickup', 'delivered'] as $step) {
+            $this->postJson("/api/v1/kitchen/orders/{$pickupId}/status", ['status' => $step])->assertOk()->assertJsonPath('status', $step);
+        }
+        $this->assertDatabaseHas('payments', ['order_id' => $pickupId, 'status' => 'approved', 'approved_by' => $this->kitchen->id]);
+        $paid = JournalEntry::where('event', 'order_paid')->latest('id')->first();
+        $this->assertEquals(400.0, $paid->lines->where('account_code', 'cash')->sum('debit'));
+        $this->assertEquals(9.25, (float) DB::table('raw_ingredients')->value('current_qty'));
+        $this->postJson("/api/v1/kitchen/orders/{$orderId}/status", ['status' => 'delivered'])->assertStatus(422); // a delivery order
     }
 
     private function placeCod(int $qty): int

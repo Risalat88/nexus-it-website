@@ -49,6 +49,15 @@ class StorefrontTest extends TestCase
         $this->zone = DB::table('delivery_zones')->insertGetId(['name' => 'Gulshan', 'radius_km' => 3, 'sla_minutes' => 30, 'base_fee' => 50]);
     }
 
+    public function test_each_throttled_route_has_its_own_budget(): void
+    {
+        config(['system.setup_type' => 'hybrid']);
+        foreach (range(1, 6) as $i) {
+            $this->postJson('/api/v1/desk/login', ['login' => "nobody{$i}@nexis.test", 'password' => 'x']);
+        }
+        $this->postJson('/api/v1/auth/otp', ['phone' => '01712345678'])->assertStatus(202); // a busy front desk must not lock customers out
+    }
+
     public function test_phone_otp_signs_in_a_customer_and_rejects_wrong_codes(): void
     {
         Bus::fake();
@@ -80,6 +89,16 @@ class StorefrontTest extends TestCase
             return $job->phone === '01811000000';
         });
         $this->postJson('/api/v1/auth/otp/verify', ['phone' => '01811000000', 'code' => $code])->assertForbidden();
+
+        User::factory()->create(['role' => 'rider', 'phone' => '01611000000']);
+        $this->postJson('/api/v1/auth/otp', ['phone' => '01611000000'])->assertStatus(202);
+        Bus::assertDispatchedAfterResponse(SendSms::class, function (SendSms $job) use (&$code) {
+            preg_match('/\d{6}/', $job->message, $m);
+            $code = $m[0];
+
+            return $job->phone === '01611000000';
+        });
+        $this->postJson('/api/v1/auth/otp/verify', ['phone' => '01611000000', 'code' => $code])->assertOk()->assertJsonPath('user.role', 'rider');
     }
 
     public function test_menu_lists_quota_badges_nutrition_and_combo_groups(): void
@@ -108,7 +127,7 @@ class StorefrontTest extends TestCase
         $bowlBrand = DB::table('menu_items')->where('id', $this->bowl)->value('virtual_brand_id');
         $this->assertSame($bowlBrand, $o->virtual_brand_id); // 380 of food beats 200
 
-        $payment = Payment::forceCreate(['order_id' => $id, 'method' => 'cod', 'mode' => 'cod', 'amount' => $o->total, 'status' => 'approved', 'approved_at' => now()]);
+        $payment = Payment::forceCreate(['order_id' => $id, 'method' => 'cod', 'amount' => $o->total, 'status' => 'approved', 'approved_at' => now()]);
         $entry = app(RestaurantLedgerService::class)->postOrderPaid($o, $payment);
         $revenue = $entry->lines->where('account_code', 'food_sales_revenue')->mapWithKeys(fn ($l) => [$l->cost_center_brand_id => (float) $l->credit]);
         $biryaniBrand = DB::table('menu_items')->where('id', $this->biryani)->value('virtual_brand_id');
@@ -136,7 +155,7 @@ class StorefrontTest extends TestCase
         $this->assertSame([$this->biryani, $second, $this->biryani], array_map(fn ($d) => $d['menu'][0]['menu_item_id'], array_slice($days, 0, 3)));
 
         foreach ([1, 2, 3] as $i) {
-            Order::forceCreate(['customer_id' => $customer->id, 'virtual_brand_id' => 1, 'mode' => 'on_demand', 'status' => 'delivered', 'created_at' => now()->startOfWeek()->setTime(12, $i)]);
+            Order::forceCreate(['customer_id' => $customer->id, 'virtual_brand_id' => DB::table('virtual_brands')->value('id'), 'mode' => 'on_demand', 'status' => 'delivered', 'created_at' => now()->startOfWeek()->setTime(12, $i)]);
         }
         $this->getJson('/api/v1/me')->assertOk()->assertJsonPath('lunch_orders_this_week', 3)->assertJsonPath('plan_discounts.30', 0.2);
     }

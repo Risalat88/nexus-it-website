@@ -68,7 +68,7 @@ Alpine.data('login', () => ({
 }));
 
 Alpine.data('home', () => ({
-    tab: 'order', items: [], me: null, brand: 'All', builder: null, loading: true, busy: false, error: '',
+    tab: 'order', items: [], me: null, brand: 'All', q: '', builder: null, loading: true, busy: false, error: '',
     plan: { days: 30, picks: [], start: localDate(2) },
     tomorrow: localDate(1),
 
@@ -82,7 +82,10 @@ Alpine.data('home', () => ({
         this.loading = false;
     },
     get brands() { return [...new Set(this.items.map((i) => i.brand))]; },
-    get shown() { return this.items.filter((i) => this.brand === 'All' || i.brand === this.brand); },
+    get shown() {
+        const q = this.q.trim().toLowerCase();
+        return this.items.filter((i) => (this.brand === 'All' || i.brand === this.brand) && (!q || i.name.toLowerCase().includes(q)));
+    },
     badge(i) { return i.sold_out ? 'Sold Out' : i.remaining_qty <= 5 ? `Only ${i.remaining_qty} left` : ''; },
     pct(d) { return Math.round((window.STORE.discounts[d] ?? 0) * 100) + '%'; },
     get smartPrompt() { return this.me?.lunch_orders_this_week >= 3 && !this.me.subscriptions.some((s) => s.status === 'active'); },
@@ -147,10 +150,12 @@ Alpine.data('checkout', () => ({
     zones: [], zone: null, lat: null, lng: null, pay: 'cod', mfsMode: null, mfs: null, trx: '', last4: '', busy: false, error: '',
     async init() {
         if (needLogin()) return;
-        const [m, z] = await Promise.all([api.get('system/manifest'), api.get('delivery-zones')]);
-        this.mfsMode = m.data.mfs_mode;
-        this.zones = z.data.zones;
-        this.zone = this.zones[0]?.id ?? null;
+        try {
+            const [m, z] = await Promise.all([api.get('system/manifest'), api.get('delivery-zones')]);
+            this.mfsMode = m.data.mfs_mode;
+            this.zones = z.data.zones;
+            this.zone = this.zones[0]?.id ?? null;
+        } catch (e) { this.error = message(e); }
     },
     get fee() {
         return Alpine.store('basket').piggyback ? 0 : +(this.zones.find((z) => z.id === this.zone)?.base_fee ?? 0);

@@ -27,18 +27,27 @@ class RiderService
         private RestaurantLedgerService $ledger,
     ) {}
 
-    /** Unclaimed delivery orders, minus COD orders the rider's deposit/cap cannot cover. */
+    /** Unclaimed delivery orders for an online rider, minus COD orders the deposit/cap cannot cover; payout at the rider's tier. */
     public function gigFeed(RiderProfile $rider): Collection
     {
+        if (! $rider->is_online) {
+            return collect();
+        }
         $headroom = $this->codHeadroom($rider);
-
-        return Order::whereNull('rider_profile_id')->whereIn('status', self::OPEN_FOR_RIDERS)->whereNotNull('delivery_zone_id')
+        $multiplier = self::TIER_MULTIPLIER[$rider->tier];
+        $orders = Order::whereNull('rider_profile_id')->whereIn('status', self::OPEN_FOR_RIDERS)->whereNotNull('delivery_zone_id')
             ->orderBy('accepted_at')->get()
-            ->reject(fn (Order $o) => $o->payment_method === 'cod' && (float) $o->total > $headroom)
-            ->map(fn (Order $o) => [
-                'order_id' => $o->id, 'status' => $o->status, 'delivery_zone_id' => $o->delivery_zone_id,
-                'payment_method' => $o->payment_method, 'cash_to_collect' => $o->payment_method === 'cod' ? $o->total : '0.00',
-            ])->values();
+            ->reject(fn (Order $o) => $o->payment_method === 'cod' && (float) $o->total > $headroom);
+        $zones = DB::table('delivery_zones')->whereIn('id', $orders->pluck('delivery_zone_id')->unique())->get()->keyBy('id');
+
+        return $orders->map(fn (Order $o) => [
+            'order_id' => $o->id, 'status' => $o->status, 'delivery_zone_id' => $o->delivery_zone_id, 'zone' => $zones[$o->delivery_zone_id]->name,
+            'payment_method' => $o->payment_method, 'cash_to_collect' => $o->payment_method === 'cod' ? $o->total : '0.00',
+            'sla_minutes' => $o->sla_minutes,
+            'payout_base' => number_format((float) $zones[$o->delivery_zone_id]->base_fee * $multiplier, 2, '.', ''),
+            'payout_on_time_bonus' => number_format((float) $zones[$o->delivery_zone_id]->on_time_bonus * $multiplier, 2, '.', ''),
+            'on_time_points' => (int) config('system.on_time_bonus_points'),
+        ])->values();
     }
 
     public function claim(RiderProfile $rider, Order $order): Order
@@ -46,6 +55,9 @@ class RiderService
         return DB::transaction(function () use ($rider, $order) {
             $rider = RiderProfile::whereKey($rider->id)->lockForUpdate()->first();
             $order = Order::whereKey($order->id)->lockForUpdate()->first();
+            if (! $rider->is_online) {
+                throw new DomainException('Go online to take orders.');
+            }
             if ($order->rider_profile_id !== null) {
                 throw new ConflictHttpException('Another rider already took this order.');
             }
@@ -56,6 +68,23 @@ class RiderService
                 throw new DomainException('COD amount exceeds your deposit or cash cap.');
             }
             $order->forceFill(['rider_profile_id' => $rider->id])->save();
+
+            return $order;
+        });
+    }
+
+    /** Puts an order whose rider vanished back in the gig feed. Refused once the rider has picked it up. */
+    public function unassign(Order $order): Order
+    {
+        return DB::transaction(function () use ($order) {
+            $order = Order::whereKey($order->id)->lockForUpdate()->firstOrFail();
+            if (! in_array($order->status, self::OPEN_FOR_RIDERS, true)) {
+                throw new DomainException("Order #{$order->id} is {$order->status}; only orders not yet picked up can be re-dispatched.");
+            }
+            if ($order->rider_profile_id === null) {
+                throw new DomainException("Order #{$order->id} has no rider; it is already in the gig feed.");
+            }
+            $order->forceFill(['rider_profile_id' => null])->save();
 
             return $order;
         });

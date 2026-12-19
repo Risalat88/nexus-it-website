@@ -50,7 +50,8 @@ class RestaurantLedgerService
 
         // Multi-brand basket: each brand's food lines go to its own cost center; delivery fee and rounding to the order's brand.
         $revenue = $amount - $vat;
-        $lines = [[$this->receiptAccount($payment, $order->mode === 'dine_in' ? 'cash' : 'cod_clearing'), $amount, 0]];
+        // Cash taken in the shop (table or counter pickup) is cash; a rider's COD sits in clearing until deposited.
+        $lines = [[$this->receiptAccount($payment, $order->delivery_zone_id === null ? 'cash' : 'cod_clearing'), $amount, 0]];
         $byBrand = DB::table('order_items')->join('menu_items', 'menu_items.id', '=', 'order_items.menu_item_id')
             ->where('order_items.order_id', $order->id)->where('menu_items.virtual_brand_id', '!=', $order->virtual_brand_id)
             ->groupBy('menu_items.virtual_brand_id')->selectRaw('menu_items.virtual_brand_id AS brand, SUM(order_items.line_total) AS total')
