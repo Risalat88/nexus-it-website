@@ -1,6 +1,6 @@
 # Nexis — Progress
 
-Last updated: 2026-12-20 (architecture audit). Details: `NEXIS_ARCHITECTURE_AUDIT.md`, `NEXIS_SECURITY_FINDINGS.md`.
+Last updated: 2026-12-20 (security pass). Details: `NEXIS_ARCHITECTURE_AUDIT.md`, `NEXIS_SECURITY_FINDINGS.md`.
 
 ## Accounting status (verified in the repo)
 
@@ -39,8 +39,8 @@ So the next accounting work is not Prompt 07. It is fixing ACC-01…04, then set
 
 | # | Prompt | Fixes | Main files |
 |---|---|---|---|
-| 1 | Commit and push the current work | REL-01 | git only |
-| 2 | Lock down `desk/*` by setup type and token ability; stop OTP codes reaching logs outside local | SEC-01, SEC-02 | `routes/api.php`, `DeskController`, `SendSms`, tests |
+| 1 | ✅ Commit and push the current work (PR #1) | REL-01 | git only |
+| 2 | ✅ Security pass: SEC-01…05, SEC-10…19 fixed; SEC-06, SEC-07, SEC-20…24 open | SEC-* | `routes/api.php`, `DeskController`, `SendSms`, tests |
 | 3 | Meal-plan payment: pay → approve → `active` → `postSubscriptionUpfront`; recognize only paid plans | ACC-01 | `SubscriptionService`, `SubscriptionController`, `TrxIdGateway`, `MorningPrep`, ledger tests |
 | 4 | Full void and refund: reverse the order's COGS/commission/stock with the sale; refund record and refund-owed liability for rejected-after-payment TrxIDs | ACC-02, ACC-03 | `DeskController::reverse`, `OrderService::cancel`, ledger service, new refunds migration |
 | 5 | Period-lock management (owner + second-manager PIN) and hash coverage of void fields | ACC-04, ACC-06 | ledger service, new controller route, migration for hash v2 |
@@ -50,6 +50,6 @@ So the next accounting work is not Prompt 07. It is fixing ACC-01…04, then set
 | 9 | MariaDB 11.4 parity: run the suite and the test server on MariaDB; prove triggers and CHECKs | ACC-07, REL-06 | `phpunit.xml`, `.env` (test PC only) |
 | 10 | Manager app alongside the Restaurant PC in hybrid; Manager app voids/inventory/reports | REL-04 | `AuthController::staffLogin`, `mobile/apps/manager` |
 | 11 | Kitchen Flutter app (queue, status, handover) | REL-03 | `mobile/app`, new `apps/kitchen`, `GET kitchen/orders` |
-| 12 | DCC: gate `run_migrations` on backup age + confirmation; fix the flaky DCC test | SEC-04, REL-05 | `DccController`, `dcc/test` |
+| 12 | ✅ DCC `run_migrations` backup gate and flaky test (done in the security pass) | SEC-04, REL-05 | `DccController`, `dcc/test` |
 | 13 | FCM push for Flutter apps; SMS gateway | REL-03, SEC-02 | `SendCustomerPush`, `SendSms`, `mobile/packages/core` |
 | 14 | Cleanup: boilerplate, `isp` vertical, manifest colour, PIN length | Duplicates list | small |

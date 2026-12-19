@@ -243,4 +243,26 @@ void main() {
     expect(find.text('Rice below red line'), findsOneWidget);
     expect(AlarmLevel.fromTier('amber'), AlarmLevel.amber);
   });
+
+  test('sign out revokes the token on the server, and still signs out when offline', () async {
+    final sessions = MemorySessionStore(_staff);
+    final seen = <String>[];
+    final api = _api((req) async {
+      seen.add('${req.method} ${req.url.path} ${req.headers['authorization']}');
+      return http.Response('', 204);
+    }, sessions: sessions);
+    final session = SessionController(sessions, signedOut: api.signedOut, revoke: () => api.post('auth/logout'));
+    await session.restore();
+    await session.signOut();
+    expect(seen, ['POST /api/v1/auth/logout Bearer old']);
+    expect(session.value, isNull);
+    expect(await sessions.read(), isNull);
+
+    final offlineStore = MemorySessionStore(_staff);
+    final offline = SessionController(offlineStore, revoke: () async => throw const SocketException('no network'));
+    await offline.restore();
+    await offline.signOut();
+    expect(offline.value, isNull);
+    expect(await offlineStore.read(), isNull);
+  });
 }

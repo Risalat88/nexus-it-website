@@ -24,6 +24,7 @@ Route::prefix('v1')->group(function () {
     Route::get('push/vapid-key', [PublicController::class, 'vapidKey']);
     Route::post('auth/otp', [AuthController::class, 'requestOtp'])->middleware('throttle:5,1,otp-send');
     Route::post('auth/otp/verify', [AuthController::class, 'verifyOtp'])->middleware('throttle:10,1,otp-verify');
+    Route::post('auth/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
 
     Route::prefix('manager')->middleware(['auth:sanctum', 'role:manager,owner'])->controller(InventoryController::class)->group(function () {
         Route::post('pantry/restocks', 'restock');
@@ -65,14 +66,14 @@ Route::prefix('v1')->group(function () {
         Route::get('orders/{order}', 'show');
         Route::post('orders/{order}/claim', 'claim');
         Route::post('orders/{order}/location', 'location')->middleware('throttle:30,1,gps');
-        Route::post('orders/{order}/deliver', 'deliver');
+        Route::post('orders/{order}/deliver', 'deliver')->middleware('throttle:10,1,deliver'); // 4-digit customer code
         Route::post('rewards/redeem', 'redeem');
     });
 
     // Client Restaurant PC (hybrid only). Roles mirror the Manager, Kitchen and Counter apps it replaces.
     Route::post('desk/login', [DeskController::class, 'login'])->middleware('throttle:10,1,desk-login');
     Route::post('auth/staff/login', [AuthController::class, 'staffLogin'])->middleware('throttle:10,1,staff-login');
-    Route::prefix('desk')->middleware('auth:sanctum')->controller(DeskController::class)->group(function () {
+    Route::prefix('desk')->middleware(['auth:sanctum', 'desk.token'])->controller(DeskController::class)->group(function () {
         Route::get('sync', 'sync')->middleware('role:cashier,kitchen,manager,owner');
         Route::post('alarms/{alarm}/ack', 'ackAlarm')->middleware('role:kitchen,manager,owner');
         Route::middleware('role:cashier,manager,owner')->group(function () {
@@ -94,7 +95,7 @@ Route::prefix('v1')->group(function () {
         Route::post('payments/{payment}/trxid', [MfsPaymentController::class, 'submitTrxId'])->middleware(['auth:sanctum', 'role:customer', 'throttle:10,1,mfs-trxid']);
         Route::post('payments/sms-reader/webhook', [MfsPaymentController::class, 'smsReaderWebhook']);
         Route::post('manager/orders/{order}/approve-trxid', TrxIdApprovalController::class)
-            ->middleware(['auth:sanctum', 'role:manager,owner']);
+            ->middleware(['auth:sanctum', 'role:manager,owner', 'throttle:30,1,trxid-approve']);
     });
 
     Route::post('payments/{provider}/callback', [MfsPaymentController::class, 'officialCallback'])

@@ -1,10 +1,10 @@
 # Nexis — Handoff
 
-Updated: 2026-12-20, after the architecture audit. Read with `NEXIS_PROGRESS.md` (plan) and `NEXIS_SECURITY_FINDINGS.md` (risk IDs).
+Updated: 2026-12-20, after the security pass. Read with `NEXIS_PROGRESS.md` (plan) and `NEXIS_SECURITY_FINDINGS.md` (risk IDs).
 
 ## Where things stand
-- Branch `backend-mfs-mode`, 6 commits ahead of `origin/main`, not pushed; 38 uncommitted paths (see the changelog's Unreleased section).
-- Tests: 102 of 103 pass; the one failure is the flaky DCC timeout test (REL-05).
+- Branch `backend-mfs-mode` is pushed; PR Risalat88/nexus-it-website#1 into `main` is open. The security pass is not committed yet.
+- Tests: 117 of 117 pass.
 - No accounting progress documents existed before this audit. Reconciliation and financial statements are **not** built; see the progress file for the corrected order.
 
 ## PC test server (do not change)
@@ -20,5 +20,12 @@ Updated: 2026-12-20, after the architecture audit. Read with `NEXIS_PROGRESS.md`
 - DCC has zero financial-edit access.
 - Restaurant PC is a client of the server, never a server.
 
+## Security pass (2026-12-20)
+- Fixed and tested: see "Remediation pass" in `NEXIS_SECURITY_FINDINGS.md`. 117 automated tests pass.
+- Behaviour changes to know: phone-app tokens get 404/403 on `desk/*`; staff tokens expire after 30 days; 20 wrong passwords in an hour pause a staff account; 5 refused voids pause voids for 15 minutes; DCC `run_migrations` needs a backup under 26 h.
+- The test PC (`APP_ENV=local`) still logs OTP codes in clear so phones can sign in; any other environment redacts them.
+- Rebuild the APKs to get server logout and backup-off; old APKs keep working.
+- Open risks: SEC-06, SEC-07, SEC-20…24, PAY-01…03.
+
 ## Next prompt
-Prompt 1 in the progress plan (commit and push), then Prompt 2 (SEC-01/SEC-02), then Prompt 3 (meal-plan payment, ACC-01).
+Prompt 3 in the progress plan (meal-plan payment, ACC-01).

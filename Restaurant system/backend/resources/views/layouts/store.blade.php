@@ -24,6 +24,9 @@
             <a href="/" class="display text-2xl font-extrabold tracking-tight">
                 {{ config('app.name') }}<span class="text-brand-600">.</span>
             </a>
+            <div class="flex items-center gap-1">
+            <button type="button" x-data x-cloak x-show="$store.auth.signedIn" @click="$store.auth.signOut()"
+                    class="rounded-full px-3 py-1.5 text-sm font-semibold text-stone-500 transition hover:bg-white dark:hover:bg-white/5">Sign out</button>
             <a href="/checkout" x-data class="flex items-center gap-2 rounded-full py-1.5 pl-3 pr-1.5 text-sm font-semibold transition hover:bg-white dark:hover:bg-white/5"
                :aria-label="`Basket, ${$store.basket.count} items`">
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
@@ -32,6 +35,7 @@
                       :class="$store.basket.count ? 'bg-brand-600 text-white' : 'bg-ink/5 text-stone-500 dark:bg-white/10'"
                       class="num grid h-7 min-w-7 place-items-center rounded-full px-2 text-xs transition-colors"></span>
             </a>
+            </div>
         </div>
         <p x-data="{ online: navigator.onLine }" @online.window="online = true" @offline.window="online = false" x-cloak x-show="!online" x-transition role="status"
            class="bg-turmeric px-4 py-1.5 text-center text-sm font-semibold text-ink">You're offline. We'll refresh when you're back.</p>

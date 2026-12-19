@@ -198,3 +198,28 @@ test('finished orders from before local midnight are pruned, whatever their UTC 
   await e.pull();
   assert.deepEqual(db.rows('orders').map((o) => o.id).sort(), [2, 3]);
 });
+
+const { checkServerUrl, pageGuard } = require('../electron/guard.cjs');
+
+test('staff sign-in never goes over plain http outside this shop', () => {
+  for (const ok of ['https://shop.com/api/v1', 'http://127.0.0.1:8123/api/v1/', 'http://localhost:8000/api/v1/', 'http://192.168.1.20/api/v1/', 'http://10.0.0.5/api/v1/', 'http://172.20.1.1/api/v1/', 'http://nexis.test/api/v1/']) {
+    assert.ok(checkServerUrl(ok).endsWith('/'), ok);
+  }
+  for (const bad of ['http://shop.com/api/v1/', 'http://172.32.0.1/api/v1/', 'http://8.8.8.8/api/v1/', 'ftp://shop.com/', 'file:///C:/x']) {
+    assert.throws(() => checkServerUrl(bad), undefined, bad);
+  }
+});
+
+test('IPC answers only the bundled page, not any file:// page or a look-alike dev origin', () => {
+  const index = path.join(os.tmpdir(), 'nexis', 'dist', 'renderer', 'index.html');
+  const prod = pageGuard({ dev: false, devUrl: 'http://localhost:5173', indexFile: index });
+  const own = require('node:url').pathToFileURL(index).href;
+  assert.ok(prod(own));
+  assert.ok(prod(`${own}#/queue`));
+  assert.ok(!prod(require('node:url').pathToFileURL(path.join(os.tmpdir(), 'evil.html')).href));
+  assert.ok(!prod('https://evil.example/'));
+  assert.ok(!prod(undefined));
+  const dev = pageGuard({ dev: true, devUrl: 'http://localhost:5173', indexFile: index });
+  assert.ok(dev('http://localhost:5173/#/pos'));
+  assert.ok(!dev('http://localhost:51730/'));
+});

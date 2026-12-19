@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthController extends Controller
 {
@@ -18,6 +19,12 @@ class AuthController extends Controller
     private const TTL_SECONDS = 300;
 
     private const MAX_TRIES = 5;
+
+    /** Staff tokens expire; customers and riders stay signed in on their own phones. */
+    public const STAFF_TOKEN_DAYS = 30;
+
+    /** Failed staff passwords per account per hour, from any address, before the account is paused. */
+    private const ACCOUNT_MAX_FAILURES = 20;
 
     public function requestOtp(Request $request): JsonResponse
     {
@@ -61,7 +68,7 @@ class AuthController extends Controller
         $user->forceFill(['phone_verified_at' => now()])->save();
 
         return response()->json([
-            'token' => $user->createToken('storefront')->plainTextToken,
+            'token' => $user->createToken('storefront', [$user->role])->plainTextToken,
             'user' => ['id' => $user->id, 'name' => $user->name, 'phone' => $user->phone, 'role' => $user->role],
         ]);
     }
@@ -77,9 +84,20 @@ class AuthController extends Controller
         $abilities = in_array($user->role, ['manager', 'owner'], true) ? ['trxid:approve'] : [];
 
         return response()->json([
-            'token' => $user->createToken('staff-app:'.($request->input('device') ?? 'phone'), $abilities)->plainTextToken,
+            'token' => $user->createToken('staff-app:'.($request->input('device') ?? 'phone'), $abilities, now()->addDays(self::STAFF_TOKEN_DAYS))->plainTextToken,
             'user' => ['id' => $user->id, 'name' => $user->name, 'phone' => $user->phone, 'role' => $user->role],
         ]);
+    }
+
+    /** Signs this device out: its token stops working at once, whatever app it came from. */
+    public function logout(Request $request): JsonResponse
+    {
+        $token = $request->user()->currentAccessToken();
+        if ($token instanceof PersonalAccessToken) {
+            $token->delete();
+        }
+
+        return response()->json(status: 204);
     }
 
     /** Password check shared by staff sign-ins; returns the user, or the error response to send. */
@@ -87,13 +105,15 @@ class AuthController extends Controller
     {
         $data = $request->validate(['login' => ['required', 'string', 'max:255'], 'password' => ['required', 'string', 'max:255'], 'device' => ['nullable', 'string', 'max:64']]);
         $key = 'desk-login:'.Str::lower($data['login']).'|'.$request->ip();
-        if (RateLimiter::tooManyAttempts($key, 5)) {
+        $account = 'staff-account:'.Str::lower($data['login']);
+        if (RateLimiter::tooManyAttempts($key, 5) || RateLimiter::tooManyAttempts($account, self::ACCOUNT_MAX_FAILURES)) {
             return response()->json(['message' => 'Too many attempts. Try again in a few minutes.'], 429);
         }
 
         $user = User::where('email', $data['login'])->orWhere('phone', $data['login'])->first();
         if (! $user || ! $user->password || ! Hash::check($data['password'], $user->password) || ! in_array($user->role, $roles, true)) {
             RateLimiter::hit($key, 300);
+            RateLimiter::hit($account, 3600);
 
             return response()->json(['message' => 'Wrong login or password.'], 422);
         }

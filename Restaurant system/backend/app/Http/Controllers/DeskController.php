@@ -14,6 +14,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
 /** Client Restaurant PC (hybrid setups only): staff login, delta sync, field-level merge writes, dine-in, journal and reports. */
@@ -46,7 +47,7 @@ class DeskController extends Controller
         $abilities = in_array($user->role, ['manager', 'owner'], true) ? ['desk', 'trxid:approve'] : ['desk'];
 
         return response()->json([
-            'token' => $user->createToken('client-pc:'.($request->input('device') ?? 'pc'), $abilities)->plainTextToken,
+            'token' => $user->createToken('client-pc:'.($request->input('device') ?? 'pc'), $abilities, now()->addDays(AuthController::STAFF_TOKEN_DAYS))->plainTextToken,
             'user' => ['id' => $user->id, 'name' => $user->name, 'role' => $user->role],
         ]);
     }
@@ -219,7 +220,26 @@ class DeskController extends Controller
             throw new DomainException('This entry is already reversed.');
         }
 
-        $reversal = DB::transaction(function () use ($entry, $data, $ledger, $orders) {
+        // Manager PINs are short: 5 refused voids per requester lock voids for 15 minutes.
+        $pinKey = 'void-pin:'.$request->user()->id;
+        if (RateLimiter::tooManyAttempts($pinKey, 5)) {
+            return response()->json(['message' => 'Too many refused voids. Try again in 15 minutes.'], 429);
+        }
+
+        try {
+            $reversal = $this->reverseInTransaction($entry, $data, $ledger, $orders);
+        } catch (DomainException $e) {
+            RateLimiter::hit($pinKey, 900);
+            throw $e;
+        }
+        RateLimiter::clear($pinKey);
+
+        return response()->json(['id' => $reversal->id, 'reverses_entry_id' => $entry->id], 201);
+    }
+
+    private function reverseInTransaction(JournalEntry $entry, array $data, RestaurantLedgerService $ledger, OrderService $orders): JournalEntry
+    {
+        return DB::transaction(function () use ($entry, $data, $ledger, $orders) {
             $reversal = $ledger->reverseJournalWithApproval($entry, $data['pin'], $data['reason']);
             $payment = $entry->event === 'order_paid' && $entry->source_type === (new Payment)->getMorphClass() ? Payment::find($entry->source_id) : null;
             if ($payment) {
@@ -232,8 +252,6 @@ class DeskController extends Controller
 
             return $reversal;
         });
-
-        return response()->json(['id' => $reversal->id, 'reverses_entry_id' => $entry->id], 201);
     }
 
     /** Income and expense accounts for the period, split by brand cost center, plus the hash-chain check. */

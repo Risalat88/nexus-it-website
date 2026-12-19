@@ -134,7 +134,11 @@ class DccController extends Controller
             // Framework caches only: cache:clear would also wipe rate-limit counters and used nonces.
             'clear_cache' => collect(['config:clear', 'route:clear', 'view:clear', 'event:clear'])
                 ->map(fn ($cmd) => $artisan($cmd))->reduce(fn ($acc, $r) => [$acc[0] && $r[0], trim($acc[1]."\n".$r[1])], [true, '']),
-            'run_migrations' => $artisan('migrate', ['--force' => true]),
+            // Schema changes can touch the ledger: only with a verified backup from the last 26 hours to roll back to.
+            'run_migrations' => ($backup = DB::table('system_status')->where('key', 'last_verified_backup_at')->value('value'))
+                && Carbon::parse($backup)->gte(now()->subHours(26))
+                ? $artisan('migrate', ['--force' => true])
+                : [false, 'Refused: no verified backup in the last 26 hours. Run a backup first.'],
         };
 
         return response()->json(['action' => $action, 'ok' => $ok, 'output' => Str::limit($output, 4000)], $ok ? 200 : 500);

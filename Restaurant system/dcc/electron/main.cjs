@@ -1,4 +1,5 @@
 const path = require('node:path');
+const { pathToFileURL } = require('node:url');
 const crypto = require('node:crypto');
 const { app, BrowserWindow, ipcMain, safeStorage, session } = require('electron');
 const { openStore } = require('./store.cjs');
@@ -14,7 +15,16 @@ const live = new Map(); // profile_id -> { health, error, checkedAt, okAt, pendi
 const secrets = new Map(); // decrypted { key_id, secret }, main-process memory only
 
 const send = (channel, data) => win?.webContents.send(channel, data);
-const trusted = (url = '') => (DEV ? url.startsWith(DEV_URL) : url.startsWith('file://'));
+const INDEX = path.join(__dirname, '../dist/renderer/index.html');
+// Only our own page may call IPC: the Vite dev origin, or the exact bundled index.html (not any file:// page).
+const trusted = (raw = '') => {
+  try {
+    const u = new URL(raw);
+    return DEV ? u.origin === DEV_URL : `${u.protocol}//${u.host}${u.pathname}` === pathToFileURL(INDEX).href;
+  } catch {
+    return false;
+  }
+};
 
 async function seal(secret) {
   if (!(await safeStorage.isAsyncEncryptionAvailable())) throw new Error('OS encryption is unavailable on this PC, so a client secret cannot be stored.');
@@ -158,7 +168,7 @@ function createWindow() {
   win.webContents.on('will-navigate', (e, url) => { if (!trusted(url)) e.preventDefault(); });
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   if (DEV) win.loadURL(DEV_URL);
-  else win.loadFile(path.join(__dirname, '../dist/renderer/index.html'));
+  else win.loadFile(INDEX);
 }
 
 if (!app.requestSingleInstanceLock()) {

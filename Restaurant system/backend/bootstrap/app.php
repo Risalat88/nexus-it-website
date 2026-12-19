@@ -25,7 +25,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'mfs.mode' => \App\Http\Middleware\RequireMfsMode::class,
             'role' => \App\Http\Middleware\RequireRole::class,
             'dcc.hmac' => \App\Http\Middleware\VerifyDccSignature::class,
+            'desk.token' => \App\Http\Middleware\RequireDeskToken::class,
         ]);
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
         $middleware->appendToGroup('api', [\App\Http\Middleware\RejectDccCredentials::class, \App\Http\Middleware\RecordAppVersion::class]);
         // A disabled MFS mode must 404 before auth can answer 401.
         $middleware->prependToPriorityList(

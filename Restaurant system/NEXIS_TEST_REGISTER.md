@@ -1,5 +1,21 @@
 # Nexis — Test Register
 
+## Run 2026-12-20 (security pass)
+
+| Suite | Result | New tests |
+|---|---|---|
+| Backend `php artisan test` | ✅ 73 passed, 604 assertions | `SecurityHardeningTest` (9), `DccTest::test_run_migrations_needs_a_recent_verified_backup` |
+| Restaurant PC `npm test` | ✅ 11 passed | server URL check, IPC page guard |
+| DCC `npm test` | ✅ 5 passed, 2.1 s (was 4/5, 236 s) | flaky test fixed |
+| Flutter core | ✅ 16 passed | sign-out revokes the token, offline sign-out still completes |
+| Flutter customer / rider / manager | ✅ 4 / 5 / 3 passed | — |
+| `flutter analyze app packages/core` | ✅ no issues | — |
+| Live test server (127.0.0.1:8123) | ✅ headers present, staff login 200, `desk/journal` with phone token 404, logout 204 then 401, Sign out rendered | — |
+| Storefront `safeNext` | ✅ node check: `//evil.com`, `/\evil.com`, `https://evil.com`, `javascript:` all go to `/` | not a committed test (no JS runner in backend) |
+
+Total: 117 automated tests, all passing.
+
+
 ## Run 2026-12-20 (architecture audit, no code changed)
 
 | Suite | Command | Result | Notes |

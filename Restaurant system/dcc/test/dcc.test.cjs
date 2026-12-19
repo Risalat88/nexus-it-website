@@ -29,14 +29,17 @@ test('pairing key, dcc base and signature match the server', () => {
 test('a hanging hosting times out without holding up a healthy one', async () => {
   const hang = http.createServer(() => {}).listen(0);
   const ok = http.createServer((_q, r) => r.end('{"ok":true}')).listen(0);
-  const t0 = Date.now();
-  const [slow, fast] = await Promise.allSettled([
-    request(`http://127.0.0.1:${hang.address().port}/api/v1/`, 'dcc/health', { timeoutMs: 400 }),
-    request(`http://127.0.0.1:${ok.address().port}/api/v1/`, 'dcc/health').then((d) => ({ d, at: Date.now() - t0 })),
-  ]);
-  assert.match(slow.reason.message, /No answer within 0.4 s/);
-  assert.ok(fast.value.at < 300);
-  hang.closeAllConnections(); hang.close(); ok.close();
+  try {
+    const t0 = Date.now();
+    const [slow, fast] = await Promise.allSettled([
+      request(`http://127.0.0.1:${hang.address().port}/api/v1/`, 'dcc/health', { timeoutMs: 400 }),
+      request(`http://127.0.0.1:${ok.address().port}/api/v1/`, 'dcc/health').then((d) => ({ d, at: Date.now() - t0 })),
+    ]);
+    assert.match(slow.reason.message, /No answer within 0.4 s/);
+    assert.ok(fast.value.at < 390, `healthy hosting took ${fast.value.at} ms`); // answered before the hung one timed out
+  } finally {
+    hang.closeAllConnections(); hang.close(); ok.closeAllConnections(); ok.close();
+  }
 });
 
 const health = (over = {}) => ({

@@ -19,6 +19,17 @@ const toLogin = () => {
 };
 const needLogin = () => !localStorage.getItem('token') && (toLogin(), true);
 const localDate = (days) => new Date(Date.now() + days * 864e5).toLocaleDateString('en-CA');
+// Same-origin paths only: `//host` and `/\host` would leave the site.
+const safeNext = (next) => {
+    try { const u = new URL(next ?? '/', location.origin); return u.origin === location.origin ? u.pathname + u.search + u.hash : '/'; } catch { return '/'; }
+};
+const signOut = async () => {
+    // Revoke on the server first so a copied token stops working too; the local wipe happens even when offline.
+    try { await api.post('auth/logout'); } catch {}
+    ['token', 'user', 'piggyback'].forEach((k) => localStorage.removeItem(k));
+    location.href = '/';
+};
+Alpine.store('auth', { signedIn: !!localStorage.getItem('token'), signOut });
 const message = (e) => e.response?.data?.message ?? 'Something went wrong. Please try again.';
 
 window.money = (v) => '৳' + Number(v ?? 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
@@ -61,8 +72,7 @@ Alpine.data('login', () => ({
             const { data } = await api.post('auth/otp/verify', { phone: this.phone, code: this.code });
             localStorage.setItem('token', data.token);
             localStorage.setItem('user', JSON.stringify(data.user));
-            const next = new URLSearchParams(location.search).get('next');
-            location.href = next?.startsWith('/') && !next.startsWith('//') ? next : '/';
+            location.href = safeNext(new URLSearchParams(location.search).get('next'));
         } catch (e) { this.error = message(e); this.busy = false; }
     },
 }));

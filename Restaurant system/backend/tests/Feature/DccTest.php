@@ -121,6 +121,19 @@ class DccTest extends TestCase
         }
     }
 
+    public function test_run_migrations_needs_a_recent_verified_backup(): void
+    {
+        $this->key = $this->issue();
+        $this->signed('POST', '/api/dcc/v1/repair/run_migrations')->assertStatus(500)
+            ->assertJsonPath('ok', false)->assertJsonPath('output', fn ($o) => str_contains($o, 'no verified backup'));
+
+        DB::table('system_status')->insert(['key' => 'last_verified_backup_at', 'value' => now()->subDays(3)->toIso8601String(), 'updated_at' => now()]);
+        $this->signed('POST', '/api/dcc/v1/repair/run_migrations')->assertJsonPath('ok', false);
+
+        DB::table('system_status')->where('key', 'last_verified_backup_at')->update(['value' => now()->subHour()->toIso8601String()]);
+        $this->signed('POST', '/api/dcc/v1/repair/run_migrations')->assertOk()->assertJsonPath('ok', true);
+    }
+
     public function test_repairs_are_whitelisted_and_never_touch_money(): void
     {
         $this->key = $this->issue();

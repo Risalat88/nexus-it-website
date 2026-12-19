@@ -13,7 +13,7 @@ Future<void> runNexisApp(Flavor flavor) async {
   final store = await LocalStore.open();
   final sessions = SecureSessionStore();
   final api = ApiClient(baseUrl: Uri.parse(apiBaseUrl), sessions: sessions, appVersion: '${flavor.name}/${const String.fromEnvironment('APP_VERSION', defaultValue: '0.1.0+1')}');
-  final session = SessionController(sessions, signedOut: api.signedOut);
+  final session = SessionController(sessions, signedOut: api.signedOut, revoke: () => api.post('auth/logout'));
   await session.restore();
   if (flavor == Flavor.customer) return runApp(await CustomerApp.create(api: api, store: store, session: session));
   if (flavor == Flavor.rider) return runApp(RiderApp(api: api, session: session));

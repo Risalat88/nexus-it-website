@@ -5,6 +5,7 @@ const { openStore } = require('./store.cjs');
 const { createApi } = require('./api.cjs');
 const { SyncEngine } = require('./sync.cjs');
 const { PrintQueue, transportFor, EscPos } = require('./printing.cjs');
+const { checkServerUrl, pageGuard } = require('./guard.cjs');
 
 const DEV = process.argv.includes('--dev');
 const DEV_URL = 'http://localhost:5173';
@@ -16,9 +17,10 @@ let user = null;
 let token = null;
 
 const apiBase = () => db.kv.get('api_base', process.env.NEXIS_API ?? 'http://127.0.0.1:8000/api/v1/');
-const api = createApi({ baseUrl: apiBase, token: () => token, onUnauthorized: () => signOut() });
+const api = createApi({ baseUrl: apiBase, token: () => token, onUnauthorized: () => signOut({ revoke: false }) });
 const send = (channel, data) => win?.webContents.send(channel, data);
-const trusted = (url = '') => (DEV ? url.startsWith(DEV_URL) : url.startsWith('file://'));
+const INDEX = path.join(__dirname, '../dist/renderer/index.html');
+const trusted = pageGuard({ dev: DEV, devUrl: DEV_URL, indexFile: INDEX });
 
 function saveToken(t) {
   token = t;
@@ -41,7 +43,11 @@ function startEngine() {
   engine.start();
 }
 
-function signOut() {
+function signOut({ revoke = true } = {}) {
+  // Revoke on the server so a copied token dies too; fire-and-forget so an offline sign-out is still instant.
+  if (revoke && token) {
+    fetch(new URL('auth/logout', apiBase()), { method: 'POST', headers: { Accept: 'application/json', Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(5000) }).catch(() => {});
+  }
   engine?.stop();
   engine = null;
   user = null;
@@ -106,9 +112,7 @@ function handle(channel, fn, { auth = true } = {}) {
 function registerIpc() {
   handle('session:get', () => status(), { auth: false });
   handle('session:login', async ({ apiBase: base, login, password }) => {
-    const url = new URL(String(base));
-    if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Server address must start with http:// or https://');
-    const normalized = url.href.endsWith('/') ? url.href : `${url.href}/`;
+    const normalized = checkServerUrl(base);
     if (normalized !== apiBase()) {
       db.prepare('DELETE FROM records').run();
       db.kv.set('cursor', null);
@@ -172,7 +176,7 @@ function createWindow() {
   win.webContents.on('will-navigate', (e, url) => { if (!trusted(url)) e.preventDefault(); });
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   if (DEV) win.loadURL(DEV_URL);
-  else win.loadFile(path.join(__dirname, '../dist/renderer/index.html'));
+  else win.loadFile(INDEX);
 }
 
 if (!app.requestSingleInstanceLock()) {

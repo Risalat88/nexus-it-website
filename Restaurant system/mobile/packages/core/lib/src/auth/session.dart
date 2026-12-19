@@ -79,11 +79,14 @@ class MemorySessionStore implements SessionStore {
 
 /// Current session for widgets; `null` means signed out.
 class SessionController extends ValueNotifier<Session?> {
-  SessionController(this.store, {Stream<void>? signedOut}) : super(null) {
+  SessionController(this.store, {Stream<void>? signedOut, this.revoke}) : super(null) {
     signedOut?.listen((_) => value = null);
   }
 
   final SessionStore store;
+
+  /// Revokes the token on the server (POST auth/logout).
+  final Future<void> Function()? revoke;
 
   Future<void> restore() async => value = await store.read();
 
@@ -93,6 +96,10 @@ class SessionController extends ValueNotifier<Session?> {
   }
 
   Future<void> signOut() async {
+    // Server first so a copied token dies too; an offline or failed call must never keep the user signed in.
+    try {
+      await revoke?.call().timeout(const Duration(seconds: 5));
+    } catch (_) {}
     await store.clear();
     value = null;
   }

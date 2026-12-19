@@ -50,3 +50,52 @@ Hosting and production deployment are out of scope; findings are about the code 
 | REL-04 | Medium | Hybrid setups turn off the Manager phone app (staff login is 404), so a Restaurant PC outage leaves no way to approve TrxIDs. | `AuthController::staffLogin` |
 | REL-05 | Low | The DCC test "hanging hosting times out" is timing-sensitive. Under load it fails, and its servers are not closed after the failure, so the suite hangs about 4 minutes. | `dcc/test/dcc.test.cjs` |
 | REL-06 | Low | Test server runs on SQLite with the cache, queue and sessions all in the DB. Behaviour under MariaDB (locking, triggers) is untested. | `backend/.env` |
+
+## Remediation pass — 2026-12-20
+
+Every finding above was re-checked against the code before changing anything. New issues found during the pass are numbered SEC-10 onward.
+
+### Fixed
+
+| ID | Fix | Regression test |
+|---|---|---|
+| SEC-01 | `desk/*` now needs `setup_type=hybrid` (404 otherwise) **and** a personal access token with the `desk` ability (403 otherwise), via `RequireDeskToken` | `SecurityHardeningTest::test_phone_app_tokens_cannot_use_restaurant_pc_routes` |
+| SEC-02 | `SendSms` logs the phone masked and digit runs of 4+ as `[redacted]` unless `APP_ENV=local` (the test PC keeps plain codes so real-device testing still works) | `test_sign_in_codes_are_redacted_from_logs_off_the_test_pc` |
+| SEC-03 | 5 refused voids per requester lock voids for 15 minutes (on top of the 5/min route throttle) | `test_void_pin_guessing_locks_voids` |
+| SEC-04 | DCC `run_migrations` refuses unless a verified backup is under 26 h old | `DccTest::test_run_migrations_needs_a_recent_verified_backup` |
+| SEC-05 | `DemoSeeder` throws unless `APP_ENV` is local or testing | `test_demo_seeder_refuses_outside_test_machines` |
+| SEC-10 (new) | Open redirect on website sign-in: `?next=/\evil.com` passed the old check. Replaced with a same-origin URL check | Node check of `safeNext` (no JS test runner in backend) |
+| SEC-11 (new) | No way to revoke a token. Added `POST /api/v1/auth/logout`; website, Restaurant PC and Flutter sign-out call it (best effort, local sign-out always completes) | `test_logout_revokes_the_token_at_once`; Flutter `sign out revokes the token on the server…` |
+| SEC-12 (new) | OTP tokens had `*` abilities. Customer/rider tokens now carry only their role | `test_tokens_carry_narrow_abilities_and_staff_tokens_expire` |
+| SEC-13 (new) | Staff and Restaurant PC tokens never expired. They now expire after 30 days | same test |
+| SEC-14 (new) | Staff password guessing spread over many IPs was unlimited. Added 20 failures/hour per account | `test_staff_account_locks_after_failures_from_many_addresses` |
+| SEC-15 (new) | Rider delivery OTP (4 digits) had no throttle. Now 10/min; TrxID approval 30/min | `test_rider_delivery_code_cannot_be_guessed_quickly` |
+| SEC-16 (new) | No browser security headers. Added `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` on every response | `test_security_headers_on_pages_and_api` |
+| SEC-17 (new) | Restaurant PC would send the staff password and token over plain http to any host. Now http only for localhost, LAN ranges and `*.test` | client-pc `staff sign-in never goes over plain http outside this shop` |
+| SEC-18 (new) | Restaurant PC and DCC trusted IPC from any `file://` page and any origin starting with the dev URL. Now only the exact bundled `index.html` or the exact dev origin | client-pc `IPC answers only the bundled page…` |
+| SEC-19 (new) | Android `allowBackup` defaulted to true, copying the app database into device backups. Now off | manual (manifest) |
+| REL-05 | DCC timeout test now closes its servers in `finally` and allows 390 ms | DCC suite 5/5 in about 2 s |
+
+### Verified, no change needed
+- IDOR: order tracking, subscription calendar/day edits, TrxID submit and MFS checkout check the customer; rider show/location/deliver check the assigned rider; manager/kitchen/desk routes are role-gated server-side.
+- Mass assignment: no `$request->all()`/`fill()`; writes use validated arrays with `forceCreate`/`forceFill`; `User::$fillable` excludes `role`.
+- SQL injection: the only interpolated `DB::raw` values are `(int)` casts; the `desk/records/{table}` name is whitelisted.
+- XSS: Blade has no `{!! !!}`, the storefront renders through Alpine `x-text`, React escapes, Flutter has no HTML.
+- File uploads/downloads: none exist. Backups and prep sheets stay in `storage/`, outside `public/`.
+- Secrets: `.env`, SQLite DB and keystores are untracked; Flutter binaries contain only `API_BASE_URL`; DCC and Restaurant PC secrets use OS safeStorage; Flutter tokens use the Keystore/Keychain.
+- Electron: contextIsolation, sandbox, no nodeIntegration, CSP, permission requests denied, webviews blocked.
+- Debug: `APP_DEBUG=false` on the test PC; exceptions return generic messages; DCC health is HMAC-only.
+
+### Still open (explicit)
+
+| ID | Risk | Why not fixed now |
+|---|---|---|
+| SEC-06 | Restaurant PC SQLite (orders, TrxIDs) and the Flutter customer's saved addresses are not encrypted at rest | Needs SQLCipher builds; relies on the OS account today |
+| SEC-07 | SMS-reader webhook has no nonce (300 s replay window) | Matching is idempotent; low impact |
+| SEC-20 | Website token is in `localStorage` and there is no Content-Security-Policy | Alpine needs `unsafe-eval` and Leaflet loads map tiles; a CSP needs the Alpine CSP build and testing on phones |
+| SEC-21 | Customer and rider tokens never expire | Expiry would sign people out of their own phones; needs a refresh flow |
+| SEC-22 | Tokens issued before this pass keep `*` abilities and no expiry until they sign out | Revoking them would sign out the test devices; revoke all staff tokens before any real use |
+| SEC-23 | The per-account lockout lets someone lock a manager out for an hour by guessing | Trade-off accepted versus unlimited guessing; managers can still use another account |
+| SEC-24 | The APKs on the test phones predate this pass: they don't call logout and still allow backup | Rebuild the APKs to pick it up |
+| PAY-01 · PAY-02 · PAY-03 | Manual TrxID amount trust, simultaneous checkout race, early SMS dropped | Payment flow changes, not this pass |
+| REL-02 · REL-04 · ACC-01…09 | Discarded dine-in uploads, hybrid disables Manager app, accounting gaps | Out of scope for a security pass |

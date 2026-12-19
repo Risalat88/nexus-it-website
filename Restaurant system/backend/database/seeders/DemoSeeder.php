@@ -11,6 +11,10 @@ class DemoSeeder extends Seeder
 {
     public function run(): void
     {
+        // Creates staff with a shared known password: test machines only.
+        if (! app()->environment(['local', 'testing'])) {
+            throw new \RuntimeException('DemoSeeder runs only where APP_ENV is local or testing.');
+        }
         $now = now();
         $brand = function (string $name, string $slug) use ($now) {
             DB::table('virtual_brands')->updateOrInsert(['slug' => $slug], ['name' => $name, 'is_active' => true, 'created_at' => $now, 'updated_at' => $now]);
