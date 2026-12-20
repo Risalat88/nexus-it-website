@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+/* Bricolage Grotesque and Figtree, SIL OFL 1.1 (fonts/OFL-*.txt). */
+@font-face { font-family: "Bricolage"; src: url("./fonts/bricolage.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Figtree"; src: url("./fonts/figtree.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
+
+@theme {
+  --font-sans: "Figtree", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Bricolage", "Figtree", system-ui, sans-serif;
+  /* Warm charcoal instead of cold zinc; turmeric marks the developer tool. */
+  --color-zinc-100: #f3ede3;
+  --color-zinc-300: #d3c8b8;
+  --color-zinc-400: #a89c8b;
+  --color-zinc-500: #7d7264;
+  --color-zinc-700: #3d352d;
+  --color-zinc-800: #2b251f;
+  --color-zinc-900: #1f1a16;
+  --color-zinc-950: #15110e;
+  --color-turmeric: #f4b63f;
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --ease-out-soft: cubic-bezier(.22, 1, .36, 1);
+  --animate-rise: rise .45s var(--ease-out-soft) both;
+  --animate-toast: toast .45s var(--ease-spring) both;
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes toast { from { opacity: 0; transform: translateX(40px) scale(.96); } }
+@keyframes breathe { 0%, 100% { box-shadow: 0 0 0 0 rgb(239 68 68 / .55); } 50% { box-shadow: 0 0 0 6px transparent; } }
+@keyframes flow { to { stroke-dashoffset: -20; } }
+
+h1, h2, h3, .display { font-family: var(--font-display); letter-spacing: -0.02em; }
+.stagger > * { animation: var(--animate-rise); }
+.stagger > :nth-child(2) { animation-delay: 50ms; }
+.stagger > :nth-child(3) { animation-delay: 100ms; }
+.stagger > :nth-child(n+4) { animation-delay: 150ms; }
+.breathe { animation: breathe 1.8s ease-in-out infinite; }
+.flow { stroke-dasharray: 6 4; animation: flow 1.2s linear infinite; }
+
+body { background: var(--color-zinc-950); }
+input, select { @apply rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-sm text-zinc-100 transition focus:border-turmeric focus:outline-none focus:ring-4 focus:ring-turmeric/20; }
+:focus-visible { @apply outline-2 outline-offset-2 outline-turmeric; }
+::selection { background: var(--color-turmeric); color: var(--color-zinc-950); }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { @apply rounded-full border-2 border-transparent bg-zinc-700 bg-clip-padding; }
+@media (prefers-reduced-motion: reduce) { .flow, *, ::before, ::after { animation: none !important; transition: none !important; } }

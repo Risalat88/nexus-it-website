@@ -1,0 +1,102 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source "../**/*.blade.php";
+@source "../**/*.js";
+@source "../**/*.vue";
+
+/* Bricolage Grotesque and Figtree, SIL OFL 1.1 (public/fonts/OFL-*.txt). */
+@font-face { font-family: 'Bricolage'; src: url('/fonts/bricolage.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: 'Figtree'; src: url('/fonts/figtree.woff2') format('woff2'); font-weight: 300 900; font-display: swap; }
+
+@theme {
+    --font-sans: 'Figtree', ui-sans-serif, system-ui, 'Segoe UI', Roboto, 'Noto Sans Bengali', sans-serif;
+    --font-display: 'Bricolage', 'Figtree', ui-sans-serif, system-ui, sans-serif;
+    /* Ember: the tandoor orange. Turmeric: highlights. Ink/paper: warm neutrals. */
+    --color-brand-50: #fff3eb;
+    --color-brand-100: #ffe0cc;
+    --color-brand-500: #f26a21;
+    --color-brand-600: #d6500f;
+    --color-brand-700: #ad3e0a;
+    --color-brand-800: #7a2c08;
+    --color-turmeric: #f4b63f;
+    --color-paper: #f8f3ea;
+    --color-ink: #1f1a15;
+    --color-ink-soft: #2b241d;
+    --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+    --ease-out-soft: cubic-bezier(.22, 1, .36, 1);
+    --animate-rise: rise .5s var(--ease-out-soft) both;
+    --animate-pop: pop .35s var(--ease-spring);
+    --animate-bump: bump .45s var(--ease-spring);
+    --animate-sheet: sheet .38s var(--ease-out-soft) both;
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes pop { 0% { transform: scale(.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes bump { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.35) rotate(-6deg); } }
+@keyframes sheet { from { transform: translateY(100%); } }
+@keyframes shimmer { to { background-position: -200% 0; } }
+@keyframes breathe { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-brand-500) 45%, transparent); } 50% { box-shadow: 0 0 0 8px transparent; } }
+@keyframes fill-down { from { transform: scaleY(0); } }
+
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: .18s ease-out both fade-out; }
+::view-transition-new(root) { animation: .32s var(--ease-out-soft) both rise; }
+@keyframes fade-out { to { opacity: 0; } }
+
+[x-cloak] { display: none !important; }
+
+@layer base {
+    body { @apply bg-paper text-ink dark:bg-ink dark:text-stone-100; -webkit-tap-highlight-color: transparent; font-feature-settings: 'ss01'; }
+    h1, h2, h3, .display { font-family: var(--font-display); letter-spacing: -0.02em; font-variation-settings: 'wdth' 90; }
+    .num { font-variant-numeric: tabular-nums; }
+    :focus-visible { @apply outline-2 outline-offset-2 outline-brand-500; }
+    ::selection { @apply bg-turmeric text-ink; }
+    @media (prefers-reduced-motion: reduce) {
+        *, ::before, ::after { animation: none !important; transition: none !important; }
+        ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+    }
+}
+
+@layer components {
+    .card { @apply rounded-3xl bg-white ring-1 ring-ink/[.06] dark:bg-ink-soft dark:ring-white/[.06]; }
+    .muted { @apply text-stone-500 dark:text-stone-400; }
+    .btn-primary {
+        @apply inline-flex items-center justify-center gap-2 rounded-full bg-ink px-5 py-3 font-semibold text-paper transition duration-200
+            hover:bg-brand-600 active:scale-[.96] disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100
+            dark:bg-paper dark:text-ink dark:hover:bg-turmeric;
+        transition-timing-function: var(--ease-spring);
+    }
+    .btn-ghost {
+        @apply inline-flex items-center justify-center gap-2 rounded-full border border-ink/15 px-4 py-2.5 font-medium transition
+            hover:border-ink/40 hover:bg-white active:scale-[.96] disabled:opacity-40 dark:border-white/15 dark:hover:bg-white/5;
+    }
+    .btn-ember { @apply bg-brand-600 text-white hover:bg-brand-700 dark:bg-brand-500 dark:text-ink dark:hover:bg-turmeric; }
+    .input {
+        @apply block w-full rounded-2xl border border-ink/10 bg-white px-4 py-3 transition placeholder:text-stone-400
+            focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15 dark:border-white/10 dark:bg-ink-soft;
+    }
+    .chip {
+        @apply shrink-0 rounded-full px-4 py-2 text-sm font-semibold text-stone-600 transition duration-300 hover:text-ink
+            dark:text-stone-400 dark:hover:text-stone-100;
+    }
+    .chip-on { @apply bg-ink text-paper hover:text-paper dark:bg-paper dark:text-ink dark:hover:text-ink; }
+    .option {
+        @apply rounded-2xl border border-ink/10 bg-white px-3.5 py-2.5 text-left text-sm transition duration-200 hover:border-ink/30
+            active:scale-[.97] disabled:opacity-40 dark:border-white/10 dark:bg-ink-soft;
+    }
+    .option-on { @apply border-brand-600 bg-brand-50 ring-1 ring-brand-600 dark:bg-brand-800/30; }
+    .note { @apply rounded-2xl p-3.5 text-sm animate-rise; }
+    .note-ok { @apply bg-emerald-50 text-emerald-900 dark:bg-emerald-900/25 dark:text-emerald-100; }
+    .note-warn { @apply bg-turmeric/25 text-ink dark:bg-turmeric/15 dark:text-amber-100; }
+    .note-bad { @apply bg-red-50 font-semibold text-red-800 dark:bg-red-900/30 dark:text-red-200; }
+    .skeleton {
+        @apply rounded-3xl;
+        --s: color-mix(in oklab, currentColor 6%, transparent); --h: color-mix(in oklab, currentColor 12%, transparent);
+        background: linear-gradient(90deg, var(--s) 25%, var(--h) 37%, var(--s) 63%) 0 0 / 200% 100%;
+        animation: shimmer 1.4s linear infinite;
+    }
+    .rise { animation: var(--animate-rise); animation-delay: calc(var(--i, 0) * 45ms); }
+    .live-dot { @apply inline-block h-2 w-2 rounded-full bg-brand-500; animation: breathe 2s ease-in-out infinite; }
+}

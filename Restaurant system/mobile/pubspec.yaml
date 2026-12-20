@@ -1,0 +1,12 @@
+name: nexis_mobile
+publish_to: none
+
+environment:
+  sdk: ^3.9.0
+
+workspace:
+  - app
+  - packages/core
+  - apps/customer
+  - apps/rider
+  - apps/manager

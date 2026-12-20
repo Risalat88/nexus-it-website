@@ -1,0 +1,33 @@
+cPanel > Cron Jobs > Add New Cron Job (Common Settings: Once Per Minute)
+
+* * * * * cd /home/CPANEL_USER/APP_DIR && /usr/local/bin/ea-php84 artisan schedule:run >> /dev/null 2>&1
+
+Replace CPANEL_USER/APP_DIR, and ea-php84 with the PHP 8.4 binary shown in cPanel > MultiPHP Manager.
+This single line runs everything in routes/console.php:
+  every minute  cron heartbeat, queue:work --stop-when-empty --max-time=50 (SMS/FCM), release expired quota locks
+  02:30         gps:prune --days=7
+  03:15         backup:database (encrypted, verified; SEC-04)
+  05:30         restaurant:morning-prep (reserve quotas, prep sheet, recognize revenue)
+
+Before go-live (.env):
+  APP_TIMEZONE=Asia/Dhaka
+  QUEUE_CONNECTION=database
+  CACHE_STORE=database
+  QUEUE_SUPERVISED=false     (no Supervisor on shared hosting)
+  BACKUP_ENCRYPTION_KEY=   php -r "echo base64_encode(random_bytes(32));"
+                           Store a copy OFF the server; without it backups cannot be restored.
+  BACKUP_DUMP_BINARY=      mysqldump or mariadb-dump (whichever `hosting:check` reports runnable)
+
+After every upload (and after any .env change):
+  php artisan config:cache && php artisan route:cache
+  Without it each request re-reads .env; under threaded PHP that intermittently loses settings (seen as random 500s).
+
+After the first cron minute:
+  php artisan hosting:check --verify-ledger      (exit code 1 = something FAILED)
+
+Restore:
+  php artisan backup:decrypt storage/app/private/backups/db-YYYYMMDD-HHMMSS.sql.enc /tmp/restore.sql
+  mysql -u USER -p DBNAME < /tmp/restore.sql && rm /tmp/restore.sql
+
+Off-site copy: set BACKUP_OFFSITE_DISK=s3 plus the AWS_* keys (works for Backblaze B2 too; see deploy/vps-cloudpanel/README.md section 3).
+Without it, backups exist only on this server: the backup run and hosting:check both show a WARNING.

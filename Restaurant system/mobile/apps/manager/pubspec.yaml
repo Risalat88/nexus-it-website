@@ -1,0 +1,27 @@
+name: nexis_manager
+description: Manager flavor screens.
+publish_to: none
+version: 0.1.0
+resolution: workspace
+
+environment:
+  sdk: ^3.9.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  nexis_core:
+    path: ../../packages/core
+  mobile_scanner: ^7.0.0
+  path_provider: ^2.1.0
+  print_bluetooth_thermal: ^1.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  http: ^1.2.0
+  sqflite_common_ffi: ^2.3.0
+
+flutter:
+  uses-material-design: true
