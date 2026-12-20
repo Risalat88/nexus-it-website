@@ -22,6 +22,12 @@ return [
 
     'on_time_bonus_points' => (int) env('ON_TIME_BONUS_POINTS', 10),
 
+    // vps_cloudpanel | whm_reseller | client_byo; unset = guessed from the cache store (redis -> VPS).
+    'hosting_type' => in_array(env('HOSTING_TYPE'), ['vps_cloudpanel', 'whm_reseller', 'client_byo'], true) ? env('HOSTING_TYPE') : null,
+
+    // true only for high-volume tenants with a Supervisor worker; otherwise Cron drains the queue with --stop-when-empty.
+    'queue_supervised' => (bool) env('QUEUE_SUPERVISED', false),
+
     // Oldest app build still supported; the Developer Diagnostics PC flags anything older.
     'min_app_version' => env('MIN_APP_VERSION', '0.1.0'),
 

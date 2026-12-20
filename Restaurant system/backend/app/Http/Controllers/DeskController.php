@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
-/** Client Restaurant PC (hybrid setups only): staff login, delta sync, field-level merge writes, dine-in, journal and reports. */
+/** Restaurant ops: the Client PC (hybrid) or the Manager/Kitchen phone apps (mobile_only). Delta sync, merge writes, dine-in, journal, reports. */
 class DeskController extends Controller
 {
     public const STAFF = ['cashier', 'kitchen', 'manager', 'owner'];
@@ -35,6 +35,7 @@ class DeskController extends Controller
         ],
         'raw_ingredients' => ['low_stock_threshold' => ['numeric', 'min:0']],
         'mfs_personal_sims' => ['monthly_cap' => ['numeric', 'min:0'], 'is_active' => ['boolean']],
+        'menu_items' => ['station' => ['in:grill,wok,beverage,packing']],
     ];
 
     public function login(Request $request): JsonResponse
@@ -55,7 +56,6 @@ class DeskController extends Controller
     /** Rows changed since the cursor; the response's cursor is the server time the query started. */
     public function sync(Request $request): JsonResponse
     {
-        abort_unless(config('system.setup_type') === 'hybrid', 404);
         $data = $request->validate(['since' => ['nullable', 'date'], 'unprinted' => ['nullable', 'integer', 'min:0'], 'printer_error' => ['nullable', 'string']]);
         $since = $data['since'] ?? null;
         if (isset($data['unprinted'])) {
@@ -98,7 +98,7 @@ class DeskController extends Controller
                     'trx_id' => $p->trx_id, 'sender_last4' => $p->sender_last4, 'sim_number' => $p->sim?->number,
                 ] : null,
             ])->values(),
-            'menu_items' => $changed(DB::table('menu_items'))->get(['id', 'virtual_brand_id', 'name', 'price', 'is_combo', 'is_active', 'is_sold_out', 'updated_at']),
+            'menu_items' => $changed(DB::table('menu_items'))->get(['id', 'virtual_brand_id', 'name', 'price', 'is_combo', 'is_active', 'is_sold_out', 'station', 'updated_at']),
             'brands' => $changed(DB::table('virtual_brands'))->get(['id', 'name', 'is_active', 'updated_at']),
             'daily_quotas' => $changed(DB::table('daily_quotas')->where('date', today()->toDateString()))
                 ->get(['id', 'menu_item_id', 'total_qty', 'subscription_reserved_qty', 'on_demand_qty', 'soft_locked_qty', 'updated_at']),
@@ -115,6 +115,12 @@ class DeskController extends Controller
             $month = now()->format('Y-m');
             $tables['mfs_personal_sims'] = $changed(DB::table('mfs_personal_sims'))->get(['id', 'provider', 'number', 'monthly_cap', 'month_used', 'usage_month', 'is_active', 'updated_at'])
                 ->map(fn ($s) => tap($s, fn ($s) => $s->month_used = $s->usage_month === $month ? $s->month_used : '0.00'));
+            // Always whole (a few rows): COD in hand moves with orders, not with the profile row. Read-only cash-up view.
+            $tables['riders'] = DB::table('rider_profiles')->join('users', 'users.id', '=', 'rider_profiles.user_id')
+                ->get(['rider_profiles.id', 'users.name', 'users.phone', 'rider_profiles.kyc_status', 'rider_profiles.is_online', 'rider_profiles.tier',
+                    'rider_profiles.cod_deposit_balance', 'rider_profiles.cod_cap',
+                    DB::raw("(SELECT COALESCE(SUM(total), 0) FROM orders WHERE orders.rider_profile_id = rider_profiles.id AND orders.payment_method = 'cod'
+                        AND orders.status IN ('accepted', 'preparing', 'ready_for_pickup', 'out_for_delivery', 'delivered') AND orders.updated_at >= '".today()->toDateTimeString()."') AS cod_today")]);
             $tables['stock_wastage_logs'] = $changed(DB::table('stock_wastage_logs')->join('raw_ingredients', 'raw_ingredients.id', '=', 'stock_wastage_logs.raw_ingredient_id')
                 ->where('logged_at', '>=', now()->subDays(7)), 'stock_wastage_logs.updated_at')
                 ->get(['stock_wastage_logs.id', 'raw_ingredients.name AS ingredient', 'raw_ingredients.unit', 'stock_wastage_logs.qty', 'stock_wastage_logs.cost', 'stock_wastage_logs.reason', 'stock_wastage_logs.logged_at', 'stock_wastage_logs.updated_at']);

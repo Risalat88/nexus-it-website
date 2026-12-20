@@ -7,7 +7,7 @@ const TEMPLATES = {
 };
 
 export default function Onboarding({ info, onDone }) {
-  const [form, setForm] = useState({ setup_type: null, display_name: '', domain: '', pairing_key: '', expected_vertical: '', ui_theme_badge: 'sky' });
+  const [form, setForm] = useState({ setup_type: null, hosting_type: 'vps_cloudpanel', billing_cycle: 'monthly', display_name: '', domain: '', pairing_key: '', expected_vertical: '', sms_pass_through_note: '', ui_theme_badge: 'sky' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [done, setDone] = useState(null);
@@ -38,6 +38,7 @@ export default function Onboarding({ info, onDone }) {
             <dt className="text-zinc-500">MFS mode</dt><dd>{m.mfs_mode}</dd>
             <dt className="text-zinc-500">Verticals</dt><dd>{Object.entries(m.verticals ?? {}).filter(([, on]) => on).map(([v]) => v).join(', ') || 'none'}</dd>
             <dt className="text-zinc-500">VAT</dt><dd>{m.vat_rate}%</dd>
+            <dt className="text-zinc-500">Plan</dt><dd>{String(m.plan_tier ?? '?').replaceAll('_', ' ')} · {String(m.license_status ?? '?').replaceAll('_', ' ')}</dd>
           </dl>
           <Btn className="mt-5" onClick={() => onDone(done.profile)}>Open workspace</Btn>
         </Card>
@@ -64,10 +65,19 @@ export default function Onboarding({ info, onDone }) {
         <Card className="mt-2 grid grid-cols-2 gap-4">
           <Field label="Client name"><input value={form.display_name} onChange={set('display_name')} placeholder="Biryani Box, Uttara" maxLength={80} /></Field>
           <Field label="Hosting domain"><input value={form.domain} onChange={set('domain')} placeholder="order.example.com" required /></Field>
+          <Field label="Hosting type">
+            <select value={form.hosting_type} onChange={set('hosting_type')}>
+              <option value="vps_cloudpanel">VPS (CloudPanel)</option><option value="whm_reseller">WHM reseller / shared</option><option value="client_byo">Client's own hosting</option>
+            </select>
+          </Field>
+          <Field label="Billing cycle">
+            <select value={form.billing_cycle} onChange={set('billing_cycle')}><option value="monthly">Monthly</option><option value="annual">Annual (10-for-12)</option></select>
+          </Field>
           <Field label="Pairing key" className="col-span-2">
             <input value={form.pairing_key} onChange={set('pairing_key')} placeholder="dcc_….<64 characters>" className="font-mono" autoComplete="off" spellCheck={false} required />
             <span className="font-normal text-zinc-500">On the hosting (cPanel Terminal): <code className="text-zinc-300">php artisan dcc:rotate-key "This PC's name"</code>. It is shown once; running it again for the same name revokes the old key.</span>
           </Field>
+          <Field label="SMS pass-through note (optional)" className="col-span-2"><input value={form.sms_pass_through_note} onChange={set('sms_pass_through_note')} placeholder="Client's own SMS gateway and credit arrangement" maxLength={500} /></Field>
           <Field label="Expected vertical (optional)"><input value={form.expected_vertical} onChange={set('expected_vertical')} placeholder="restaurant" /></Field>
           <Field label="Card colour">
             <div className="flex gap-2 py-1">

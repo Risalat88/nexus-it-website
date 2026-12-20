@@ -30,14 +30,17 @@ class SecurityHardeningTest extends TestCase
         $this->manager = User::factory()->create(['role' => 'manager', 'email' => 'm@nexis.test', 'password' => 'secret-pass']);
     }
 
-    public function test_phone_app_tokens_cannot_use_restaurant_pc_routes(): void
+    public function test_desk_routes_take_phone_staff_tokens_only_in_mobile_only(): void
     {
+        // Mobile-only has no Restaurant PC: the Manager/Kitchen apps' staff tokens run these routes, with roles still enforced.
         config(['system.setup_type' => 'mobile_only']);
         $token = $this->postJson('/api/v1/auth/staff/login', ['login' => 'm@nexis.test', 'password' => 'secret-pass'])->assertOk()->json('token');
         foreach (['/api/v1/desk/journal', '/api/v1/desk/sync'] as $url) {
-            $this->withToken($token)->getJson($url)->assertNotFound();
+            $this->withToken($token)->getJson($url)->assertOk();
         }
-        $this->withToken($token)->patchJson('/api/v1/desk/records/delivery_zones/1', ['changes' => []])->assertNotFound();
+        $this->app['auth']->forgetGuards();
+        Sanctum::actingAs(User::factory()->create(['role' => 'customer']), ['customer']);
+        $this->getJson('/api/v1/desk/sync')->assertForbidden();
 
         // In hybrid, a token without the desk ability (phone app, customer) is refused even for a manager.
         config(['system.setup_type' => 'hybrid']);

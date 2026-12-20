@@ -7,6 +7,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 use Throwable;
 
@@ -57,11 +58,11 @@ class BackupDatabase extends Command
                 ['key' => 'last_verified_backup_at', 'value' => $verifiedAt->toIso8601String(), 'updated_at' => $verifiedAt],
                 ['key' => 'last_verified_backup_sha256', 'value' => $checksum, 'updated_at' => $verifiedAt],
             ], ['key'], ['value', 'updated_at']);
+            $this->info("Verified {$encrypted} ({$size} bytes, sha256 {$checksum}).");
+            $offsite = $this->copyOffsite($runId, $encrypted, $size);
             $this->prune($dir);
 
-            $this->info("Verified {$encrypted} ({$size} bytes, sha256 {$checksum}).");
-
-            return self::SUCCESS;
+            return $offsite ? self::SUCCESS : self::FAILURE;
         } catch (Throwable $e) {
             is_file($encrypted) && unlink($encrypted);
             DB::table('backup_runs')->where('id', $runId)->update(['status' => 'failed', 'error' => mb_substr($e->getMessage(), 0, 2000)]);
@@ -91,6 +92,46 @@ class BackupDatabase extends Command
                 ?: throw new RuntimeException('SQLite database file cannot be copied.'),
             default => throw new RuntimeException("Driver {$config['driver']} is not supported."),
         };
+    }
+
+    /** storage stays 'local' unless the upload is confirmed; a failed upload keeps the local file and fails the run. */
+    private function copyOffsite(int $runId, string $encrypted, int $size): bool
+    {
+        if (! $disk = config('backup.offsite_disk')) {
+            $this->warn('WARNING: off-site backup not configured (BACKUP_OFFSITE_DISK); this backup exists only on this server.');
+            $this->status(['backup_offsite' => 'not_configured']);
+
+            return true;
+        }
+        try {
+            $remote = 'backups/'.basename($encrypted);
+            $stream = fopen($encrypted, 'rb');
+            $ok = Storage::disk($disk)->writeStream($remote, $stream);
+            is_resource($stream) && fclose($stream);
+            if (! $ok || Storage::disk($disk)->size($remote) !== $size) {
+                throw new RuntimeException("Upload to disk {$disk} failed or size does not match.");
+            }
+            $storage = str_contains((string) config("filesystems.disks.{$disk}.endpoint"), 'backblazeb2') ? 'b2' : 's3';
+            DB::table('backup_runs')->where('id', $runId)->update(['storage' => $storage]);
+            $this->status(['backup_offsite' => $storage, 'last_offsite_backup_at' => now()->toIso8601String()]);
+
+            return true;
+        } catch (Throwable $e) {
+            DB::table('backup_runs')->where('id', $runId)->update(['error' => mb_substr('Off-site upload failed: '.$e->getMessage(), 0, 2000)]);
+            $this->status(['backup_offsite' => 'failed']);
+            Log::error('Off-site backup copy failed', ['error' => $e->getMessage()]);
+            $this->error('Off-site copy failed: '.$e->getMessage());
+
+            return false;
+        }
+    }
+
+    private function status(array $values): void
+    {
+        DB::table('system_status')->upsert(
+            collect($values)->map(fn ($v, $k) => ['key' => $k, 'value' => $v, 'updated_at' => now()])->values()->all(),
+            ['key'], ['value', 'updated_at'],
+        );
     }
 
     private function prune(string $dir): void

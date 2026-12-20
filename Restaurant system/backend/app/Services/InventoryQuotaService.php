@@ -8,6 +8,7 @@ use App\Models\PantryRestock;
 use App\Models\StockWastageLog;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
@@ -17,6 +18,9 @@ class InventoryQuotaService
     public const SAFETY_BUFFER = 0.04;
 
     private const SALES_WINDOW_DAYS = 7;
+
+    // Matches the apps' 5-10s polling; writes below forget it sooner.
+    private const AVAILABILITY_TTL_SECONDS = 10;
 
     private const RESERVING_DAY_STATUSES = ['scheduled', 'swapped'];
 
@@ -181,7 +185,7 @@ class InventoryQuotaService
             return null; // served from subscription_reserved_qty, not the on-demand pool
         }
 
-        return DB::transaction(function () use ($order, $ttlMinutes) {
+        $expiresAt = DB::transaction(function () use ($order, $ttlMinutes) {
             $wanted = DB::table('order_items')->where('order_id', $order->id)->groupBy('menu_item_id')
                 ->selectRaw('menu_item_id, SUM(qty) AS qty')->pluck('qty', 'menu_item_id');
             $quotas = DB::table('daily_quotas')->where('date', today()->toDateString())->whereIn('menu_item_id', $wanted->keys())
@@ -210,6 +214,9 @@ class InventoryQuotaService
 
             return $expiresAt;
         });
+        $this->forgetAvailability();
+
+        return $expiresAt;
     }
 
     /** On order approval: the soft lock becomes a committed sale. */
@@ -328,10 +335,21 @@ class InventoryQuotaService
         }
 
         $this->refreshSoldOut();
+        $this->forgetAvailability();
+    }
+
+    public function forgetAvailability(): void
+    {
+        Cache::forget('menu_availability:'.today()->toDateString());
     }
 
     /** Public menu: today's published dishes (those with a quota row). No costs or stock levels. */
     public function availability(): array
+    {
+        return Cache::remember('menu_availability:'.today()->toDateString(), self::AVAILABILITY_TTL_SECONDS, fn () => $this->freshAvailability());
+    }
+
+    private function freshAvailability(): array
     {
         $quotas = DB::table('daily_quotas')->where('date', today()->toDateString())->pluck('on_demand_qty', 'menu_item_id');
         $brands = DB::table('virtual_brands')->pluck('name', 'id');

@@ -121,6 +121,49 @@ class DccTest extends TestCase
         }
     }
 
+    public function test_health_reports_hosting_licence_and_real_offsite_backup(): void
+    {
+        $this->key = $this->issue();
+        DB::table('backup_runs')->insert([
+            ['status' => 'verified', 'storage' => 's3', 'sha256' => str_repeat('b', 64), 'started_at' => now()->subHours(5), 'verified_at' => now()->subHours(5)],
+            ['status' => 'verified', 'storage' => 'local', 'sha256' => str_repeat('c', 64), 'started_at' => now()->subHour(), 'verified_at' => now()->subHour()],
+        ]);
+        $this->signed('GET', '/api/dcc/v1/health')->assertOk()
+            ->assertJsonPath('hosting_type', 'whm_reseller')->assertJsonPath('redis_status', 'not_used')->assertJsonPath('gps_store', 'mariadb')
+            ->assertJsonPath('mariadb_version', null)->assertJsonPath('disk_used_pct', fn ($v) => $v === null || is_int($v))
+            ->assertJsonPath('backup.offsite.sha256', str_repeat('b', 64))->assertJsonPath('backup.offsite.age_h', 5)
+            ->assertJsonPath('license.status', 'active')->assertJsonPath('license.billing_cycle', 'monthly')->assertJsonPath('license.grace_ends_at', null)
+            ->assertJsonMissingPath('mfs_secret')->assertJsonStructure(['ram_swap_pct', 'php_fpm_hint', 'cron', 'queue', 'trxid_queue', 'sims', 'ledger', 'bt_printers', 'desk', 'alarms', 'apps']);
+    }
+
+    public function test_license_changes_are_validated_audited_and_never_touch_money(): void
+    {
+        $this->key = $this->issue();
+        $journal = DB::table('journal_entries')->count();
+        $orders = DB::table('orders')->count();
+
+        $this->signed('POST', '/api/dcc/v1/license', json_encode(['plan_tier' => 'pro_hybrid', 'billing_cycle' => 'annual', 'extend_months' => 12]))->assertOk()
+            ->assertJsonPath('plan_tier', 'pro_hybrid')->assertJsonPath('billing_cycle', 'annual')->assertJsonPath('paid_until', today()->addYear()->toDateString());
+        $this->signed('POST', '/api/dcc/v1/license', json_encode(['status' => 'grace']))->assertJsonPath('status', 'grace')
+            ->assertJsonPath('grace_ends_at', fn ($v) => str_starts_with($v, now()->addDays(7)->toDateString()));
+        $this->signed('POST', '/api/dcc/v1/license', json_encode(['status' => 'read_only_locked', 'paid_until' => '2027-01-31']))
+            ->assertJsonPath('status', 'read_only_locked')->assertJsonPath('grace_ends_at', null)->assertJsonPath('paid_until', '2027-01-31');
+        $this->getJson('/api/v1/system/manifest')->assertJsonPath('license_status', 'read_only_locked');
+
+        $this->travel(61)->seconds(); // past the per-key POST rate limit
+        foreach ([['status' => 'paused'], ['extend_months' => 5], ['paid_until' => '2027-01-31', 'extend_months' => 1], ['grace_ends_at' => '2020-01-01'], []] as $bad) {
+            $this->signed('POST', '/api/dcc/v1/license', json_encode($bad))->assertStatus(422);
+        }
+
+        $audit = DB::table('dcc_audit_logs')->where('path', 'license-change')->orderBy('id')->pluck('outcome');
+        $this->assertCount(3, $audit);
+        $this->assertStringContainsString('plan_tier: starter_mobile_only -> pro_hybrid', $audit[0]);
+        $this->assertStringContainsString('status: grace -> read_only_locked', $audit[2]);
+        $this->assertTrue(VerifyDccSignature::verifyChain());
+        $this->assertSame([$journal, $orders], [DB::table('journal_entries')->count(), DB::table('orders')->count()]);
+        $this->signed('POST', '/api/dcc/v1/repair/verify_offsite_backup')->assertStatus(500)->assertJsonPath('output', fn ($o) => str_contains($o, 'not configured'));
+    }
+
     public function test_run_migrations_needs_a_recent_verified_backup(): void
     {
         $this->key = $this->issue();

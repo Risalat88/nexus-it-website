@@ -52,16 +52,16 @@
                     <div class="flex shrink-0 flex-col items-end gap-2">
                         <b class="display num text-lg font-bold" :class="i.sold_out && 'opacity-45'" x-text="money(i.price)"></b>
                         <template x-if="i.combo_groups.length">
-                            <button :disabled="i.sold_out" @click="add(i)" class="btn-ghost px-4 py-1.5 text-sm" :aria-label="`Build ${i.name}`">Build</button>
+                            <button :disabled="i.sold_out || $store.shop.paused" @click="add(i)" class="btn-ghost px-4 py-1.5 text-sm" :aria-label="`Build ${i.name}`">Build</button>
                         </template>
                         <template x-if="!i.combo_groups.length && !qty(i)">
-                            <button :disabled="i.sold_out" @click="add(i)" class="btn-primary btn-ember h-10 w-10 p-0 text-xl leading-none" :aria-label="`Add ${i.name}`">+</button>
+                            <button :disabled="i.sold_out || $store.shop.paused" @click="add(i)" class="btn-primary btn-ember h-10 w-10 p-0 text-xl leading-none" :aria-label="`Add ${i.name}`">+</button>
                         </template>
                         <template x-if="!i.combo_groups.length && qty(i)">
                             <div class="flex animate-pop items-center rounded-full bg-ink text-paper dark:bg-paper dark:text-ink">
                                 <button @click="$store.basket.change(`${i.menu_item_id}`, -1)" class="h-10 w-10 text-lg" :aria-label="`One less ${i.name}`">−</button>
                                 <span class="num min-w-5 text-center font-bold" x-text="qty(i)" aria-live="polite"></span>
-                                <button :disabled="qty(i) >= i.remaining_qty" @click="add(i)" class="h-10 w-10 text-lg disabled:opacity-40" :aria-label="`One more ${i.name}`">+</button>
+                                <button :disabled="qty(i) >= i.remaining_qty || $store.shop.paused" @click="add(i)" class="h-10 w-10 text-lg disabled:opacity-40" :aria-label="`One more ${i.name}`">+</button>
                             </div>
                         </template>
                     </div>
@@ -96,7 +96,7 @@
                     <p class="text-sm muted" aria-live="polite">
                         ≈ <b x-text="totals.kcal"></b> kcal · <b x-text="totals.protein"></b> g protein
                     </p>
-                    <button :disabled="!comboOk" @click="addCombo" class="btn-primary w-full" x-text="`Add · ${money(totals.price)}`"></button>
+                    <button :disabled="!comboOk || $store.shop.paused" @click="addCombo" class="btn-primary w-full" x-text="`Add · ${money(totals.price)}`"></button>
                 </div>
             </template>
         </div>
@@ -133,7 +133,7 @@
             </label>
             <div class="flex items-center justify-between border-t border-stone-100 pt-4 dark:border-stone-800">
                 <span x-show="plan.picks.length"><s class="text-sm text-stone-400" x-text="money(planPrice.full)"></s> <b class="text-lg" x-text="money(planPrice.total)"></b></span>
-                <button :disabled="!plan.picks.length || busy" @click="createPlan" class="btn-primary ml-auto">Create plan</button>
+                <button :disabled="!plan.picks.length || busy || $store.shop.paused" @click="createPlan" class="btn-primary ml-auto">Create plan</button>
             </div>
         </div>
     </section>

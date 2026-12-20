@@ -6,7 +6,7 @@ const path = require('node:path');
 const fs = require('node:fs');
 const { openStore } = require('../electron/store.cjs');
 const { merge3 } = require('../electron/merge.cjs');
-const { ApiError, Offline } = require('../electron/api.cjs');
+const { ApiError, Offline, createApi } = require('../electron/api.cjs');
 const { SyncEngine } = require('../electron/sync.cjs');
 const { PrintQueue, EscPos, lanTransport } = require('../electron/printing.cjs');
 
@@ -222,4 +222,15 @@ test('IPC answers only the bundled page, not any file:// page or a look-alike de
   const dev = pageGuard({ dev: true, devUrl: 'http://localhost:5173', indexFile: index });
   assert.ok(dev('http://localhost:5173/#/pos'));
   assert.ok(!dev('http://localhost:51730/'));
+});
+
+test('exports download as bytes with the server file name; a licence lock reads as a plain message', async () => {
+  const fetchImpl = async (url) => (String(url).includes('owner/export')
+    ? new Response(Buffer.from('id,total\n1,250\n'), { headers: { 'content-disposition': 'attachment; filename="orders-2026-12-20.csv"' } })
+    : new Response(JSON.stringify({ error: 'ordering_paused' }), { status: 402 }));
+  const api = createApi({ baseUrl: () => 'https://api.test/api/v1/', token: () => 't', fetchImpl, sleep: async () => {} });
+  const file = await api.download('owner/export/orders', { format: 'csv' });
+  assert.equal(file.name, 'orders-2026-12-20.csv');
+  assert.equal(file.bytes.toString(), 'id,total\n1,250\n');
+  await assert.rejects(api.post('orders', {}), (e) => e.status === 402 && /licence is locked/.test(e.message));
 });

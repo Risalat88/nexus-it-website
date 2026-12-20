@@ -146,6 +146,35 @@ void main() {
     expect([cached.isHybrid, cached.trxIdEnabled], [true, true]);
   });
 
+  test('402 ordering_paused is typed, not retried, and the manifest reports the licence', () async {
+    var calls = 0;
+    final api = _api((req) async {
+      calls++;
+      return req.url.path.endsWith('manifest')
+          ? _json(200, {'license_status': 'read_only_locked', 'plan_tier': 'pro_hybrid', 'paid_until': '2026-12-31', 'maps_provider': 'google'})
+          : _json(402, {'error': 'ordering_paused'});
+    });
+
+    await expectLater(api.post('orders', {}), throwsA(isA<OrderingPaused>()));
+    expect(calls, 1);
+    final m = await ManifestRepository(api, await _store()).load();
+    expect([m.orderingPaused, m.planTier, m.mapsProvider, m.paidUntil], [true, 'pro_hybrid', 'google', DateTime(2026, 12, 31)]);
+  });
+
+  test('export download saves under the given folder only', () async {
+    final api = _api((req) async {
+      expect([req.url.path, req.url.queryParameters['format']], ['/api/v1/owner/export/ledger', 'csv']);
+      return http.Response('entry_id,debit\n1,10.00\n', 200, headers: {'content-disposition': 'attachment; filename=../../ledger-20261220.csv'});
+    });
+    final dir = Directory.systemTemp.createTempSync('nexis-export');
+
+    final file = await ExportDownloader(api).save('ledger', 'csv', dir);
+    expect(file.parent.path, dir.path);
+    expect(file.path.endsWith('ledger-20261220.csv'), isTrue);
+    expect(await file.readAsString(), startsWith('entry_id,debit'));
+    expect(() => ExportDownloader(api).save('payroll', 'csv', dir), throwsArgumentError);
+  });
+
   group('ESC/POS', () {
     test('wraps words to the paper width and right-aligns amounts', () {
       expect(EscPos.wrap('Chicken Biryani with extra raita', 12), ['Chicken', 'Biryani with', 'extra raita']);

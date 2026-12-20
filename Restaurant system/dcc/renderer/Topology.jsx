@@ -24,11 +24,11 @@ export function graph(profile) {
   const nodes = {
     api: { x: 500, y: 220, name: 'Laravel API', ...(profile.error ? { level: 'red', text: profile.error } : c.setup.level !== 'green' ? c.setup : at('reach')) },
     db: { x: 190, y: 70, name: 'MariaDB · ledger', ...at('ledger') },
-    cron: { x: 190, y: 170, name: 'cPanel cron', ...at('cron') },
+    cron: { x: 190, y: 170, name: profile.hosting_type === 'vps_cloudpanel' ? 'CloudPanel cron' : 'cPanel cron', ...at('cron') },
     queue: { x: 190, y: 270, name: 'Queue · SMS / FCM', ...at('queue') },
-    backup: { x: 190, y: 370, name: 'Encrypted backups', ...at('backup') },
+    backup: { x: 190, y: 370, name: 'Encrypted backups', ...(c.offsite?.level === 'red' ? c.offsite : at('backup')) },
     mfs: { x: 500, y: 70, name: `MFS · ${h?.mfs_mode ?? '?'}`, ...mfs },
-    gps: { x: 500, y: 370, name: 'GPS relay', ...at('gps') },
+    gps: { x: 500, y: 370, name: `GPS relay · ${h?.gps_store ?? '?'}`, ...at('gps') },
     customer: { x: 780, y: 70, name: 'Customer app / PWA', ...app('customer') },
     rider: { x: 780, y: 170, name: 'Rider app', ...app('rider') },
   };

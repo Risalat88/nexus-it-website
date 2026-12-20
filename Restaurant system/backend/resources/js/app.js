@@ -30,7 +30,11 @@ const signOut = async () => {
     location.href = '/';
 };
 Alpine.store('auth', { signedIn: !!localStorage.getItem('token'), signOut });
-const message = (e) => e.response?.data?.message ?? 'Something went wrong. Please try again.';
+Alpine.store('shop', { manifest: null, get paused() { return this.manifest?.license_status === 'read_only_locked'; } });
+api.get('system/manifest').then(({ data }) => (Alpine.store('shop').manifest = data)).catch(() => {});
+const message = (e) => e.response?.data?.error === 'ordering_paused'
+    ? 'Online ordering is temporarily paused. You can still track your orders.'
+    : e.response?.data?.message ?? 'Something went wrong. Please try again.';
 
 window.money = (v) => '৳' + Number(v ?? 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
 window.day = (d) => new Date(`${String(d).slice(0, 10)}T00:00:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
@@ -164,6 +168,7 @@ Alpine.data('checkout', () => ({
         try {
             const [m, z] = await Promise.all([api.get('system/manifest'), api.get('delivery-zones')]);
             this.mfsMode = m.data.mfs_mode;
+            Alpine.store('shop').manifest = m.data;
             this.zones = z.data.zones;
             this.zone = this.zones[0]?.id ?? null;
         } catch (e) { this.error = message(e); }
@@ -205,7 +210,7 @@ Alpine.data('checkout', () => ({
 }));
 
 Alpine.data('tracker', (id) => ({
-    id, t: null, error: '', map: null, rider: null, timer: null,
+    id, t: null, error: '', map: null, rider: null, timer: null, google: null,
     steps: [['placed', 'Order placed'], ['accepted', 'Accepted'], ['ready', 'Ready'], ['picked_up', 'On the way'], ['delivered', 'Delivered']],
     canNotify: 'PushManager' in window && 'serviceWorker' in navigator && window.Notification?.permission === 'default',
 
@@ -227,6 +232,9 @@ Alpine.data('tracker', (id) => ({
         }
     },
     async plot() {
+        if (this.t.maps_provider === 'google' && window.STORE.googleMapsKey && this.google !== false) {
+            try { return await this.plotGoogle(); } catch { this.google = false; } // key or network failure: fall back to OSM
+        }
         const L = (await import('leaflet')).default;
         await import('leaflet/dist/leaflet.css');
         const at = this.t.rider_location, drop = this.t.drop;
@@ -240,6 +248,23 @@ Alpine.data('tracker', (id) => ({
         this.rider ??= L.circleMarker([at.lat, at.lng], { radius: 10, color: '#15803d', fillOpacity: 0.9 }).addTo(this.map).bindTooltip('Rider');
         this.rider.setLatLng([at.lat, at.lng]);
         if (!this.map.getBounds().contains([at.lat, at.lng])) this.map.panTo([at.lat, at.lng]);
+    },
+    async plotGoogle() {
+        window.google?.maps || await new Promise((ok, fail) => {
+            const s = Object.assign(document.createElement('script'), { src: `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(window.STORE.googleMapsKey)}`, onload: ok, onerror: fail });
+            document.head.append(s);
+        });
+        const g = window.google.maps, pt = (p) => p && { lat: p.lat, lng: p.lng };
+        const at = pt(this.t.rider_location), drop = pt(this.t.drop);
+        if (!this.map) {
+            this.map = new g.Map(this.$refs.map, { center: at ?? drop ?? { lat: 23.78, lng: 90.4 }, zoom: 15, disableDefaultUI: true, zoomControl: true });
+            this.google = true;
+            if (drop) new g.Marker({ position: drop, map: this.map, title: 'You' });
+        }
+        if (!at) return;
+        this.rider ??= new g.Marker({ map: this.map, title: 'Rider', label: '🛵' });
+        this.rider.setPosition(at);
+        if (!this.map.getBounds()?.contains(at)) this.map.panTo(at);
     },
     async notify() {
         try {

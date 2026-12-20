@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:nexis_core/nexis_core.dart';
 
 import '../common.dart';
 import '../customer_scope.dart';
+import '../tracker_map.dart';
 
 const _steps = [('placed', 'Order placed'), ('accepted', 'Accepted'), ('ready', 'Ready'), ('picked_up', 'On the way'), ('delivered', 'Delivered')];
 const _final = {'delivered', 'cancelled', 'voided'};
@@ -23,8 +23,6 @@ class _TrackerScreenState extends State<TrackerScreen> with WidgetsBindingObserv
   Map<String, dynamic>? _t;
   Poller? _poller;
   bool _live = false;
-  final _map = MapController();
-  bool _mapReady = false;
 
   @override
   void initState() {
@@ -57,8 +55,6 @@ class _TrackerScreenState extends State<TrackerScreen> with WidgetsBindingObserv
     final status = t['status'] as String;
     if (_final.contains(status)) return _poller?.stop();
     if ((status == 'out_for_delivery') != _live) _setRate(live: !_live);
-    final rider = _latLng(t['rider_location']);
-    if (rider != null && _mapReady && !_map.camera.visibleBounds.contains(rider)) _map.move(rider, _map.camera.zoom);
   }
 
   static LatLng? _latLng(Object? p) => p is Map ? LatLng(asDouble(p['lat']), asDouble(p['lng'])) : null;
@@ -113,26 +109,9 @@ class _TrackerScreenState extends State<TrackerScreen> with WidgetsBindingObserv
 
   Widget _mapView(Map<String, dynamic> t) {
     final rider = _latLng(t['rider_location']);
-    final drop = _latLng(t['drop']);
-    final points = [?rider, ?drop];
     return Semantics(
       label: rider == null ? 'Waiting for the rider location' : 'Map with the rider location',
-      child: FlutterMap(
-        mapController: _map,
-        options: MapOptions(
-          initialCenter: points.firstOrNull ?? dhaka,
-          initialZoom: 15,
-          initialCameraFit: points.length == 2 ? CameraFit.coordinates(coordinates: points, padding: const EdgeInsets.all(48)) : null,
-          onMapReady: () => _mapReady = true,
-        ),
-        children: [
-          ...osmLayers(),
-          MarkerLayer(markers: [
-            if (drop != null) pin(drop, Colors.red.shade700, 'Your drop point'),
-            if (rider != null) pin(rider, Colors.green.shade700, 'Rider'),
-          ]),
-        ],
-      ),
+      child: TrackerMapAdapter.forProvider(t['maps_provider'] as String?).build(rider: rider, drop: _latLng(t['drop'])),
     );
   }
 }

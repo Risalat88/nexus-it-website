@@ -1,7 +1,14 @@
 const Database = require('better-sqlite3');
 
-const COLS = 'profile_id, display_name, setup_type, api_base_url, expected_vertical, active_probes, ui_theme_badge';
-const EDITABLE = ['display_name', 'expected_vertical', 'active_probes', 'ui_theme_badge'];
+const FIELDS = ['profile_id', 'display_name', 'setup_type', 'plan_tier', 'hosting_type', 'billing_cycle', 'api_base_url', 'expected_vertical', 'active_probes', 'ui_theme_badge', 'sms_pass_through_note'];
+const COLS = FIELDS.join(', ');
+const EDITABLE = ['display_name', 'hosting_type', 'billing_cycle', 'expected_vertical', 'active_probes', 'ui_theme_badge', 'sms_pass_through_note'];
+const ADDED = {
+  plan_tier: "TEXT NOT NULL DEFAULT 'starter_mobile_only' CHECK (plan_tier IN ('starter_mobile_only', 'pro_hybrid', 'private_buyout'))",
+  hosting_type: "TEXT NOT NULL DEFAULT 'vps_cloudpanel' CHECK (hosting_type IN ('vps_cloudpanel', 'whm_reseller', 'client_byo'))",
+  billing_cycle: "TEXT NOT NULL DEFAULT 'monthly' CHECK (billing_cycle IN ('monthly', 'annual'))",
+  sms_pass_through_note: 'TEXT',
+};
 
 /** Profiles and the local fix log. The encrypted secret column is never part of a profile row handed out. */
 function openStore(file) {
@@ -12,6 +19,7 @@ function openStore(file) {
       profile_id TEXT PRIMARY KEY,
       display_name TEXT NOT NULL,
       setup_type TEXT NOT NULL CHECK (setup_type IN ('mobile_only', 'hybrid')),
+      ${Object.entries(ADDED).map(([k, def]) => `${k} ${def},`).join('\n      ')}
       api_base_url TEXT NOT NULL UNIQUE,
       expected_vertical TEXT,
       active_probes TEXT NOT NULL DEFAULT '[]',
@@ -30,6 +38,9 @@ function openStore(file) {
       at INTEGER NOT NULL
     );
   `);
+  // Profiles made by an older build: add the new columns in place.
+  const have = new Set(db.prepare('PRAGMA table_info(client_profiles)').all().map((c) => c.name));
+  for (const [k, def] of Object.entries(ADDED)) if (!have.has(k)) db.exec(`ALTER TABLE client_profiles ADD COLUMN ${k} ${def}`);
   const pub = (r) => r && { ...r, active_probes: JSON.parse(r.active_probes) };
   const one = (sql, ...a) => pub(db.prepare(sql).get(...a));
 
@@ -38,8 +49,9 @@ function openStore(file) {
     profile: (id) => one(`SELECT ${COLS} FROM client_profiles WHERE profile_id = ?`, id),
     byBase: (base) => one(`SELECT ${COLS} FROM client_profiles WHERE api_base_url = ?`, base),
     insert(p, secretEnc) {
-      db.prepare(`INSERT INTO client_profiles (${COLS}, secret_enc) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
-        .run(p.profile_id, p.display_name, p.setup_type, p.api_base_url, p.expected_vertical, JSON.stringify(p.active_probes), p.ui_theme_badge, secretEnc);
+      const cols = FIELDS.filter((k) => p[k] !== undefined); // missing ones take the column default
+      db.prepare(`INSERT INTO client_profiles (${cols.join(', ')}, secret_enc) VALUES (${cols.map(() => '?').join(', ')}, ?)`)
+        .run(...cols.map((k) => (k === 'active_probes' ? JSON.stringify(p[k]) : p[k])), secretEnc);
     },
     update(id, patch) {
       for (const [k, v] of Object.entries(patch)) {
@@ -51,6 +63,7 @@ function openStore(file) {
       db.prepare('DELETE FROM fix_log WHERE profile_id = ?').run(id);
       db.prepare('DELETE FROM client_profiles WHERE profile_id = ?').run(id);
     }),
+    setPlan: (id, tier) => db.prepare('UPDATE client_profiles SET plan_tier = ? WHERE profile_id = ? AND plan_tier != ?').run(tier, id, tier),
     secret: (id) => db.prepare('SELECT secret_enc FROM client_profiles WHERE profile_id = ?').get(id)?.secret_enc,
     setSecret: (id, enc) => db.prepare('UPDATE client_profiles SET secret_enc = ? WHERE profile_id = ?').run(enc, id),
     saveHealth: (id, h, at) => db.prepare('UPDATE client_profiles SET last_health = ?, last_ok_at = ? WHERE profile_id = ?').run(JSON.stringify(h), at, id),

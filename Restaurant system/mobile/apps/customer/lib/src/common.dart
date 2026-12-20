@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:nexis_core/nexis_core.dart' show AlarmBanner, AlarmLevel;
 
 export 'package:nexis_core/nexis_core.dart' show money, asDouble, attempt;
 
 const dhaka = LatLng(23.7808, 90.4161);
+
+/// Shown while the licence is read_only_locked: new orders and plans are off, tracking still works.
+const pausedBanner = AlarmBanner(level: AlarmLevel.amber, message: 'Online ordering temporarily paused. You can still track your orders.');
 
 String dayLabel(String isoDate) {
   final d = DateTime.parse(isoDate.substring(0, 10));

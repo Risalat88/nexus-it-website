@@ -9,6 +9,7 @@ import 'package:nexis_core/nexis_core.dart';
 import 'package:nexis_customer/src/customer_scope.dart';
 import 'package:nexis_customer/src/screens/checkout_screen.dart';
 import 'package:nexis_customer/src/screens/combo_builder_sheet.dart';
+import 'package:nexis_customer/src/tracker_map.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 Future<LocalStore> _store() => LocalStore.open(factory: databaseFactoryFfi, path: '${Directory.systemTemp.createTempSync('nexis').path}/t.db');
@@ -83,18 +84,26 @@ void main() {
     expect(added?.key, '4:12,21,23');
   });
 
-  for (final (mode, shows, hides) in [
-    ('trxid', ['bKash (Send Money)', 'Nagad (Send Money)'], ['Coming soon']),
-    ('official_api', ['Coming soon'], ['bKash (Send Money)']),
+  test('tracker map falls back to OpenStreetMap until a Google adapter is registered', () {
+    expect(TrackerMapAdapter.forProvider('google'), isA<OsmMapAdapter>());
+    expect(TrackerMapAdapter.forProvider(null), isA<OsmMapAdapter>());
+  });
+
+  for (final (mode, shows, hides, licence) in [
+    ('trxid', ['bKash (Send Money)', 'Nagad (Send Money)', 'Place order'], ['Coming soon'], 'active'),
+    ('official_api', ['Coming soon'], ['bKash (Send Money)'], 'active'),
+    ('trxid', ['Online ordering temporarily paused. You can still track your orders.', 'Online ordering paused'], ['Place order'], 'read_only_locked'),
   ]) {
-    testWidgets('checkout payment options follow manifest mfs_mode=$mode', (tester) async {
+    testWidgets('checkout follows manifest mfs_mode=$mode, licence=$licence', (tester) async {
+      tester.view.physicalSize = const Size(2400, 4800); // 800x1600 logical at DPR 3
+      addTearDown(tester.view.resetPhysicalSize);
       final store = (await tester.runAsync(_store))!;
       final api = ApiClient(
         baseUrl: Uri.parse('https://api.test/api/v1/'),
         sessions: MemorySessionStore(const Session(token: 't', userId: 1, role: AppRole.customer, phone: '01700000001')),
         httpClient: MockClient((req) async => http.Response(
             jsonEncode(req.url.path.endsWith('manifest')
-                ? {'setup_type': 'mobile_only', 'mfs_mode': mode}
+                ? {'setup_type': 'mobile_only', 'mfs_mode': mode, 'license_status': licence}
                 : {'zones': [{'id': 2, 'name': 'Gulshan', 'base_fee': '50.00', 'sla_minutes': 30}]}),
             200)),
       );
@@ -116,6 +125,8 @@ void main() {
         expect(find.text(t), findsNothing, reason: t);
       }
       expect(find.text('৳270'), findsOneWidget); // 220 food + 50 Gulshan delivery
+      final place = tester.widget<FilledButton>(find.ancestor(of: find.textContaining(RegExp('Place order|ordering paused')), matching: find.byType(FilledButton)));
+      expect(place.onPressed == null, licence == 'read_only_locked');
     });
   }
 }

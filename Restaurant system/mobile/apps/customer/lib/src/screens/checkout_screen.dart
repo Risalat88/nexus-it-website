@@ -97,7 +97,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     if (basket.count == 0) return const EmptyState(icon: Icons.shopping_bag_outlined, title: 'Your basket is empty', message: 'Add dishes from the menu to check out.');
     final fee = _fee(basket, address);
 
+    final paused = manifest?.orderingPaused ?? false;
     return ListView(padding: const EdgeInsets.all(16), children: [
+      if (paused) ...[pausedBanner, const SizedBox(height: 8)],
       for (final l in basket.lines)
         ListTile(
           contentPadding: EdgeInsets.zero,
@@ -144,8 +146,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       const SizedBox(height: 16),
       FilledButton(
         style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-        onPressed: _busy || address == null || manifest == null ? null : () => _place(scope),
-        child: const Text('Place order'),
+        onPressed: _busy || address == null || manifest == null || paused ? null : () => _place(scope),
+        child: Text(paused ? 'Online ordering paused' : 'Place order'),
       ),
     ]);
   }

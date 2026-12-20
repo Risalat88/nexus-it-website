@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nexis system audit</title>
+<meta name="claude:search" content="A full audit report of a restaurant ordering and accounting system: numbered loopholes grouped by urgency, UML deployment, class, state and sequence diagrams, a module progress table and the end-to-end daily workflow. Reads like a central bank bulletin with a white ground, serif headings and teal diagrams. Also a code review, architecture overview and go-live checklist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e6ecee);--mute:light-dark(#55606a,#9aa8ae);--rule:light-dark(#d9dde0,#2a383c);--teal:light-dark(#0b5d63,#62c3c9);--card:light-dark(#f3f6f6,#142024);--red:light-dark(#a3261e,#ff8a7a);--amber:light-dark(#8a5a00,#f2b84b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Libre Caslon Text",Georgia,serif;line-height:1.1;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,50px);font-weight:700;max-width:22ch}
+h2{font-size:clamp(26px,3.2vw,36px);margin-top:.2em}
+h3{font-size:20px;margin-top:1.4em}
+p{max-width:70ch}
+.lede{font-size:18px;color:var(--mute);max-width:62ch}
+.hero{border-bottom:1px solid var(--rule)}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.figs{border-top:2px solid var(--ink)}
+.fig{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.fig b{font:700 34px/1 "Libre Caslon Text",Georgia,serif;color:var(--teal)}
+.fig b.r{color:var(--red)}
+.fig span{color:var(--mute);font-size:15px;text-align:right}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--rule);background:var(--bg)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:2}}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:10px 14px;border-radius:6px;font-weight:600;font-size:15px}
+nav a:hover,nav a:focus-visible{background:var(--card);outline:2px solid var(--teal)}
+figure{margin:0}
+figcaption{color:var(--mute);font-size:14px;margin-top:8px}
+.dia{overflow-x:auto}
+.dia svg{display:block;width:100%;min-width:640px;height:auto;color:var(--ink);font-family:Inter,system-ui,sans-serif}
+svg .b{fill:var(--card);stroke:currentColor;stroke-width:1.2}
+svg .t{fill:var(--bg);stroke:var(--teal);stroke-width:2}
+svg .x{fill:none;stroke:var(--red);stroke-width:1.4;stroke-dasharray:5 4}
+svg .ln{stroke:currentColor;stroke-width:1.2;fill:none}
+svg .tl{stroke:var(--teal);stroke-width:1.6;fill:none}
+svg .rl{stroke:var(--red);stroke-width:1.4;fill:none;stroke-dasharray:5 4}
+svg .ll{stroke:var(--rule);stroke-width:1.4;stroke-dasharray:4 4}
+svg text{fill:currentColor;font-size:12px}
+svg .h{font-weight:700;font-size:13px}
+svg .m{fill:var(--mute);font-size:11px}
+svg .tc{fill:var(--teal);font-weight:600}
+svg .rc{fill:var(--red);font-weight:600}
+.find{list-style:none;padding:0;margin:0;counter-reset:none}
+.find li{border-top:1px solid var(--rule);padding:16px 0}
+.find h4{font:700 18px/1.3 Inter,system-ui,sans-serif;margin:0 0 6px}
+.find h4 code{font-weight:400;font-size:14px;color:var(--mute)}
+.find dl{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:4px 12px;margin:0}
+.find dt{font-weight:600;color:var(--mute)}
+.find dd{margin:0;max-width:72ch}
+@media(max-width:600px){.find dl{grid-template-columns:minmax(0,1fr)}.find dt{margin-top:6px}}
+.n{display:inline-block;min-width:1.9em;color:var(--bg);background:var(--teal);border-radius:4px;text-align:center;margin-right:8px;font-size:15px}
+.must .n{background:var(--red)}
+.group{font:600 15px Inter,sans-serif;color:var(--mute);margin:28px 0 4px}
+.verdict{border-left:4px solid var(--red);padding:12px 16px;background:var(--card);max-width:80ch}
+.bar{display:flex;height:34px;border-radius:4px;overflow:hidden;margin:14px 0 6px;font-weight:600;font-size:14px}
+.bar div{display:flex;align-items:center;padding-inline:10px;color:#fff;white-space:nowrap;overflow:hidden}
+.bar .d{background:#0b5d63}.bar .p{background:#8a5a00}.bar .m{background:#a3261e}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:14px;color:var(--mute)}
+.chip{font-weight:600;white-space:nowrap}
+.chip.d{color:var(--teal)}.chip.p{color:var(--amber)}.chip.m{color:var(--red)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+ol.steps{padding-left:1.4em;margin:0}
+ol.steps li{padding:6px 0;border-bottom:1px solid var(--rule)}
+ol.steps b{color:var(--teal)}
+.note{font-size:14px;color:var(--mute)}
+code{font-size:.9em;overflow-wrap:anywhere}
+.alt{background:var(--card)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+<div class="wrap grid">
+<div>
+<h1>Nexis is built for a pilot, but nine money and go-live gaps must close before hosting</h1>
+<p class="lede">Audit of the Laravel API, the customer storefront, five Flutter apps, the Restaurant PC and the developer DCC on branch <code>backend-mfs-mode</code>, 20 December 2026. Nothing is deployed yet. The order, payment and delivery core is sound and tested. The open problems are at the edges: meal-plan payment, voids and refunds, licence expiry, SMS sign-in and the untested MariaDB path.</p>
+<figure class="dia">
+<svg viewBox="0 0 960 470" role="img" aria-label="Deployment: six client apps and the DCC talk to one Laravel API per restaurant, which uses MariaDB, Redis, off-site backups and push; SMS and FCM are not wired.">
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<text x="20" y="22" class="h">Clients</text>
+<rect class="b" x="20" y="34" width="200" height="42" rx="5"/><text x="32" y="52" class="h">Customer PWA</text><text x="32" y="68" class="m">Blade + Alpine, Leaflet map</text>
+<rect class="b" x="20" y="86" width="200" height="42" rx="5"/><text x="32" y="104" class="h">Customer app</text><text x="32" y="120" class="m">Flutter, both setups</text>
+<rect class="b" x="20" y="138" width="200" height="42" rx="5"/><text x="32" y="156" class="h">Rider app</text><text x="32" y="172" class="m">Flutter, GPS every 30 s</text>
+<rect class="b" x="20" y="190" width="200" height="42" rx="5"/><text x="32" y="208" class="h">Manager app</text><text x="32" y="224" class="m">mobile_only: TrxID approval</text>
+<rect class="b" x="20" y="242" width="200" height="42" rx="5"/><text x="32" y="260" class="h">Kitchen app</text><text x="32" y="276" class="m">mobile_only: queue, handover</text>
+<rect class="b" x="20" y="294" width="200" height="42" rx="5"/><text x="32" y="312" class="h">Restaurant PC</text><text x="32" y="328" class="m">hybrid: Electron, offline SQLite</text>
+<rect class="t" x="20" y="400" width="200" height="50" rx="5"/><text x="32" y="420" class="h">DCC (developer PC)</text><text x="32" y="438" class="m">Electron, no money access</text>
+<path class="ln" d="M220 55H300M220 107H300M220 159H300M220 211H300M220 263H300M220 315H300" marker-end="url(#a1)"/>
+<text x="232" y="350" class="m">HTTPS, Sanctum token,</text><text x="232" y="364" class="m">poll every 5–10 s</text>
+<path class="tl" d="M220 425H300" marker-end="url(#a1)"/><text x="226" y="418" class="m">HMAC</text>
+<rect class="b" x="300" y="20" width="350" height="440" rx="6"/>
+<text x="316" y="44" class="h">Laravel 12 API · one CloudPanel site per restaurant</text>
+<text x="316" y="68" class="m">Middleware: license.open · role · desk.token · mfs.mode · dcc.sig · throttle</text>
+<rect class="t" x="316" y="84" width="152" height="34" rx="4"/><text x="326" y="105">OrderService</text>
+<rect class="t" x="482" y="84" width="152" height="34" rx="4"/><text x="492" y="105">TrxIdGateway</text>
+<rect class="t" x="316" y="126" width="152" height="34" rx="4"/><text x="326" y="147">InventoryQuota</text>
+<rect class="t" x="482" y="126" width="152" height="34" rx="4"/><text x="492" y="147">RiderService</text>
+<rect class="t" x="316" y="168" width="152" height="34" rx="4"/><text x="326" y="189">RestaurantLedger</text>
+<rect class="t" x="482" y="168" width="152" height="34" rx="4"/><text x="492" y="189">SubscriptionService</text>
+<rect class="t" x="316" y="210" width="152" height="34" rx="4"/><text x="326" y="231">GpsRelayService</text>
+<rect class="t" x="482" y="210" width="152" height="34" rx="4"/><text x="492" y="231">OwnerExport</text>
+<rect class="b" x="316" y="262" width="318" height="78" rx="4"/>
+<text x="326" y="282" class="h">One cron line → schedule:run</text>
+<text x="326" y="300" class="m">every min: queue --stop-when-empty, expired quota locks</text>
+<text x="326" y="316" class="m">05:30 morning-prep · 02:30 GPS prune · 03:15 encrypted backup</text>
+<text x="326" y="332" class="m">no job checks licence expiry</text>
+<rect class="b" x="316" y="352" width="318" height="92" rx="4"/>
+<text x="326" y="372" class="h">/api/dcc/v1 (HMAC only)</text>
+<text x="326" y="390" class="m">health · licence change (audited) · repair whitelist</text>
+<text x="326" y="406" class="m">403 on every money route, hash-chained audit log</text>
+<text x="326" y="422" class="m">run_migrations needs a verified backup under 26 h</text>
+<path class="ln" d="M650 55H730M650 115H730M650 175H730M650 235H730" marker-end="url(#a1)"/>
+<path class="rl" d="M650 295H730M650 355H730"/>
+<text x="20" y="22" class="h" dx="710">Services</text>
+<rect class="b" x="730" y="34" width="210" height="42" rx="5"/><text x="742" y="52" class="h">MariaDB 11.4</text><text x="742" y="68" class="m">orders, ledger, triggers</text>
+<rect class="b" x="730" y="94" width="210" height="42" rx="5"/><text x="742" y="112" class="h">Redis</text><text x="742" y="128" class="m">cache, queue, live GPS key</text>
+<rect class="b" x="730" y="154" width="210" height="42" rx="5"/><text x="742" y="172" class="h">S3 / B2</text><text x="742" y="188" class="m">encrypted off-site backups</text>
+<rect class="b" x="730" y="214" width="210" height="42" rx="5"/><text x="742" y="232" class="h">Web Push</text><text x="742" y="248" class="m">customer PWA only</text>
+<rect class="x" x="730" y="274" width="210" height="42" rx="5"/><text x="742" y="292" class="h">SMS gateway</text><text x="742" y="308" class="rc">not wired: logs only</text>
+<rect class="x" x="730" y="334" width="210" height="42" rx="5"/><text x="742" y="352" class="h">FCM push</text><text x="742" y="368" class="rc">missing: apps poll</text>
+<text x="730" y="410" class="m">Shared hosting fallback: MariaDB jobs</text><text x="730" y="426" class="m">table + cron, order_gps_latest table,</text><text x="730" y="442" class="m">Eloquent guards instead of triggers</text>
+</svg>
+<figcaption>Deployment view. Every restaurant gets its own site, database and <code>.env</code>. Red dashed parts are not built yet.</figcaption>
+</figure>
+</div>
+<aside class="figs" aria-label="Key figures">
+<div class="fig"><b class="r">9</b><span>must-fix findings before going live</span></div>
+<div class="fig"><b>14</b><span>modules done, 5 partial, 8 missing</span></div>
+<div class="fig"><b>139</b><span>automated tests passing: API 82, Flutter 37, Restaurant PC 12, DCC 8</span></div>
+<div class="fig"><b>0</b><span>files committed from this session; about 60 changed</span></div>
+<div class="fig"><b>0</b><span>tests run on MariaDB; all run on SQLite</span></div>
+<p class="note">Load assumed: one restaurant per install, tens to a few hundred orders a day, 5–20 staff and riders, apps polling every 5–10 s.</p>
+</aside>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+<a href="#loopholes">Loopholes</a><a href="#progress">Progress</a><a href="#uml">UML</a><a href="#workflow">Workflow</a><a href="#golive">Go-live list</a><a href="#notchecked">Not checked</a>
+</nav>
+
+<section class="band" id="loopholes">
+<div class="wrap">
+<h2>The loopholes, most urgent first</h2>
+<p><b>What this repo does:</b> Nexis runs a cloud kitchen with virtual brands. Customers order from a website or app and pay cash on delivery or by sending bKash/Nagad money to the shop's SIM and typing the transaction ID (TrxID). Staff approve, cook and hand over to riders, and every sale, cost and void goes into an append-only double-entry ledger.</p>
+<p class="verdict"><b>Verdict:</b> the order → payment → kitchen → rider path is solid, locked against races and tested. Fix 1–3 and 9 before any real customer uses it, and 4–8 before you rely on the books.</p>
+
+<p class="group">Must fix</p>
+<ol class="find must">
+<li><h4><span class="n">1</span>Meal plans can never be paid or started <code>SubscriptionService.php:44 · MorningPrep.php:28</code></h4><dl>
+<dt>What this is</dt><dd>A customer buys a 15/20/30-day meal plan; each morning the system reserves its dishes and, once delivered, moves a slice of the prepaid money to revenue.</dd>
+<dt>Problem</dt><dd>A plan is created as <code>pending</code> and nothing ever sets it to <code>active</code> or takes payment, so no quota is reserved and <code>postSubscriptionUpfront</code> is never called. Morning prep still turns any calendar row marked delivered into revenue, so the unearned-liability account goes negative with no cash behind it.</dd>
+<dt>Fix</dt><dd>Reuse the TrxID flow for plans: checkout → TrxID → manager approves → plan <code>active</code> + <code>postSubscriptionUpfront</code>. Morning prep recognizes only rows of active plans that have an upfront entry.</dd>
+<dt>If we skip it</dt><dd>A feature you sell does not work, and revenue appears with no money behind it.</dd></dl></li>
+
+<li><h4><span class="n">2</span>The licence never runs out by itself <code>CheckTenantLicense.php · TenantLicense.php</code></h4><dl>
+<dt>What this is</dt><dd>Each client pays monthly or yearly; when unpaid they go to grace, then <code>read_only_locked</code> pauses new online orders.</dd>
+<dt>Problem</dt><dd><code>paid_until</code> and <code>grace_ends_at</code> are stored but nothing reads them. The middleware looks only at <code>status</code>. A client who stops paying keeps taking orders until someone remembers to lock them in the DCC.</dd>
+<dt>Fix</dt><dd>One daily scheduled step: active with <code>paid_until</code> in the past → grace (7 days); grace past <code>grace_ends_at</code> → <code>read_only_locked</code>; skip <code>private_buyout</code>. Write the same audit row the DCC writes.</dd>
+<dt>If we skip it</dt><dd>Your billing depends on memory; unpaid clients run for free.</dd></dl></li>
+
+<li><h4><span class="n">3</span>Nobody can sign in once it is hosted <code>app/Jobs/SendSms.php</code></h4><dl>
+<dt>What this is</dt><dd>Customers and riders sign in with a code sent by SMS.</dd>
+<dt>Problem</dt><dd>The SMS gateway is not wired; the job only writes to the log. Outside <code>APP_ENV=local</code> the code is blanked out of the log, as it should be, so on a real server the code goes nowhere.</dd>
+<dt>Fix</dt><dd>Add the provider's HTTP call with the client's own credentials from <code>.env</code>; keep the log redaction; record failed sends.</dd>
+<dt>If we skip it</dt><dd>Go-live is blocked: no customer or rider can sign in.</dd></dl></li>
+
+<li><h4><span class="n">4</span>A void leaves the cost and rider pay behind <code>DeskController.php:246</code></h4><dl>
+<dt>What this is</dt><dd>A manager voids a paid order; a second manager's PIN approves a reversing entry.</dd>
+<dt>Problem</dt><dd>Only the <code>order_paid</code> entry is reversed. Example: a 500 Tk order with 180 Tk food cost and 40 Tk rider pay is voided after delivery; revenue goes back to zero but the 220 Tk of cost stays, and the payment is marked refunded with no record of who repaid whom.</dd>
+<dt>Fix</dt><dd>In the same transaction, reverse every entry whose source is that order (<code>bom_cogs</code>, <code>rider_commission</code>) and write a refund row (amount, method, by whom). Cooked food stays out of stock and is booked as wastage.</dd>
+<dt>If we skip it</dt><dd>Every void makes the P&amp;L look worse than reality, and refunds cannot be traced.</dd></dl></li>
+
+<li><h4><span class="n">5</span>Money received before a rejection disappears from the books <code>OrderService.php:230</code></h4><dl>
+<dt>What this is</dt><dd>Cancelling an order before approval.</dd>
+<dt>Problem</dt><dd>The customer has already sent 500 Tk to the shop SIM and submitted the TrxID. The manager cancels (dish sold out). The payment becomes <code>rejected</code> and nothing records that the shop owes 500 Tk back.</dd>
+<dt>Fix</dt><dd>When the cancelled payment has a TrxID, mark it <code>refund_due</code> and show it in the Manager app / Restaurant PC until someone records the refund.</dd>
+<dt>If we skip it</dt><dd>The SIM balance never reconciles, and customers chase you for refunds you have no list of.</dd></dl></li>
+
+<li><h4><span class="n">6</span>The Restaurant PC can throw away a cooked order <code>client-pc/electron/sync.cjs:207</code></h4><dl>
+<dt>What this is</dt><dd>Dine-in orders are saved offline and uploaded later.</dd>
+<dt>Problem</dt><dd><code>discardFailed</code> deletes a failed upload even when its kitchen ticket was already printed. The food is cooked and eaten, but the server has no order and no revenue.</dd>
+<dt>Fix</dt><dd>Refuse the discard when the KOT was printed; offer retry, or keep it in a "needs review" list.</dd>
+<dt>If we skip it</dt><dd>Lost sales and stock that does not match the books.</dd></dl></li>
+
+<li><h4><span class="n">7</span>There is no way to close a month <code>RestaurantLedgerService.php:256</code></h4><dl>
+<dt>What this is</dt><dd>Period locks stop anyone posting into a month already reported.</dd>
+<dt>Problem</dt><dd>The ledger checks <code>accounting_period_locks</code>, but no endpoint, command or screen ever writes to it.</dd>
+<dt>Fix</dt><dd>An owner-only endpoint with a second manager's PIN that inserts the lock, plus one test that posting into a locked month fails.</dd>
+<dt>If we skip it</dt><dd>Filed months can change later, and CLAUDE.md's period-lock rule is not met.</dd></dl></li>
+
+<li><h4><span class="n">8</span>The ledger's protection has never run on the real database <code>ledger migration · phpunit.xml</code></h4><dl>
+<dt>What this is</dt><dd>On MariaDB, triggers and CHECK rules stop anyone changing or deleting posted entries.</dd>
+<dt>Problem</dt><dd>All tests and the test PC use SQLite, which has none of those triggers. The MariaDB trigger SQL has never been executed once.</dd>
+<dt>Fix</dt><dd>Run the full suite once against MariaDB 11.4, and add a test that a direct <code>UPDATE journal_entries</code> fails there.</dd>
+<dt>If we skip it</dt><dd>The first real migration could fail on the client's server, or the books may not be protected at all.</dd></dl></li>
+
+<li><h4><span class="n">9</span>Weeks of work exist only on one disk <code>git status</code></h4><dl>
+<dt>What this is</dt><dd>Version control.</dd>
+<dt>Problem</dt><dd>About 60 files changed in this session (licensing, DCC, Flutter manager and kitchen, provisioning, exports) are uncommitted, and drive D: has disconnected before.</dd>
+<dt>Fix</dt><dd>Commit and push the branch now.</dd>
+<dt>If we skip it</dt><dd>One disk failure loses all of it.</dd></dl></li>
+</ol>
+
+<p class="group">Should fix</p>
+<ol class="find">
+<li><h4><span class="n">10</span>Hybrid shops have no backup for TrxID approval <code>AuthController.php:79</code></h4><dl>
+<dt>What this is</dt><dd>Staff sign-in for the Manager phone app.</dd>
+<dt>Problem</dt><dd>It returns 404 in hybrid. If the Restaurant PC breaks, no one can approve bKash/Nagad payments.</dd>
+<dt>Fix</dt><dd>Allow phone sign-in in hybrid for manager and owner only (TrxID approval stays inside the Manager app, as CLAUDE.md requires).</dd>
+<dt>If we skip it</dt><dd>One broken PC stops all online payments.</dd></dl></li>
+
+<li><h4><span class="n">11</span>Cash and payable accounts only ever grow <code>ledger chart of accounts</code></h4><dl>
+<dt>What this is</dt><dd>Settlement postings: COD cash handed in, rider payouts, supplier bills, VAT paid, SIM money moved to the bank.</dd>
+<dt>Problem</dt><dd>None exist, and there is no bank, equity or opening-balance account.</dd>
+<dt>Fix</dt><dd>Add the five settlement postings and the missing accounts, each with a Manager app / PC screen.</dd>
+<dt>If we skip it</dt><dd>Balances are meaningless after the first week.</dd></dl></li>
+
+<li><h4><span class="n">12</span>No reconciliation, trial balance or balance sheet <code>DeskController::pnl</code></h4><dl>
+<dt>What this is</dt><dd>Owner reports.</dd>
+<dt>Problem</dt><dd>Only the P&amp;L exists. There is no SIM statement match, COD per rider check or cash drawer close.</dd>
+<dt>Fix</dt><dd>Build these after 11, in this order: reconciliation, then statements.</dd>
+<dt>If we skip it</dt><dd>The accountant has to rebuild the books outside the system.</dd></dl></li>
+
+<li><h4><span class="n">13</span>One manager alone can approve any payment amount <code>TrxIdGateway.php:155</code></h4><dl>
+<dt>What this is</dt><dd>The manager types the amount the SIM received.</dd>
+<dt>Problem</dt><dd>The amount must match the order total, but nothing proves the money arrived. A dishonest manager can approve a 20,000 Tk catering order that was never paid.</dd>
+<dt>Fix</dt><dd>Above a threshold (for example 5,000 Tk) require a second manager's PIN, the same check voids already use.</dd>
+<dt>If we skip it</dt><dd>Large frauds need only one person.</dd></dl></li>
+
+<li><h4><span class="n">14</span>The ledger hash misses memo and void fields <code>RestaurantLedgerService::HASHED</code></h4><dl>
+<dt>What this is</dt><dd>Each entry's hash links to the previous one so edits are detected.</dd>
+<dt>Problem</dt><dd><code>memo</code>, <code>void_pin_verified_at</code>, <code>void_approved_at</code> and line memos are not hashed. On shared hosting (no triggers) someone with database access can change a void's reason unnoticed.</dd>
+<dt>Fix</dt><dd>A hash version 2 that includes them, used for new entries only.</dd>
+<dt>If we skip it</dt><dd>The audit trail is weaker exactly where fraud would hide.</dd></dl></li>
+
+<li><h4><span class="n">15</span>Phone apps learn about new orders only by polling <code>SendCustomerPush.php</code></h4><dl>
+<dt>What this is</dt><dd>Alerts to the Manager, Kitchen and Rider apps.</dd>
+<dt>Problem</dt><dd>FCM is not wired. With the app in the background, Android pauses polling, so a new order can wait minutes, and constant polling drains the battery.</dd>
+<dt>Fix</dt><dd>An FCM data message that only says "something changed"; the app then polls once.</dd>
+<dt>If we skip it</dt><dd>Late approvals and unhappy riders.</dd></dl></li>
+
+<li><h4><span class="n">16</span>Customer and rider sign-ins never expire <code>AuthController · storefront</code></h4><dl>
+<dt>What this is</dt><dd>Login tokens.</dd>
+<dt>Problem</dt><dd>A stolen phone or copied browser token works forever. The website keeps its token in <code>localStorage</code> with no Content-Security-Policy, so any script injection could read it.</dd>
+<dt>Fix</dt><dd>A 90-day expiry with a quiet re-sign-in by OTP, and the Alpine CSP build so a CSP header can be added.</dd>
+<dt>If we skip it</dt><dd>Account takeover lasts until someone notices.</dd></dl></li>
+
+<li><h4><span class="n">17</span>Test tokens and test data must not reach a real server <code>personal_access_tokens · DemoSeeder</code></h4><dl>
+<dt>What this is</dt><dd>Tokens from before the security pass, which carry full rights, and the demo accounts.</dd>
+<dt>Problem</dt><dd>If the test database is copied to hosting, those tokens and the shared demo password come with it.</dd>
+<dt>Fix</dt><dd>Provision from empty migrations only (the provision script already does this); never copy <code>database.sqlite</code>.</dd>
+<dt>If we skip it</dt><dd>Anyone holding a test phone has full access to production.</dd></dl></li>
+</ol>
+
+<p class="group">Nice to have</p>
+<ol class="find">
+<li><h4><span class="n">18</span>The Restaurant PC database is not encrypted <code>client-pc/electron/store.cjs</code></h4><dl>
+<dt>What this is</dt><dd>Offline copies of orders and TrxIDs on the shop PC.</dd>
+<dt>Problem</dt><dd>Anyone who copies the PC's disk can read them; only the token is protected.</dd>
+<dt>Fix</dt><dd>SQLCipher build of better-sqlite3, with the key in safeStorage.</dd>
+<dt>If we skip it</dt><dd>Low risk while the PC has a Windows password.</dd></dl></li>
+
+<li><h4><span class="n">19</span>The SMS-reader webhook accepts replays for 5 minutes <code>TrxIdGateway::handleWebhook</code></h4><dl>
+<dt>What this is</dt><dd>An optional phone that forwards SIM SMS to auto-match TrxIDs.</dd>
+<dt>Problem</dt><dd>It is signed, but has no single-use nonce.</dd>
+<dt>Fix</dt><dd>Reuse the DCC nonce cache.</dd>
+<dt>If we skip it</dt><dd>Harmless today, because matching the same SMS twice changes nothing.</dd></dl></li>
+</ol>
+<p class="note">Left out as deliberate, documented shortcuts at this load: two checkouts from one phone at the same moment (PAY-02), and an SMS that arrives before the TrxID (PAY-03).</p>
+</div>
+</section>
+
+<section class="band alt" id="progress">
+<div class="wrap">
+<h2>Progress: the product is mostly built; the accounting back office is not</h2>
+<div class="bar" role="img" aria-label="14 done, 5 partial, 8 missing out of 27 modules"><div class="d" style="width:51.9%">14 done</div><div class="p" style="width:18.5%">5 partial</div><div class="m" style="width:29.6%">8 missing</div></div>
+<p class="note">27 modules, counted from the code on 20 December 2026, not from earlier reports.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Module</th><th>Status</th><th>What is there / what is missing</th></tr></thead>
+<tbody id="prog"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band" id="uml">
+<div class="wrap">
+<h2>UML: the model, the order's life and one paid delivery</h2>
+
+<h3>Class diagram: core data</h3>
+<figure class="dia">
+<svg viewBox="0 0 960 430" role="img" aria-label="Class diagram: a customer places orders; an order has items, payments to a shop SIM and an optional rider; payments post journal entries made of lines on accounts; meal subscriptions have calendar days.">
+<defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g>
+<rect class="b" x="20" y="20" width="180" height="76" rx="4"/><text x="32" y="40" class="h">User</text><text x="32" y="60" class="m">role: customer, rider, cashier,</text><text x="32" y="74" class="m">kitchen, manager, owner</text><text x="32" y="88" class="m">manager_pin_hash</text>
+<rect class="b" x="260" y="20" width="180" height="76" rx="4"/><text x="272" y="40" class="h">Order</text><text x="272" y="60" class="m">status, mode, payment_method</text><text x="272" y="74" class="m">total, vat_amount, delivery_fee</text><text x="272" y="88" class="m">pickup_pin, delivery_otp (encrypted)</text>
+<rect class="b" x="500" y="20" width="180" height="76" rx="4"/><text x="512" y="40" class="h">Payment</text><text x="512" y="60" class="m">method, mode: trxid | cod</text><text x="512" y="74" class="m">trx_id (unique), amount</text><text x="512" y="88" class="m">status, approved_by</text>
+<rect class="b" x="740" y="20" width="200" height="76" rx="4"/><text x="752" y="40" class="h">MfsPersonalSim</text><text x="752" y="60" class="m">provider, number</text><text x="752" y="74" class="m">month_used, monthly cap</text>
+<rect class="b" x="20" y="170" width="180" height="76" rx="4"/><text x="32" y="190" class="h">RiderProfile</text><text x="32" y="210" class="m">is_online, tier, points</text><text x="32" y="224" class="m">cod_deposit, cash cap</text>
+<rect class="b" x="260" y="170" width="180" height="76" rx="4"/><text x="272" y="190" class="h">OrderItem</text><text x="272" y="210" class="m">menu_item_id, qty</text><text x="272" y="224" class="m">unit_price, combo options</text>
+<rect class="t" x="500" y="170" width="180" height="76" rx="4"/><text x="512" y="190" class="h">JournalEntry</text><text x="512" y="210" class="m">event, source (morph)</text><text x="512" y="224" class="m">prev_hash, hash</text><text x="512" y="238" class="m">reverses_entry_id (unique)</text>
+<rect class="t" x="740" y="170" width="200" height="76" rx="4"/><text x="752" y="190" class="h">JournalLine</text><text x="752" y="210" class="m">account_code, debit, credit</text><text x="752" y="224" class="m">cost_center_brand_id</text>
+<rect class="b" x="20" y="330" width="180" height="76" rx="4"/><text x="32" y="350" class="h">MealSubscription</text><text x="32" y="370" class="m">plan_days 15 | 20 | 30</text><text x="32" y="384" class="m">price, status (stuck pending)</text>
+<rect class="b" x="260" y="330" width="180" height="76" rx="4"/><text x="272" y="350" class="h">SubscriptionCalendar</text><text x="272" y="370" class="m">date, status</text><text x="272" y="384" class="m">menu_selection_json</text>
+<rect class="b" x="500" y="330" width="180" height="76" rx="4"/><text x="512" y="350" class="h">TenantLicense</text><text x="512" y="370" class="m">plan_tier, status, billing_cycle</text><text x="512" y="384" class="m">paid_until, grace_ends_at</text><text x="512" y="398" class="m">one row per install</text>
+<rect class="t" x="740" y="330" width="200" height="76" rx="4"/><text x="752" y="350" class="h">Account</text><text x="752" y="370" class="m">code, type</text><text x="752" y="384" class="m">e.g. mfs_sim, cod_clearing</text>
+</g>
+<path class="ln" d="M200 58H260" marker-end="url(#a2)"/><text x="206" y="50" class="m">1 → *</text>
+<path class="ln" d="M440 58H500" marker-end="url(#a2)"/><text x="446" y="50" class="m">1 → *</text>
+<path class="ln" d="M680 58H740" marker-end="url(#a2)"/><text x="686" y="50" class="m">* → 1</text>
+<path class="ln" d="M110 96V170"/><text x="116" y="138" class="m">1 — 0..1</text>
+<path class="ln" d="M350 96V170" marker-end="url(#a2)"/><text x="356" y="138" class="m">1 → *</text>
+<path class="ln" d="M260 90L200 180" marker-end="url(#a2)"/><text x="214" y="122" class="m">rider</text>
+<path class="tl" d="M590 96V170" marker-end="url(#a2)"/><text x="596" y="138" class="tc">posts</text>
+<path class="tl" d="M680 208H740" marker-end="url(#a2)"/><text x="684" y="200" class="m">1 → 2+</text>
+<path class="tl" d="M840 246V330" marker-end="url(#a2)"/><text x="846" y="292" class="m">* → 1</text>
+<path class="ln" d="M200 368H260" marker-end="url(#a2)"/><text x="204" y="360" class="m">1 → 15–30</text>
+<path class="ln" d="M350 246V330"/><text x="356" y="292" class="m">0..1 piggyback</text>
+</svg>
+<figcaption>Teal boxes are the append-only ledger. Entries point at their business source (order, payment or calendar day), and a void is a new entry that points at the one it reverses.</figcaption>
+</figure>
+
+<h3>State machine: an order's life</h3>
+<figure class="dia">
+<svg viewBox="0 0 960 230" role="img" aria-label="Order states from pending payment to delivered; cancel is possible before approval, void after approval.">
+<defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect class="b" x="10" y="40" width="118" height="56" rx="6"/><text x="20" y="64" class="h">pending_payment</text><text x="20" y="82" class="m">bKash/Nagad order</text>
+<rect class="b" x="146" y="40" width="118" height="56" rx="6"/><text x="156" y="64" class="h">pending_approval</text><text x="156" y="82" class="m">TrxID sent / COD</text>
+<rect class="t" x="282" y="40" width="118" height="56" rx="6"/><text x="292" y="64" class="h">accepted</text><text x="292" y="82" class="m">approved: order_paid</text>
+<rect class="b" x="418" y="40" width="118" height="56" rx="6"/><text x="428" y="64" class="h">preparing</text><text x="428" y="82" class="m">kitchen starts</text>
+<rect class="t" x="554" y="40" width="118" height="56" rx="6"/><text x="564" y="64" class="h">ready_for_pickup</text><text x="564" y="82" class="m">stock + bom_cogs</text>
+<rect class="b" x="690" y="40" width="118" height="56" rx="6"/><text x="700" y="64" class="h">out_for_delivery</text><text x="700" y="82" class="m">rider PIN at pass</text>
+<rect class="t" x="826" y="40" width="124" height="56" rx="6"/><text x="836" y="64" class="h">delivered</text><text x="836" y="82" class="m">100 m or OTP</text>
+<path class="ln" d="M128 68H146M264 68H282M400 68H418M536 68H554M672 68H690M808 68H826" marker-end="url(#a3)"/>
+<path class="ln" d="M613 40V20H887V40" marker-end="url(#a3)"/><text x="660" y="15" class="m">takeaway: picked up at counter</text>
+<rect class="b" x="70" y="160" width="140" height="44" rx="6"/><text x="82" y="180" class="h">cancelled</text><text x="82" y="196" class="m">quota lock released</text>
+<path class="rl" d="M69 96V160M205 96V140H160V160"/><text x="214" y="132" class="rc">TrxID money not recorded (#5)</text>
+<rect class="x" x="520" y="160" width="230" height="44" rx="6"/><text x="532" y="180" class="h">voided</text><text x="532" y="196" class="m">reversal + 2nd manager PIN</text>
+<path class="ln" d="M341 96V182H520M477 96V182M613 96V182M749 96V160M888 96V182H750" />
+<text x="770" y="150" class="rc">only order_paid reversed (#4)</text>
+</svg>
+<figcaption>States and transitions as coded in <code>OrderService::FLOW</code>. Teal states post to the ledger; red notes are findings 4 and 5.</figcaption>
+</figure>
+
+<h3>Sequence: one bKash delivery in a mobile-only shop</h3>
+<figure class="dia">
+<svg viewBox="0 0 960 640" role="img" aria-label="Sequence: customer orders and sends a TrxID, manager approves, kitchen cooks, rider picks up with a PIN and delivers, and the ledger records sale, cost and rider pay.">
+<defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g>
+<rect class="b" x="20" y="14" width="120" height="34" rx="4"/><text x="80" y="36" class="h" text-anchor="middle">Customer</text>
+<rect class="t" x="180" y="14" width="120" height="34" rx="4"/><text x="240" y="36" class="h" text-anchor="middle">API</text>
+<rect class="b" x="340" y="14" width="120" height="34" rx="4"/><text x="400" y="36" class="h" text-anchor="middle">Manager app</text>
+<rect class="b" x="500" y="14" width="120" height="34" rx="4"/><text x="560" y="36" class="h" text-anchor="middle">Kitchen app</text>
+<rect class="b" x="660" y="14" width="120" height="34" rx="4"/><text x="720" y="36" class="h" text-anchor="middle">Rider app</text>
+<rect class="t" x="820" y="14" width="120" height="34" rx="4"/><text x="880" y="36" class="h" text-anchor="middle">Ledger</text>
+<path class="ll" d="M80 48V630M240 48V630M400 48V630M560 48V630M720 48V630M880 48V630"/>
+</g>
+<g>
+<path class="ln" d="M80 80H238" marker-end="url(#a4)"/><text x="88" y="74">POST orders (bkash)</text>
+<path class="ln" d="M80 116H238" marker-end="url(#a4)"/><text x="88" y="110">POST checkout/mfs</text>
+<path class="ln" d="M240 144H82" marker-end="url(#a4)"/><text x="100" y="138" class="m">SIM number, 12-min quota lock</text>
+<rect class="b" x="20" y="156" width="200" height="30" rx="4"/><text x="30" y="176" class="m">sends money in the bKash app</text>
+<path class="ln" d="M80 212H238" marker-end="url(#a4)"/><text x="88" y="206">POST payments/{id}/trxid</text>
+<path class="ln" d="M400 248H242" marker-end="url(#a4)"/><text x="250" y="242">poll every 5–10 s</text>
+<path class="ln" d="M240 266H398" marker-end="url(#a4)"/><text x="250" y="280" class="m">new order: chime</text>
+<path class="ln" d="M400 312H242" marker-end="url(#a4)"/><text x="250" y="306">approve-trxid (amount)</text>
+<path class="tl" d="M240 336H878" marker-end="url(#a4)"/><text x="520" y="330" class="tc">order_paid: Dr SIM, Cr sales + VAT</text>
+<path class="ln" d="M560 376H242" marker-end="url(#a4)"/><text x="400" y="370">status: preparing, ready</text>
+<path class="tl" d="M240 400H878" marker-end="url(#a4)"/><text x="620" y="394" class="tc">bom_cogs + stock down</text>
+<path class="ln" d="M720 440H242" marker-end="url(#a4)"/><text x="560" y="434">claim (COD cap check)</text>
+<path class="ln" d="M560 480H242" marker-end="url(#a4)"/><text x="330" y="474">handover: rider's PIN or QR</text>
+<path class="ln" d="M720 520H242" marker-end="url(#a4)"/><text x="460" y="514">GPS every 30 s → Redis key</text>
+<path class="ln" d="M720 560H242" marker-end="url(#a4)"/><text x="420" y="554">deliver: within 100 m or customer OTP</text>
+<path class="tl" d="M240 584H878" marker-end="url(#a4)"/><text x="560" y="578" class="tc">rider_commission (+ order_paid if COD)</text>
+<path class="ln" d="M240 614H82" marker-end="url(#a4)"/><text x="100" y="608" class="m">Web Push: delivered</text>
+</g>
+</svg>
+<figcaption>Each arrow is one API call. Steps that write to the ledger run in the same database transaction as the order change, so a crash cannot leave one without the other.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band alt" id="workflow">
+<div class="wrap">
+<h2>Workflow: one codebase, two shop setups</h2>
+<p>The setup type in <code>.env</code> (<code>GET /api/v1/system/manifest</code> → <code>setup_type</code>) decides which apps a shop uses. Everything else is the same server.</p>
+<div class="cols">
+<div>
+<h3>mobile_only: website + 3 Flutter apps</h3>
+<ol class="steps">
+<li><b>Setup.</b> You run <code>provision-site-env.sh</code> on the VPS: site, database, <code>.env</code>, migrations, cron, first licence; then pair the DCC.</li>
+<li><b>05:30.</b> Morning prep reserves meal-plan dishes and saves the prep sheet.</li>
+<li><b>Order.</b> The customer orders on the website or app. COD goes straight to approval; bKash/Nagad shows the SIM number, the customer sends money and types the TrxID.</li>
+<li><b>Approve.</b> The Manager app chimes. The manager checks the SIM, enters the amount and taps Approve &amp; Print KOT. The ledger posts the sale.</li>
+<li><b>Cook.</b> The Kitchen app moves it to preparing, then ready; stock and food cost are posted.</li>
+<li><b>Dispatch.</b> A rider claims the gig (COD cap checked). The kitchen scans the rider's QR or types the PIN; GPS tracking starts.</li>
+<li><b>Deliver.</b> The rider finishes within 100 m of the pin or with the customer's code. Rider pay and COD cash are posted; the customer gets a push.</li>
+<li><b>Owner.</b> The Owner tab shows P&amp;L and exports CSV/PDF. 03:15 backup goes off-site encrypted.</li>
+</ol>
+</div>
+<div>
+<h3>hybrid: Restaurant PC + 2 Flutter apps</h3>
+<ol class="steps">
+<li><b>Setup.</b> Same provisioning; the Restaurant PC signs in with <code>desk/login</code> and keeps an offline SQLite copy.</li>
+<li><b>Counter.</b> Cashiers ring up dine-in tables on the PC, even offline; orders wait in an outbox and upload when the line is back.</li>
+<li><b>Online orders.</b> Website and Customer app orders arrive on the PC by sync. TrxID approval happens on the PC.</li>
+<li><b>Kitchen.</b> The PC prints KOTs on the kitchen printer and moves orders through the states.</li>
+<li><b>Riders.</b> The Rider app works exactly as in mobile_only; the PC does the handover PIN.</li>
+<li><b>Back office.</b> The PC has records, the journal, voids with a second manager's PIN, P&amp;L and exports.</li>
+<li><b>Gap.</b> If the PC is down, nobody can approve TrxIDs (finding 10).</li>
+</ol>
+</div>
+</div>
+
+<h3>Licence and DCC loop (you, the developer)</h3>
+<ol class="steps">
+<li><b>Watch.</b> The DCC polls each client's <code>/api/dcc/v1/health</code> every 5–8 s with a signed request and shows Active, Due soon, Grace or Locked, plus disk, RAM, Redis, backups and ledger chain status.</li>
+<li><b>Change.</b> To renew or lock, you type the exact client name and domain; the server validates, saves and writes a hash-chained audit row.</li>
+<li><b>Lock.</b> <code>read_only_locked</code> returns 402 on new online orders only; orders already running finish, and history and exports stay open.</li>
+<li><b>Gap.</b> Nothing moves a client to grace or locked when <code>paid_until</code> passes (finding 2).</li>
+</ol>
+</div>
+</section>
+
+<section class="band" id="golive">
+<div class="wrap">
+<h2>Go-live list, in order</h2>
+<ol class="steps">
+<li>Commit and push this branch (9).</li>
+<li>Run the test suite on MariaDB 11.4 and fix what breaks (8).</li>
+<li>Wire the SMS gateway (3) and the automatic licence expiry (2).</li>
+<li>Meal-plan payment (1), full voids and refund-owed records (4, 5), PC discard guard (6), period locks (7).</li>
+<li>Provision the first client from empty migrations, <code>APP_ENV=production</code>, <code>APP_DEBUG=false</code>; never copy the test database (17).</li>
+<li>Restore one off-site backup onto a spare site to prove backups work.</li>
+<li>Rebuild the APKs against the real domain and test on two real phones and the real printers.</li>
+<li>Then settlements, reconciliation and statements (11, 12) before the first month-end.</li>
+</ol>
+</div>
+</section>
+
+<section class="band alt" id="notchecked">
+<div class="wrap">
+<h2>Not checked</h2>
+<p>Read closely: order, payment, void, licence, rider, subscription and DCC code, routes and middleware. Read lightly: Flutter screens, the Restaurant PC's merge logic, the storefront JavaScript. Never run: real phones, printers or Electron windows, CloudPanel's <code>clpctl</code> commands, Redis, MariaDB, Google Maps and any SMS provider.</p>
+</div>
+</section>
+
+<script>
+{
+const rows=[
+["Ordering, quotas, BOM, stock alarms","d","Done","Quota locks, race-safe, tested"],
+["TrxID payments, COD, MFS mode switch","d","Done","Unique TrxID, exact-amount check, official_api returns 404"],
+["Rider delivery, live GPS, rewards","d","Done","Redis key on VPS, table on shared hosting"],
+["Licence model and ordering pause","d","Done","402 on new orders; automatic expiry missing (2)"],
+["Owner exports CSV / PDF","d","Done","Open even when locked"],
+["Customer website (PWA)","d","Done","Paused banner, OSM or Google map"],
+["Flutter customer and rider apps","d","Done","Tested; real devices still to test"],
+["Flutter manager app","d","Done","Orders, Stock, Monitor, Owner tabs; Bluetooth KOT"],
+["Flutter kitchen app","d","Done","Queue, prep timers, PIN/QR handover"],
+["Restaurant PC (Electron, hybrid)","d","Done","Offline outbox, printers, licence strip, exports"],
+["DCC (Electron) and its server API","d","Done","HMAC, audit chain, licence control, no money access"],
+["Cron jobs, encrypted and off-site backups","d","Done","Real results in backup_runs"],
+["CloudPanel provisioning script","d","Done","Never run on a real CloudPanel"],
+["Security pass","d","Done","SEC-01…19 fixed; 16, 18, 19 here still open"],
+["Ledger core","p","Partial","Double entry and hash chain; void scope (4), hash fields (14)"],
+["Meal subscriptions","p","Partial","Calendar works; payment and activation missing (1)"],
+["Reports","p","Partial","P&L only"],
+["Push notifications","p","Partial","Web Push only; no FCM (15)"],
+["Official bKash/Nagad API","p","Stub","Hidden by design until enabled"],
+["Refunds and refund-owed","m","Missing","(4, 5)"],
+["Period-lock management","m","Missing","(7)"],
+["Settlements","m","Missing","(11)"],
+["Reconciliation, trial balance, balance sheet","m","Missing","(12)"],
+["SMS gateway","m","Missing","Logs only (3)"],
+["Automatic licence expiry","m","Missing","(2)"],
+["MariaDB parity testing","m","Missing","(8)"],
+["Hosting deployment","m","Missing","Nothing deployed yet"]
+];
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+document.getElementById("prog").innerHTML=rows.map(([m,k,s,n])=>`<tr><td>${esc(m)}</td><td><span class="chip ${k}">${esc(s)}</span></td><td>${esc(n)}</td></tr>`).join("");
+addEventListener("claude:export",e=>e.detail.setRows("#prog",rows.map(([m,,s,n])=>({Module:m,Status:s,Notes:n}))));
+}
+</script>
+</body>
+</html>

@@ -5,11 +5,12 @@ import '../customer_scope.dart';
 import 'plan_calendar_screen.dart';
 
 class MealPlansTab extends StatefulWidget {
-  const MealPlansTab({super.key, required this.menu, required this.me, required this.onChanged});
+  const MealPlansTab({super.key, required this.menu, required this.me, required this.onChanged, this.paused = false});
 
   final List<Map<String, dynamic>> menu;
   final Map<String, dynamic>? me;
   final VoidCallback onChanged;
+  final bool paused;
 
   @override
   State<MealPlansTab> createState() => _MealPlansTabState();
@@ -104,7 +105,7 @@ class _MealPlansTabState extends State<MealPlansTab> {
           Text(money(_price.total), style: text.titleLarge),
         ]),
       const SizedBox(height: 12),
-      FilledButton(onPressed: _picks.isEmpty || _busy ? null : _create, child: const Text('Create plan')),
+      FilledButton(onPressed: _picks.isEmpty || _busy || widget.paused ? null : _create, child: const Text('Create plan')),
     ]);
   }
 }

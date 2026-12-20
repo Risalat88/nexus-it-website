@@ -26,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => \App\Http\Middleware\RequireRole::class,
             'dcc.hmac' => \App\Http\Middleware\VerifyDccSignature::class,
             'desk.token' => \App\Http\Middleware\RequireDeskToken::class,
+            'license.open' => \App\Http\Middleware\CheckTenantLicense::class,
         ]);
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
         $middleware->appendToGroup('api', [\App\Http\Middleware\RejectDccCredentials::class, \App\Http\Middleware\RecordAppVersion::class]);

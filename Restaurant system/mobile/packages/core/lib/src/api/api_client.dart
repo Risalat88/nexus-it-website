@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -18,6 +19,11 @@ class ApiException implements Exception {
 
   @override
   String toString() => 'ApiException($status): $message';
+}
+
+/// HTTP 402 `ordering_paused`: the restaurant's licence is read-only. Tracking, history and exports still work.
+class OrderingPaused extends ApiException {
+  OrderingPaused([Map<String, dynamic>? body]) : super(402, 'Online ordering is temporarily paused.', body);
 }
 
 /// The request never got a usable answer (no network, DNS, timeout).
@@ -105,12 +111,31 @@ class ApiClient {
 
       final decoded = _decode(res.body);
       if (res.statusCode < 400) return decoded;
-      final error = ApiException(res.statusCode, decoded['message'] as String? ?? 'Request failed (${res.statusCode})', decoded);
+      final error = _error(res.statusCode, decoded);
       if (!error.isRetryable || attempt >= attempts) throw error;
       final retryAfter = int.tryParse(res.headers['retry-after'] ?? '');
       await _sleep(retryAfter != null ? Duration(seconds: min(retryAfter, 60)) : _backoff(attempt));
     }
   }
+
+  /// Raw file download (e.g. owner CSV/PDF exports). One attempt with a long timeout; errors decode like [send].
+  Future<({String name, Uint8List bytes})> download(String path, {Map<String, String>? query}) async {
+    final session = await sessions.read();
+    final http.Response res;
+    try {
+      res = await _once('GET', path, null, query, session?.token, null).timeout(const Duration(minutes: 3));
+    } on Object catch (e) {
+      if (e is SocketException || e is TimeoutException || e is http.ClientException || e is HandshakeException) throw ApiOffline(e);
+      rethrow;
+    }
+    if (res.statusCode >= 400) throw _error(res.statusCode, _decode(res.body));
+    final name = RegExp(r'filename="?([^";]+)').firstMatch(res.headers['content-disposition'] ?? '')?.group(1) ?? path.split('/').last;
+    return (name: name, bytes: res.bodyBytes);
+  }
+
+  static ApiException _error(int status, Map<String, dynamic> decoded) => status == 402 && decoded['error'] == 'ordering_paused'
+      ? OrderingPaused(decoded)
+      : ApiException(status, decoded['message'] as String? ?? 'Request failed ($status)', decoded);
 
   Future<http.Response> _once(String method, String path, Map<String, dynamic>? body, Map<String, String>? query, String? token, String? key) {
     final uri = _base.resolve(path.startsWith('/') ? path.substring(1) : path).replace(queryParameters: query);

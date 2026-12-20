@@ -1,5 +1,6 @@
 import { BADGE, Btn, Card, Dot, LEVEL, Stat, ago, toast, useTick } from './ui.jsx';
 
+const LICENSE = { Active: 'bg-emerald-900 text-emerald-200', 'Due Soon': 'bg-amber-400 text-zinc-950', Grace: 'bg-amber-600 text-zinc-950', 'Read-Only Locked': 'bg-red-700 text-white', Unknown: 'bg-zinc-800 text-zinc-400' };
 const hours = (h) => (h == null ? 'none' : `${h} h`);
 const secs = (s) => (s == null ? 'never' : s < 120 ? `${s} s` : `${Math.round(s / 60)} min`);
 
@@ -35,8 +36,9 @@ export default function Grid({ profiles, onOpen, onAdd }) {
                   <Dot level={l} />
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-semibold">{p.display_name}</div>
-                    <div className="truncate text-xs text-zinc-500">{p.host} · {p.setup_type.replace('_', '-')}</div>
+                    <div className="truncate text-xs text-zinc-500">{p.host} · {p.setup_type.replace('_', '-')} · {p.hosting_type.replaceAll('_', ' ')}</div>
                   </div>
+                  <span className={`rounded px-1.5 text-xs font-semibold ${LICENSE[p.license.label]}`}>{p.license.label}</span>
                   <span className={`text-xs font-semibold ${LEVEL[l].text}`}>{p.checking ? 'checking…' : LEVEL[l].label}</span>
                 </div>
                 <div className="mt-3 grid grid-cols-3 gap-3">
@@ -45,6 +47,8 @@ export default function Grid({ profiles, onOpen, onAdd }) {
                   <Stat label="Backup age" level={c.backup?.level}>{h ? hours(h.backup.age_h) : '—'}</Stat>
                   <Stat label="TrxID queue" level={c.trxid?.level}>{h ? (h.trxid_queue ?? 'n/a') : '—'}</Stat>
                   <Stat label="MFS mode">{h ? <span className="rounded bg-zinc-800 px-1.5 text-xs" title="Read-only: set by MFS_MODE in the hosting's .env">{h.mfs_mode}</span> : '—'}</Stat>
+                  <Stat label="Off-site age" level={c.offsite?.level}>{h ? hours(h.backup.offsite?.age_h) : '—'}</Stat>
+                  <Stat label="VPS" level={c.vps?.level}>{h?.vps ? (h.vps.ram_total_mb == null ? 'shared' : `RAM ${100 - h.vps.ram_available_pct}% · disk ${h.vps.disk_used_pct}%`) : '—'}</Stat>
                   <Stat label="Ledger" level={c.ledger?.level}>{h ? (h.ledger.chain_ok ? 'intact' : 'BROKEN') : '—'}</Stat>
                 </div>
                 {p.error && <p className="mt-3 line-clamp-2 text-xs text-red-400">{p.error}</p>}

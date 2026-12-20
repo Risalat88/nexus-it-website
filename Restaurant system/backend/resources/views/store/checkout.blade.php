@@ -59,7 +59,7 @@
                     <div class="flex justify-between pt-1 text-lg font-bold"><dt>Total</dt><dd x-text="money($store.basket.subtotal + fee)"></dd></div>
                 </dl>
                 <p class="text-xs muted">VAT, if any, is added when you place the order.</p>
-                <button :disabled="busy || !lat" @click="place" class="btn-primary w-full" x-text="busy ? 'Placing…' : (lat ? 'Place order' : 'Set your drop pin to continue')"></button>
+                <button :disabled="busy || !lat || $store.shop.paused" @click="place" class="btn-primary w-full" x-text="$store.shop.paused ? 'Online ordering paused' : busy ? 'Placing…' : (lat ? 'Place order' : 'Set your drop pin to continue')"></button>
             </div>
         </div>
     </template>
@@ -80,7 +80,7 @@
             <label class="block text-sm font-medium">Last 4 digits of the number you sent from
                 <input x-model="last4" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" class="input mt-1">
             </label>
-            <button :disabled="busy" class="btn-primary w-full" x-text="busy ? 'Submitting…' : 'Submit payment'"></button>
+            <button :disabled="busy || $store.shop.paused" class="btn-primary w-full" x-text="busy ? 'Submitting…' : 'Submit payment'"></button>
         </form>
     </template>
 

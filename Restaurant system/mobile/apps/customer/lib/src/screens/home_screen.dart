@@ -19,6 +19,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _plans = false;
   List<Map<String, dynamic>> _menu = [];
   Map<String, dynamic>? _me;
+  Manifest? _manifest;
   String? _brand;
   bool _loading = true;
   // Quotas change as others order: refresh so badges count down and flip to Sold Out.
@@ -30,6 +31,7 @@ class _HomeScreenState extends State<HomeScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _poller.start();
       _loadMe();
+      _loadManifest();
     });
   }
 
@@ -47,6 +49,13 @@ class _HomeScreenState extends State<HomeScreen> {
         _loading = false;
       });
     }
+  }
+
+  bool get _paused => _manifest?.orderingPaused ?? false;
+
+  Future<void> _loadManifest() async {
+    final m = await attempt(context, CustomerScope.of(context).manifest.load);
+    if (m != null && mounted) setState(() => _manifest = m);
   }
 
   Future<void> _loadMe() async {
@@ -74,9 +83,14 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
-      body: _plans
-          ? MealPlansTab(menu: _menu, me: _me, onChanged: _loadMe)
-          : RefreshIndicator(onRefresh: () => Future.wait([_loadMenu(), _loadMe()]), child: _orderNow(scope.basket)),
+      body: Column(children: [
+        if (_paused) pausedBanner,
+        Expanded(
+          child: _plans
+              ? MealPlansTab(menu: _menu, me: _me, onChanged: _loadMe, paused: _paused)
+              : RefreshIndicator(onRefresh: () => Future.wait([_loadMenu(), _loadMe(), _loadManifest()]), child: _orderNow(scope.basket)),
+        ),
+      ]),
       bottomNavigationBar: _plans
           ? null
           : ListenableBuilder(
@@ -177,7 +191,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       if (_loading) const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator())),
       if (!_loading && shown.isEmpty) const EmptyState(icon: Icons.restaurant_menu, title: 'Nothing on the menu right now', message: 'Check back soon — the menu refreshes on its own.'),
-      ...riseAll([for (final item in shown) _MenuCard(key: ValueKey(item['menu_item_id']), item: item, basket: basket, onAdd: () => _add(item, basket))]),
+      ...riseAll([for (final item in shown) _MenuCard(key: ValueKey(item['menu_item_id']), item: item, basket: basket, onAdd: _paused ? null : () => _add(item, basket))]),
     ]);
   }
 
@@ -197,7 +211,7 @@ class _MenuCard extends StatelessWidget {
 
   final Map<String, dynamic> item;
   final Basket basket;
-  final VoidCallback onAdd;
+  final VoidCallback? onAdd;
 
   @override
   Widget build(BuildContext context) {

@@ -16,6 +16,7 @@ contextBridge.exposeInMainWorld('dcc', {
     refresh: call('profiles:refresh'),
   },
   fixes: { run: call('fixes:run'), log: call('fixes:log') },
+  license: { set: call('license:set') },
   onUpdate: (cb) => {
     const h = (_e, p) => cb(p);
     ipcRenderer.on('profile:update', h);

@@ -83,6 +83,27 @@ class DeskTest extends TestCase
         $this->getJson('/api/v1/desk/sync')->assertOk()->assertJsonMissingPath('tables.delivery_zones');
     }
 
+    public function test_mobile_only_phone_gets_riders_stations_and_kitchen_logs_wastage(): void
+    {
+        config(['system.setup_type' => 'mobile_only']);
+        $riderUser = User::factory()->create(['role' => 'rider', 'name' => 'Rafi']);
+        $riderId = DB::table('rider_profiles')->insertGetId(['user_id' => $riderUser->id, 'kyc_status' => 'verified', 'cod_deposit_balance' => 2000, 'cod_cap' => 1500]);
+        DB::table('orders')->insert(['virtual_brand_id' => DB::table('virtual_brands')->value('id'), 'mode' => 'on_demand', 'status' => 'out_for_delivery',
+            'payment_method' => 'cod', 'total' => 450, 'rider_profile_id' => $riderId, 'created_at' => now(), 'updated_at' => now()]);
+        $token = $this->postJson('/api/v1/auth/staff/login', ['login' => 'm@nexis.test', 'password' => 'secret-pass'])->json('token');
+
+        $this->withToken($token)->patchJson("/api/v1/desk/records/menu_items/{$this->itemId}", ['changes' => ['station' => ['base' => null, 'value' => 'wok']]])->assertOk();
+        $sync = $this->withToken($token)->getJson('/api/v1/desk/sync')->assertOk();
+        $this->assertSame('wok', $sync->json('tables.menu_items.0.station'));
+        $this->assertSame(['Rafi', 450.0], [$sync->json('tables.riders.0.name'), (float) $sync->json('tables.riders.0.cod_today')]);
+
+        $this->app['auth']->forgetGuards();
+        Sanctum::actingAs(User::factory()->create(['role' => 'kitchen']));
+        $rice = DB::table('raw_ingredients')->value('id');
+        $this->postJson('/api/v1/kitchen/wastage', ['raw_ingredient_id' => $rice, 'qty' => 0.5, 'reason' => 'Burnt'])->assertCreated();
+        $this->assertEquals(9.5, (float) DB::table('raw_ingredients')->value('current_qty'));
+    }
+
     public function test_sync_sees_quota_and_sold_out_changes_and_pages_big_days(): void
     {
         Sanctum::actingAs(User::factory()->create(['role' => 'cashier']), ['desk']);

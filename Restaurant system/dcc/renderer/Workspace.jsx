@@ -5,15 +5,16 @@ import { BADGE, Btn, Card, Dot, Field, LEVEL, ago, toast, useTick } from './ui.j
 const LIVE_MS = 15_000;
 const HEADER = { green: 'bg-emerald-700', amber: 'bg-amber-500 text-zinc-950', red: 'bg-red-700' };
 
-function FixModal({ profile, fix, orderId, meta, onClose }) {
-  const [typed, setTyped] = useState('');
+/** Colour-coded confirmation naming the client and domain. Red actions and every licence change need both typed back. */
+function ConfirmModal({ profile, title, tone, detail, mustType, onRun, onClose }) {
+  const [typed, setTyped] = useState({ name: '', host: '' });
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);
-  const mustType = meta.tone === 'red';
+  const ok = !mustType || (typed.name === profile.display_name && typed.host.trim() === profile.host);
   const run = async () => {
     setBusy(true);
     try {
-      setResult(await window.dcc.fixes.run(profile.profile_id, fix, profile.host, orderId));
+      setResult(await onRun({ name: profile.display_name, host: profile.host }));
     } catch (e) {
       setResult({ ok: false, output: e.message });
     } finally {
@@ -26,39 +27,98 @@ function FixModal({ profile, fix, orderId, meta, onClose }) {
     return () => window.removeEventListener('keydown', esc);
   }, [busy, onClose]);
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/70 p-6" role="dialog" aria-modal="true" aria-labelledby="fix-title">
+    <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/70 p-6" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
       <div className="w-full max-w-lg overflow-hidden rounded-lg border border-zinc-700 bg-zinc-900">
-        <div className={`px-5 py-3 ${HEADER[meta.tone]}`}>
-          <h2 id="fix-title" className="font-semibold">{meta.label}{orderId ? ` #${orderId}` : ''}</h2>
-        </div>
+        <div className={`px-5 py-3 ${HEADER[tone]}`}><h2 id="confirm-title" className="font-semibold">{title}</h2></div>
         <div className="space-y-3 p-5 text-sm">
           <p>This runs on the live hosting of:</p>
           <div className="rounded-md border border-zinc-700 bg-zinc-950 p-3">
             <div className="text-base font-semibold">{profile.display_name}</div>
             <div className="font-mono text-zinc-300">{profile.host}</div>
           </div>
-          <p className="text-zinc-400">{meta.detail}</p>
+          <p className="text-zinc-400">{detail}</p>
           {mustType && !result && (
-            <Field label={`Type ${profile.host} to confirm`}><input value={typed} onChange={(e) => setTyped(e.target.value)} className="font-mono" autoFocus /></Field>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Type the client name"><input value={typed.name} onChange={(e) => setTyped({ ...typed, name: e.target.value })} autoFocus /></Field>
+              <Field label="Type the domain"><input value={typed.host} onChange={(e) => setTyped({ ...typed, host: e.target.value })} className="font-mono" /></Field>
+            </div>
           )}
           {result && (
             <div>
-              <p className={result.ok ? 'text-emerald-400' : 'text-red-400'}>{result.ok ? 'Done.' : 'Failed.'}</p>
-              <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap rounded bg-zinc-950 p-3 text-xs">{result.output}</pre>
+              <p className={result.ok === false ? 'text-red-400' : 'text-emerald-400'}>{result.ok === false ? 'Failed.' : 'Done.'}</p>
+              <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap rounded bg-zinc-950 p-3 text-xs">{result.output ?? `Now ${result.plan_tier}, ${result.status}, paid until ${result.paid_until ?? 'n/a'}`}</pre>
             </div>
           )}
         </div>
         <div className="flex justify-end gap-2 border-t border-zinc-800 px-5 py-3">
           <Btn tone="ghost" onClick={onClose} disabled={busy}>{result ? 'Close' : 'Cancel'}</Btn>
-          {!result && <Btn tone={meta.tone} onClick={run} disabled={busy || (mustType && typed.trim() !== profile.host)}>{busy ? 'Running…' : `Run on ${profile.display_name}`}</Btn>}
+          {!result && <Btn tone={tone} onClick={run} disabled={busy || !ok}>{busy ? 'Running…' : `Run on ${profile.display_name}`}</Btn>}
         </div>
       </div>
     </div>
   );
 }
 
+const LICENSE_TONE = { Active: 'text-emerald-400', 'Due Soon': 'text-amber-300', Grace: 'text-amber-300', 'Read-Only Locked': 'text-red-400', Unknown: 'text-zinc-500' };
+
+/** Plan tier, paid-until and grace / read-only lock. Locking pauses new online orders only; exports and accounting stay open. */
+function LicensePanel({ profile, info, stale, onAsk }) {
+  const l = profile.health?.license;
+  const badge = profile.license;
+  const [tier, setTier] = useState(l?.plan_tier ?? profile.plan_tier);
+  const months = profile.billing_cycle === 'annual' ? 12 : 1;
+  const ask = (title, tone, detail, change) => onAsk({ title, tone, detail, mustType: true, run: (c) => window.dcc.license.set(profile.profile_id, change, c) });
+  return (
+    <Card className="space-y-3">
+      <div className="flex items-center gap-2">
+        <h2 className="font-semibold">License & renewal</h2>
+        <span className={`ml-auto text-sm font-semibold ${LICENSE_TONE[badge.label]}`}>{badge.label}</span>
+      </div>
+      <p className="text-sm text-zinc-400">{l ? `${l.plan_tier.replaceAll('_', ' ')} · ${l.status.replaceAll('_', ' ')} · paid until ${l.paid_until ?? 'not set'}` : 'Waiting for the hosting.'} · billed {profile.billing_cycle}</p>
+      <div className="flex flex-wrap items-end gap-2">
+        <Field label="Plan tier">
+          <select value={tier} onChange={(e) => setTier(e.target.value)}>{info.tiers.map((t) => <option key={t} value={t}>{t.replaceAll('_', ' ')}</option>)}</select>
+        </Field>
+        <Btn tone="amber" disabled={stale || !l || tier === l.plan_tier} onClick={() => ask(`Switch plan to ${tier.replaceAll('_', ' ')}`, 'amber', 'Changes the plan tier the hosting reports. Setup type and data are not touched.', { plan_tier: tier })}>Switch plan</Btn>
+        <Btn tone="green" disabled={stale || !l} onClick={() => ask(`Extend paid-until by ${months} month${months > 1 ? 's' : ''}`, 'green',
+          months === 12 ? 'Annual renewal (10-for-12): adds 12 months from the later of today or the current paid-until date.' : 'Monthly renewal: adds 1 month from the later of today or the current paid-until date.', { extend_months: months })}>+{months} month{months > 1 ? 's' : ''}</Btn>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {l?.status !== 'active' && <Btn tone="green" disabled={stale || !l} onClick={() => ask('Set licence to Active', 'green', 'Online ordering opens again at once.', { status: 'active' })}>Set active</Btn>}
+        {l?.status !== 'grace' && <Btn tone="amber" disabled={stale || !l} onClick={() => ask('Put licence in Grace', 'amber', 'Ordering keeps working; staff see an amber renewal banner.', { status: 'grace' })}>Grace</Btn>}
+        {l?.status !== 'read_only_locked' && <Btn tone="red" disabled={stale || !l} onClick={() => ask('Lock to Read-Only', 'red',
+          'Pauses NEW online orders only. Deliveries already running finish; accounting, history and CSV/PDF exports stay fully open.', { status: 'read_only_locked' })}>Read-only lock</Btn>}
+      </div>
+    </Card>
+  );
+}
+
+/** RAM/swap, disk, DB version and when to resize: 4 GB -> 8 GB -> a second VPS. */
+function VpsPanel({ h, check }) {
+  const v = h.vps ?? {};
+  const bar = (label, pct, warnAt, redAt) => (
+    <div>
+      <div className="flex justify-between text-xs"><span>{label}</span><span>{pct == null ? 'hidden' : `${pct}%`}</span></div>
+      <div className="h-2 rounded bg-zinc-800" role="meter" aria-label={label} aria-valuenow={pct ?? 0} aria-valuemin={0} aria-valuemax={100}>
+        <div className={`h-2 rounded ${pct >= redAt ? 'bg-red-500' : pct >= warnAt ? 'bg-amber-400' : 'bg-emerald-500'}`} style={{ width: `${pct ?? 0}%` }} />
+      </div>
+    </div>
+  );
+  return (
+    <Card className="space-y-2">
+      <h2 className="font-semibold">VPS capacity</h2>
+      {bar(`RAM used${v.ram_total_mb ? ` of ${(v.ram_total_mb / 1024).toFixed(1)} GB` : ''}`, v.ram_available_pct == null ? null : 100 - v.ram_available_pct, 80, 90)}
+      {bar('Swap used', v.swap_used_pct, 20, 50)}
+      {bar('Disk used', v.disk_used_pct, 70, 85)}
+      <p className="text-xs text-zinc-400">{v.db ?? 'DB version unknown'} · PHP {h.versions.php}{v.load_1m != null && ` · load ${v.load_1m}${v.cpus ? ` / ${v.cpus} CPU` : ''}`}</p>
+      {check && <p className={`text-sm ${LEVEL[check.level].text}`}>{check.text}</p>}
+    </Card>
+  );
+}
+
 function Settings({ profile, info, onSaved, onRemoved }) {
-  const [form, setForm] = useState({ display_name: profile.display_name, expected_vertical: profile.expected_vertical ?? '', ui_theme_badge: profile.ui_theme_badge, active_probes: profile.active_probes });
+  const [form, setForm] = useState({ display_name: profile.display_name, expected_vertical: profile.expected_vertical ?? '', ui_theme_badge: profile.ui_theme_badge, active_probes: profile.active_probes,
+    hosting_type: profile.hosting_type, billing_cycle: profile.billing_cycle, sms_pass_through_note: profile.sms_pass_through_note ?? '' });
   const toggle = (k) => setForm({ ...form, active_probes: form.active_probes.includes(k) ? form.active_probes.filter((x) => x !== k) : [...form.active_probes, k] });
   const save = () => window.dcc.profiles.update(profile.profile_id, form).then(() => { toast('Saved'); onSaved(); }, (e) => toast(e.message, 'bad'));
   const remove = () => {
@@ -71,6 +131,9 @@ function Settings({ profile, info, onSaved, onRemoved }) {
       <div className="stagger grid grid-cols-2 gap-3">
         <Field label="Name"><input value={form.display_name} onChange={(e) => setForm({ ...form, display_name: e.target.value })} /></Field>
         <Field label="Expected vertical"><input value={form.expected_vertical} onChange={(e) => setForm({ ...form, expected_vertical: e.target.value })} /></Field>
+        <Field label="Hosting"><select value={form.hosting_type} onChange={(e) => setForm({ ...form, hosting_type: e.target.value })}>{info.hosting.map((x) => <option key={x} value={x}>{x.replaceAll('_', ' ')}</option>)}</select></Field>
+        <Field label="Billing cycle"><select value={form.billing_cycle} onChange={(e) => setForm({ ...form, billing_cycle: e.target.value })}>{info.cycles.map((x) => <option key={x} value={x}>{x}</option>)}</select></Field>
+        <Field label="SMS pass-through note" className="col-span-2"><input value={form.sms_pass_through_note} onChange={(e) => setForm({ ...form, sms_pass_through_note: e.target.value })} placeholder="Client's own SMS gateway account and credit arrangement" /></Field>
       </div>
       <div className="flex gap-2">
         {info.badges.map((b) => <button key={b} type="button" aria-label={b} aria-pressed={form.ui_theme_badge === b} onClick={() => setForm({ ...form, ui_theme_badge: b })} className={`h-5 w-5 rounded-full ${BADGE[b]} ${form.ui_theme_badge === b ? 'ring-2 ring-white' : ''}`} />)}
@@ -91,7 +154,11 @@ function Settings({ profile, info, onSaved, onRemoved }) {
 
 export default function Workspace({ profile, info, onSaved, onRemoved }) {
   const [node, setNode] = useState('api');
-  const [fix, setFix] = useState(null);
+  const [ask, setAsk] = useState(null);
+  const askFix = (fix, orderId) => {
+    const meta = info.fixes[fix];
+    setAsk({ title: `${meta.label}${orderId ? ` #${orderId}` : ''}`, tone: meta.tone, detail: meta.detail, mustType: meta.tone === 'red', run: (c) => window.dcc.fixes.run(id, fix, c, orderId) });
+  };
   const [log, setLog] = useState([]);
   useTick(5000);
   const id = profile.profile_id;
@@ -138,10 +205,15 @@ export default function Workspace({ profile, info, onSaved, onRemoved }) {
         </Card>
       </div>
 
+      <div className="grid grid-cols-2 gap-4">
+        <LicensePanel key={`${id}:${h?.license?.plan_tier}`} profile={profile} info={info} stale={stale} onAsk={setAsk} />
+        {h && <VpsPanel h={h} check={profile.assessment.checks.vps} />}
+      </div>
+
       {h && (
         <div className="stagger grid grid-cols-3 gap-4">
           <Card>
-            <h2 className="font-semibold">GPS relay</h2>
+            <h2 className="flex items-center gap-2 font-semibold">GPS relay{h.gps_store && <span className="rounded bg-zinc-800 px-1.5 text-xs font-normal" title="Where the live rider pin is kept">{h.gps_store}</span>}</h2>
             <p className="mt-2 text-sm">{h.gps.on_road} rider(s) on the road · {h.gps.stale} silent over 2 min · {h.gps.orphans} orphaned pin(s)</p>
             <p className="text-xs text-zinc-500">Last ping {h.gps.last_ping_age_s == null ? 'never' : `${h.gps.last_ping_age_s} s ago`}</p>
           </Card>
@@ -205,7 +277,7 @@ export default function Workspace({ profile, info, onSaved, onRemoved }) {
                 {h.stuck_orders.map((o) => (
                   <li key={o.id} className="flex items-center gap-2">
                     <span>#{o.id} · {o.status.replaceAll('_', ' ')} · rider {o.rider_online ? 'online' : 'offline'}</span>
-                    <Btn tone="amber" className="ml-auto px-2 py-1 text-xs" disabled={stale} onClick={() => setFix({ fix: 'redispatch_order', orderId: o.id })}>Re-dispatch</Btn>
+                    <Btn tone="amber" className="ml-auto px-2 py-1 text-xs" disabled={stale} onClick={() => askFix('redispatch_order', o.id)}>Re-dispatch</Btn>
                   </li>
                 ))}
               </ul>
@@ -215,6 +287,7 @@ export default function Workspace({ profile, info, onSaved, onRemoved }) {
             <h2 className="font-semibold">Queue and schema</h2>
             <p className="mt-2 text-sm">{h.queue.pending} queued · {h.queue.failed} failed · oldest {h.queue.oldest_wait_s} s</p>
             <p className="text-sm">{h.migrations.pending} pending migration(s)</p>
+            <p className="text-xs text-zinc-500">Off-site backup: {h.backup.offsite ? `${h.backup.offsite.status}${h.backup.offsite.age_h != null ? `, ${h.backup.offsite.age_h} h old` : ''}` : 'unknown'}</p>
           </Card>
         </div>
       )}
@@ -223,7 +296,7 @@ export default function Workspace({ profile, info, onSaved, onRemoved }) {
         <h2 className="font-semibold">Remote fixes</h2>
         <p className="text-xs text-zinc-500">Maintenance only. Nothing here can change orders, payments or the ledger.</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          {Object.entries(info.fixes).filter(([, f]) => !f.perOrder).map(([k, f]) => <Btn key={k} tone={f.tone} onClick={() => setFix({ fix: k })} disabled={stale}>{f.label}</Btn>)}
+          {Object.entries(info.fixes).filter(([, f]) => !f.perOrder).map(([k, f]) => <Btn key={k} tone={f.tone} onClick={() => askFix(k)} disabled={stale}>{f.label}</Btn>)}
         </div>
         {log.length > 0 && (
           <ul className="mt-4 space-y-1 text-xs">
@@ -233,7 +306,7 @@ export default function Workspace({ profile, info, onSaved, onRemoved }) {
       </Card>
 
       <Settings key={id} profile={profile} info={info} onSaved={onSaved} onRemoved={onRemoved} />
-      {fix && <FixModal profile={profile} fix={fix.fix} orderId={fix.orderId} meta={info.fixes[fix.fix]} onClose={() => { setFix(null); loadLog(); }} />}
+      {ask && <ConfirmModal profile={profile} {...ask} onRun={ask.run} onClose={() => { setAsk(null); loadLog(); }} />}
     </section>
   );
 }

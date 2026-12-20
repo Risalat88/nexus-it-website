@@ -10,6 +10,9 @@ return [
 
     'keep' => (int) env('BACKUP_KEEP', 7),
 
+    // Off-site copy of each verified .enc file: a filesystems.php disk (s3 for AWS S3 or Backblaze B2). Empty = local only.
+    'offsite_disk' => env('BACKUP_OFFSITE_DISK'),
+
     'path' => storage_path('app/private/backups'),
 
 ];

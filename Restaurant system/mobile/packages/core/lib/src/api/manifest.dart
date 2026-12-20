@@ -19,6 +19,20 @@ class Manifest {
 
   Map<String, bool> get verticals => (raw['verticals'] as Map<String, dynamic>? ?? {}).map((k, v) => MapEntry(k, v == true));
 
+  /// starter_mobile_only | pro_hybrid | private_buyout
+  String get planTier => raw['plan_tier'] as String? ?? 'starter_mobile_only';
+
+  /// active | grace | read_only_locked
+  String get licenseStatus => raw['license_status'] as String? ?? 'active';
+
+  /// New orders are refused (402); in-flight orders, tracking, history and exports keep working.
+  bool get orderingPaused => licenseStatus == 'read_only_locked';
+
+  DateTime? get paidUntil => DateTime.tryParse(raw['paid_until'] as String? ?? '');
+
+  /// osm (OpenStreetMap, default) | google
+  String get mapsProvider => raw['maps_provider'] == 'google' ? 'google' : 'osm';
+
   List<Map<String, dynamic>> get brands => (raw['brands'] as List? ?? []).cast<Map<String, dynamic>>();
 }
 

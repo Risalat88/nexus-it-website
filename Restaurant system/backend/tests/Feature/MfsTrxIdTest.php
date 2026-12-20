@@ -99,9 +99,11 @@ class MfsTrxIdTest extends TestCase
         $this->postJson("/api/v1/manager/orders/{$order->id}/approve-trxid", ['received_amount' => '250.00'])->assertForbidden();
 
         Sanctum::actingAs($manager, ['trxid:approve']);
+        DB::table('tenant_licenses')->update(['status' => 'read_only_locked']); // orders already in pending_approval can still be confirmed
         $this->postJson("/api/v1/manager/orders/{$order->id}/approve-trxid", ['received_amount' => '249.99'])->assertStatus(422);
         $this->postJson("/api/v1/manager/orders/{$order->id}/approve-trxid", ['received_amount' => '250.00'])
             ->assertOk()->assertJsonPath('status', 'approved');
+        DB::table('tenant_licenses')->update(['status' => 'active']);
 
         $order->refresh();
         $this->assertSame('accepted', $order->status);

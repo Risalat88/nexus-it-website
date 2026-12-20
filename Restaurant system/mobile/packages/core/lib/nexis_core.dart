@@ -1,6 +1,7 @@
 library;
 
 export 'src/api/api_client.dart';
+export 'src/api/exports.dart';
 export 'src/api/manifest.dart';
 export 'src/auth/session.dart';
 export 'src/db/local_store.dart';

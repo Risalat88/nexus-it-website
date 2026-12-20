@@ -1,7 +1,7 @@
 const crypto = require('node:crypto');
 
 const TIMEOUT_MS = 6000;
-const PROBES = ['cron', 'backup', 'queue', 'trxid', 'ledger', 'gps', 'sims', 'alarms', 'apps', 'migrations', 'desk', 'printer', 'clock'];
+const PROBES = ['cron', 'backup', 'offsite', 'queue', 'trxid', 'ledger', 'gps', 'sims', 'alarms', 'apps', 'migrations', 'desk', 'printer', 'clock', 'license', 'vps'];
 const FIXES = {
   run_hosting_check: { label: 'Run hosting check', tone: 'green', detail: 'Read-only: DB triggers, writable folders, cron, backups, queue.' },
   release_expired_locks: { label: 'Release expired order locks', tone: 'green', detail: 'Releases expired quota locks held by abandoned checkouts.' },
@@ -9,8 +9,33 @@ const FIXES = {
   retry_failed_jobs: { label: 'Retry failed SMS / webhooks', tone: 'amber', detail: 'Re-queues every failed job. Customers may get an SMS or push they missed.' },
   reset_frozen_timer: { label: 'Reset frozen scheduler timer', tone: 'amber', detail: 'Clears stuck scheduler locks so quota release, queue and backups run again.' },
   clear_cache: { label: 'Clear caches', tone: 'amber', detail: 'Clears the config, route, view and event caches. First requests are slower.' },
+  verify_offsite_backup: { label: 'Verify off-site backup', tone: 'green', detail: 'Read-only: checks the newest S3/B2 copy exists with the size that was uploaded.' },
   run_migrations: { label: 'Run pending migrations', tone: 'red', detail: 'Changes the live database schema. Take a verified backup first.' },
 };
+const DUE_SOON_DAYS = 7;
+
+/** Active | Due Soon | Grace | Read-Only Locked, from the hosting's tenant_licenses row. */
+function licenseBadge(l, now = Date.now()) {
+  if (!l) return { label: 'Unknown', level: 'gray' };
+  if (l.status === 'read_only_locked') return { label: 'Read-Only Locked', level: 'red' };
+  if (l.status === 'grace') return { label: 'Grace', level: 'amber' };
+  const days = l.paid_until ? Math.floor((Date.parse(`${l.paid_until}T23:59:59`) - now) / 864e5) : null;
+  if (days !== null && days <= DUE_SOON_DAYS) return { label: 'Due Soon', level: 'amber', days };
+  return { label: 'Active', level: 'green', days };
+}
+
+/** One line on whether the box needs more room: 4 GB -> 8 GB -> a second VPS. */
+function vpsPressure(v) {
+  if (!v || v.ram_total_mb == null) return { level: v?.disk_used_pct > 70 ? 'amber' : 'green', text: v?.disk_used_pct == null ? 'Shared hosting: RAM and disk hidden' : `Disk ${v.disk_used_pct}% used; RAM hidden (shared hosting)` };
+  const ramTight = v.ram_available_pct < 10 || v.swap_used_pct > 50;
+  const ramWarm = v.ram_available_pct < 20 || v.swap_used_pct > 20;
+  const cpuBusy = v.load_1m != null && v.cpus && v.load_1m > v.cpus;
+  const disk = v.disk_used_pct ?? 0;
+  const level = disk > 85 || ramTight ? 'red' : disk > 70 || ramWarm || cpuBusy ? 'amber' : 'green';
+  const next = v.ram_total_mb < 6000 ? 'resize to 8 GB' : 'add a second VPS (move busy clients off)';
+  const why = [ramTight || ramWarm ? `RAM ${v.ram_available_pct}% free, swap ${v.swap_used_pct}%` : null, cpuBusy ? `load ${v.load_1m} on ${v.cpus} CPU(s): PHP-FPM workers queueing` : null, disk > 70 ? `disk ${disk}%` : null].filter(Boolean);
+  return { level, text: level === 'green' ? `RAM ${v.ram_available_pct}% free, swap ${v.swap_used_pct}%, disk ${disk}%` : `${why.join('; ')}: ${level === 'red' ? next : `watch; next step ${next}`}` };
+}
 
 /** "shop.com", "https://shop.com/" or ".../api/v1" become https://shop.com/api/v1/. Plain http only for local test hosts. */
 function normalizeBase(input) {
@@ -88,6 +113,12 @@ function assess(profile, h, error, now = Date.now()) {
   set('cron', lag == null || lag > 180 ? 'red' : lag > 90 ? 'amber' : 'green', lag == null ? 'Cron has never run' : `Heartbeat ${ago(lag)} ago`);
   const age = h.backup?.age_h;
   set('backup', age == null || age > 26 ? 'red' : age > 24.5 ? 'amber' : 'green', age == null ? 'No verified backup yet' : `Verified backup ${age} h old`);
+  const off = h.backup?.offsite;
+  if (off) set('offsite', off.status === 'failed' || (off.age_h ?? 0) > 26 ? 'red' : off.status === 'not_configured' || off.age_h == null ? 'amber' : 'green',
+    off.status === 'not_configured' ? 'Off-site backup not configured: copies live only on this server' : off.status === 'failed' ? 'Last off-site upload FAILED' : off.age_h == null ? 'No off-site copy yet' : `Off-site (${off.status}) ${off.age_h} h old`);
+  const lic = licenseBadge(h.license, now);
+  if (h.license) set('license', lic.level, `${lic.label} · ${h.license.plan_tier.replaceAll('_', ' ')}${h.license.paid_until ? ` · paid until ${h.license.paid_until}` : ''}`);
+  if (h.vps) set('vps', ...Object.values(vpsPressure(h.vps)));
   const q = h.queue ?? {};
   set('queue', q.failed || q.oldest_wait_s > 300 ? 'amber' : 'green', `${q.pending ?? 0} queued, ${q.failed ?? 0} failed${q.oldest_wait_s > 300 ? `, oldest waiting ${ago(q.oldest_wait_s)}` : ''}`);
   if (h.mfs_mode === 'trxid') set('trxid', h.trxid_queue >= 10 ? 'amber' : 'green', `${h.trxid_queue} TrxID(s) waiting for manager approval`);
@@ -123,4 +154,4 @@ function assess(profile, h, error, now = Date.now()) {
   return { level, checks };
 }
 
-module.exports = { TIMEOUT_MS, PROBES, FIXES, normalizeBase, dccBase, parseKey, signHeaders, request, assess, older };
+module.exports = { TIMEOUT_MS, PROBES, FIXES, normalizeBase, dccBase, parseKey, signHeaders, request, assess, older, licenseBadge, vpsPressure };

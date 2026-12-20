@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Btn, Field, useNow, useView } from './ui.jsx';
+import { Btn, Field, label, useNow, useView } from './ui.jsx';
 import Queue from './screens/Queue.jsx';
 import Kitchen from './screens/Kitchen.jsx';
 import Pos from './screens/Pos.jsx';
@@ -12,6 +12,7 @@ import Sims from './screens/Sims.jsx';
 import Sla from './screens/Sla.jsx';
 import Reports from './screens/Reports.jsx';
 import Printers from './screens/Printers.jsx';
+import Exports from './screens/Exports.jsx';
 
 const MGR = ['manager', 'owner'];
 const ALL = ['cashier', 'kitchen', 'manager', 'owner'];
@@ -28,6 +29,7 @@ const SCREENS = [
   { id: 'voids', name: 'Void reversals', group: 'Money', icon: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5', C: Voids, roles: MGR },
   { id: 'sims', name: 'SIM caps', group: 'Money', icon: 'M7 2h7l4 4v16H7zM10 12h5v5h-5z', C: Sims, roles: MGR, when: (m) => m?.mfs_mode === 'trxid' },
   { id: 'reports', name: 'P&L & brands', group: 'Money', icon: 'M3 3v18h18M7 15l4-4 3 3 6-6', C: Reports, roles: ['owner'] },
+  { id: 'exports', name: 'Data export', group: 'Money', icon: 'M12 3v12M7 10l5 5 5-5M4 21h16', C: Exports, roles: MGR },
   { id: 'sla', name: 'SLA config', group: 'Setup', icon: 'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', C: Sla, roles: MGR },
   { id: 'printers', name: 'Printers', group: 'Setup', icon: 'M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z', C: Printers, roles: ALL },
 ];
@@ -89,6 +91,8 @@ function Login({ s, onIn }) {
     </main>
   );
 }
+
+const LICENSE_TONE = { active: 'green', grace: 'amber', read_only_locked: 'red' };
 
 function Pill({ tone = 'slate', children, onClick }) {
   const c = { slate: 'bg-slate-100 text-slate-700', green: 'bg-emerald-50 text-emerald-800', amber: 'bg-amber-50 text-amber-900', red: 'bg-red-50 text-red-800' }[tone];
@@ -160,11 +164,22 @@ function Shell({ s }) {
         {s.failed > 0 && <Pill tone="red" onClick={() => setTab('alarms')}>{s.failed} failed uploads →</Pill>}
         {s.unprinted > 0 && <Pill tone="amber">{s.unprinted} slips waiting for a printer</Pill>}
         <span className="ml-auto flex items-center gap-3 text-slate-500">
+          {s.manifest && <Pill tone={LICENSE_TONE[s.manifest.license_status] ?? 'slate'}>
+            {label(s.manifest.plan_tier)} · {label(s.manifest.license_status)}{s.manifest.paid_until && ` · paid until ${s.manifest.paid_until}`}
+          </Pill>}
           <span>{s.manifest?.mfs_mode === 'trxid' ? 'bKash/Nagad: TrxID' : 'bKash/Nagad: official API'}</span>
           <span className="display text-base font-bold tabular-nums text-slate-900">{new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
         </span>
       </header>
       <main className="relative min-h-0 overflow-hidden bg-slate-50">
+        {s.manifest?.license_status === 'read_only_locked' && (
+          <div role="alert" className="bg-red-600 px-6 py-2 text-sm font-semibold text-white">
+            New online orders are paused: the licence is locked. Deliveries already running finish normally; history, reports and exports stay open.
+          </div>
+        )}
+        {s.manifest?.license_status === 'grace' && (
+          <div role="status" className="bg-turmeric px-6 py-2 text-sm font-semibold text-slate-950">Licence in grace period. Renew to keep online ordering open.</div>
+        )}
         {(red > 0 || amber > 0) && tab !== 'alarms' && (
           <button type="button" onClick={() => setTab('alarms')}
             className={`flex w-full items-center gap-2 px-6 py-2 text-left text-sm font-semibold ${red ? 'bg-red-600 text-white' : 'bg-turmeric text-slate-950'}`}>

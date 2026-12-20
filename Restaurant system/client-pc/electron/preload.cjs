@@ -23,6 +23,7 @@ contextBridge.exposeInMainWorld('desk', {
   action: call('api:action'),
   outbox: { retry: call('outbox:retry'), discard: call('outbox:discard') },
   pos: { open: call('pos:open'), lines: call('pos:lines'), fire: call('pos:fire'), settle: call('pos:settle') },
+  exportData: call('export:save'),
   printers: { get: call('print:get'), set: call('print:set'), test: call('print:test'), kot: call('print:kot'), reprint: call('print:reprint') },
   onChange: listen('desk:changed'),
   onAlert: listen('desk:alert'),

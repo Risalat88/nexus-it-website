@@ -62,6 +62,8 @@ class OrderLifecycleTest extends TestCase
         $this->assertSame('pending_approval', $order->status);
         $this->assertSame('450.00', number_format((float) $order->total, 2, '.', ''));
         $this->assertSame(1, DB::table('quota_locks')->where('order_id', $orderId)->count());
+        // The licence locks mid-order: this in-flight order must still be accepted, cooked, tracked and delivered.
+        DB::table('tenant_licenses')->update(['status' => 'read_only_locked']);
 
         $this->as($this->manager)->postJson("/api/v1/manager/orders/{$orderId}/accept")->assertOk()->assertJsonPath('status', 'accepted');
 
@@ -80,10 +82,16 @@ class OrderLifecycleTest extends TestCase
         $this->as($this->riderUser)->postJson("/api/v1/rider/orders/{$orderId}/location", ['lat' => 23.79, 'lng' => 90.41, 'heading' => 90, 'speed' => 18.5])
             ->assertNoContent();
         $this->assertSame(1, DB::table('order_gps_pings')->where('order_id', $orderId)->count());
+        // Within the 15s history window: latest moves, no new ping.
+        $this->postJson("/api/v1/rider/orders/{$orderId}/location", ['lat' => 23.795, 'lng' => 90.41])->assertNoContent();
+        $this->assertSame(1, DB::table('order_gps_pings')->where('order_id', $orderId)->count());
+        $this->travel(16)->seconds();
+        $this->postJson("/api/v1/rider/orders/{$orderId}/location", ['lat' => 23.79, 'lng' => 90.41, 'heading' => 90, 'speed' => 18.5])->assertNoContent();
+        $this->assertSame(2, DB::table('order_gps_pings')->where('order_id', $orderId)->count());
 
         $this->as($this->customer)->getJson("/api/v1/orders/{$orderId}/tracking")
             ->assertOk()->assertJsonPath('status', 'out_for_delivery')->assertJsonPath('rider_location.lat', 23.79)
-            ->assertJsonPath('eta_minutes', 30);
+            ->assertJsonPath('eta_minutes', 30)->assertJsonPath('maps_provider', 'osm');
         $this->as(User::factory()->create(['role' => 'customer']))->getJson("/api/v1/orders/{$orderId}/tracking")->assertNotFound();
 
         $this->as($this->riderUser);

@@ -2,10 +2,13 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class MfsModeTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_trxid_mode_hides_official_callbacks(): void
     {
         config(['payments.mfs_mode' => 'trxid']);
@@ -41,6 +44,10 @@ class MfsModeTest extends TestCase
                 'verticals' => ['restaurant' => true, 'isp' => false],
                 'mfs_mode' => 'official_api',
                 'vat_rate' => 0,
+                'plan_tier' => 'starter_mobile_only',
+                'license_status' => 'active',
+                'paid_until' => null,
+                'maps_provider' => 'osm',
             ]);
 
         $this->assertStringNotContainsString('should-not-leak', $response->getContent());

@@ -71,6 +71,19 @@ class InventoryQuotaTest extends TestCase
         $this->assertSame(45, $capacity[$this->pulao]['max_portions']);
     }
 
+    public function test_cached_availability_is_refreshed_by_quota_locks(): void
+    {
+        $this->inventory->publishQuotas(today()->toDateString(), [$this->biryani => 3]);
+        $this->getJson('/api/v1/menu/availability')->assertJsonPath('items.0.remaining_qty', 3);
+
+        DB::table('daily_quotas')->update(['on_demand_qty' => 99]); // bypasses the service: cached value stands
+        $this->getJson('/api/v1/menu/availability')->assertJsonPath('items.0.remaining_qty', 3);
+
+        DB::table('daily_quotas')->update(['on_demand_qty' => 3]);
+        $this->inventory->lockQuota($this->order($this->biryani, 2));
+        $this->getJson('/api/v1/menu/availability')->assertJsonPath('items.0.remaining_qty', 1);
+    }
+
     public function test_lock_commit_and_expiry_move_quota_atomically(): void
     {
         $this->inventory->publishQuotas(today()->toDateString(), [$this->biryani => 3]);

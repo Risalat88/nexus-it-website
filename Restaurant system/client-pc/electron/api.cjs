@@ -43,13 +43,29 @@ function createApi({ baseUrl, token, onUnauthorized = () => {}, fetchImpl = fetc
         onUnauthorized();
         throw new ApiError(401, 'Your session ended. Sign in again.', json);
       }
-      const err = new ApiError(res.status, json.message || `Server error ${res.status}`, json);
+      const message = json.error === 'ordering_paused' ? 'Online ordering is paused: the licence is locked. History, reports and exports still work.' : json.message;
+      const err = new ApiError(res.status, message || `Server error ${res.status}`, json);
       if (!err.retryable || i >= attempts) throw err;
       const wait = Number(res.headers.get('retry-after'));
       await sleep(wait > 0 ? wait * 1000 : backoff(i));
     }
   }
-  return { send, get: (p, query) => send('GET', p, { query }), post: (p, body) => send('POST', p, { body }) };
+  /** Binary GET (CSV/PDF exports): file name from Content-Disposition, bytes as a Buffer. */
+  async function download(path, query) {
+    const url = new URL(path, baseUrl());
+    for (const [k, v] of Object.entries(query ?? {})) url.searchParams.set(k, v);
+    let res;
+    try {
+      res = await fetchImpl(url, { headers: { 'X-App-Version': `client-pc/${APP_VERSION}`, ...(token() ? { Authorization: `Bearer ${token()}` } : {}) }, signal: AbortSignal.timeout(120000) });
+    } catch (e) {
+      throw new Offline(e.message);
+    }
+    if (res.status === 401) onUnauthorized();
+    if (!res.ok) throw new ApiError(res.status, `Export failed (${res.status})`);
+    const name = /filename="?([^";]+)"?/i.exec(res.headers.get('content-disposition') ?? '')?.[1];
+    return { name, bytes: Buffer.from(await res.arrayBuffer()) };
+  }
+  return { send, download, get: (p, query) => send('GET', p, { query }), post: (p, body) => send('POST', p, { body }) };
 }
 
 module.exports = { createApi, ApiError, Offline, backoff };

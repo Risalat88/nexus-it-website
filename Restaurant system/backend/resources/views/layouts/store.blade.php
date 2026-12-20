@@ -14,7 +14,7 @@
     <link rel="manifest" href="/manifest.json">
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
     <title>@yield('title', config('app.name'))</title>
-    <script>window.STORE = {{ Js::from(['discounts' => config('system.plan_discounts')]) }};</script>
+    <script>window.STORE = {{ Js::from(['discounts' => config('system.plan_discounts'), 'googleMapsKey' => config('services.google_maps.browser_key')]) }};</script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="antialiased">
@@ -39,6 +39,8 @@
         </div>
         <p x-data="{ online: navigator.onLine }" @online.window="online = true" @offline.window="online = false" x-cloak x-show="!online" x-transition role="status"
            class="bg-turmeric px-4 py-1.5 text-center text-sm font-semibold text-ink">You're offline. We'll refresh when you're back.</p>
+        <p x-data x-cloak x-show="$store.shop.paused" role="status"
+           class="bg-ink px-4 py-2 text-center text-sm font-semibold text-paper dark:bg-paper dark:text-ink">Online ordering temporarily paused. You can still track your orders.</p>
     </header>
     <main id="main" class="mx-auto max-w-xl px-4 pb-32 pt-4">
         @yield('content')

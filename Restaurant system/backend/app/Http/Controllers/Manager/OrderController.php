@@ -22,10 +22,12 @@ class OrderController extends Controller
         $ids = $orders->pluck('id');
         $items = DB::table('order_items')->join('menu_items', 'menu_items.id', '=', 'order_items.menu_item_id')
             ->whereIn('order_items.order_id', $ids)->get(['order_items.order_id', 'menu_items.name', 'order_items.qty'])->groupBy('order_id');
+        $brands = DB::table('virtual_brands')->pluck('name', 'id');
         $payments = Payment::whereIn('order_id', $ids)->whereIn('status', ['pending', 'auto_matched'])->with('sim:id,number')->get()->keyBy('order_id');
 
         return response()->json(['orders' => $orders->map(fn (Order $o) => [
             'id' => $o->id, 'status' => $o->status, 'mode' => $o->mode, 'label' => $o->label, 'payment_method' => $o->payment_method,
+            'brand' => $brands[$o->virtual_brand_id] ?? null,
             'total' => $o->total, 'created_at' => $o->created_at?->toIso8601String(),
             'items' => ($items[$o->id] ?? collect())->map(fn ($i) => ['name' => $i->name, 'qty' => $i->qty])->values(),
             'payment' => ($p = $payments[$o->id] ?? null) ? [

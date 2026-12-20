@@ -52,9 +52,32 @@ class ScheduledCommandsTest extends TestCase
         $this->assertStringNotContainsString('secret-customer-data', file_get_contents($file));
         $this->assertNotNull(DB::table('system_status')->where('key', 'last_verified_backup_at')->value('value'));
         $this->assertCount(1, glob("{$this->dir}/backups/*"));
+        $this->assertSame('local', $run->storage);
+        $this->assertSame('not_configured', DB::table('system_status')->where('key', 'backup_offsite')->value('value'));
 
         $this->artisan('backup:decrypt', ['file' => $file, 'output' => "{$this->dir}/restored.sqlite"])->assertSuccessful();
         $this->assertFileEquals($db, "{$this->dir}/restored.sqlite");
+    }
+
+    public function test_offsite_copy_is_recorded_only_when_it_lands(): void
+    {
+        $db = "{$this->dir}/source.sqlite";
+        (new PDO("sqlite:{$db}"))->exec('CREATE TABLE t (v TEXT)');
+        config(['database.connections.probe' => ['driver' => 'sqlite', 'database' => $db, 'prefix' => ''], 'backup.offsite_disk' => 'offsite']);
+        Storage::fake('offsite');
+
+        $this->artisan('backup:database', ['--connection' => 'probe'])->assertSuccessful();
+        $run = DB::table('backup_runs')->first();
+        $this->assertSame('s3', $run->storage);
+        Storage::disk('offsite')->assertExists("backups/{$run->file}");
+
+        Storage::set('offsite', \Mockery::mock(\Illuminate\Contracts\Filesystem\Filesystem::class, ['writeStream' => false]));
+        $this->travel(1)->seconds();
+        $this->artisan('backup:database', ['--connection' => 'probe'])->assertFailed();
+        $last = DB::table('backup_runs')->orderByDesc('id')->first();
+        $this->assertSame(['verified', 'local'], [$last->status, $last->storage]);
+        $this->assertStringStartsWith('Off-site upload failed', $last->error);
+        $this->assertSame('failed', DB::table('system_status')->where('key', 'backup_offsite')->value('value'));
     }
 
     public function test_failed_backup_never_records_success(): void
@@ -128,7 +151,7 @@ class ScheduledCommandsTest extends TestCase
         Artisan::call('schedule:list');
         $list = Artisan::output();
 
-        foreach (['cron-heartbeat', 'queue:work database --stop-when-empty --max-time=50', 'release-quota-locks', 'restaurant:morning-prep', 'gps:prune --days=7', 'backup:database'] as $task) {
+        foreach (['cron-heartbeat', 'queue:work '.config('queue.default').' --stop-when-empty --max-time=50', 'release-quota-locks', 'restaurant:morning-prep', 'gps:prune --days=7', 'backup:database'] as $task) {
             $this->assertStringContainsString($task, $list);
         }
     }

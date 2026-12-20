@@ -1,6 +1,7 @@
 const path = require('node:path');
 const os = require('node:os');
-const { app, BrowserWindow, ipcMain, safeStorage, session } = require('electron');
+const fs = require('node:fs/promises');
+const { app, BrowserWindow, dialog, ipcMain, safeStorage, session } = require('electron');
 const { openStore } = require('./store.cjs');
 const { createApi } = require('./api.cjs');
 const { SyncEngine } = require('./sync.cjs');
@@ -8,6 +9,7 @@ const { PrintQueue, transportFor, EscPos } = require('./printing.cjs');
 const { checkServerUrl, pageGuard } = require('./guard.cjs');
 
 const DEV = process.argv.includes('--dev');
+const EXPORTS = ['orders', 'customers', 'menu_bom', 'ledger'];
 const DEV_URL = 'http://localhost:5173';
 let win;
 let db;
@@ -160,6 +162,18 @@ function registerIpc() {
     await printer.drain();
   });
   handle('print:kot', (order) => engine.printKot(Object(order)));
+
+  // Data ownership: owner/manager exports stay open even when the licence is read_only_locked.
+  handle('export:save', async (dataset, format) => {
+    if (!['manager', 'owner'].includes(user.role)) throw new Error('Exports are for managers and owners.');
+    if (!EXPORTS.includes(dataset) || !['csv', 'pdf'].includes(format)) throw new Error('Unknown export');
+    const file = await api.download(`owner/export/${dataset}`, { format });
+    const name = path.basename(file.name || `${dataset}-${new Date().toLocaleDateString('en-CA')}.${format}`);
+    const { canceled, filePath } = await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath('documents'), name), filters: [{ name: format.toUpperCase(), extensions: [format] }] });
+    if (canceled || !filePath) return null;
+    await fs.writeFile(filePath, file.bytes);
+    return path.basename(filePath);
+  });
   handle('print:reprint', ({ kind, ref }) => { printer.reprint(String(kind), String(ref)); engine.wake(); });
 }
 

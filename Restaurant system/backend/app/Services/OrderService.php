@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Order;
 use App\Models\Payment;
+use App\Models\TenantLicense;
 use App\Models\User;
 use DomainException;
 use Illuminate\Support\Facades\DB;
@@ -252,7 +253,7 @@ class OrderService
     public function tracking(Order $order): array
     {
         $out = $order->status === 'out_for_delivery';
-        $gps = $out ? DB::table('order_gps_latest')->where('order_id', $order->id)->first() : null;
+        $gps = $out ? app(GpsRelayService::class)->latest($order) : null;
         $eta = match (true) {
             $out && $order->picked_up_at && $order->sla_minutes => max(0, (int) ceil(now()->diffInMinutes($order->picked_up_at->copy()->addMinutes($order->sla_minutes), false))),
             in_array($order->status, ['accepted', 'preparing', 'ready_for_pickup'], true) => $order->sla_minutes,
@@ -269,6 +270,7 @@ class OrderService
                 ->map(fn ($at) => $at ? \Illuminate\Support\Carbon::parse($at)->toIso8601String() : null),
             'drop' => $order->drop_lat === null ? null : ['lat' => (float) $order->drop_lat, 'lng' => (float) $order->drop_lng],
             'eta_minutes' => $eta,
+            'maps_provider' => TenantLicense::current()->maps_provider,
             'delivery_otp' => $out ? $order->delivery_otp : null,
             'rider_location' => $gps ? [
                 'lat' => (float) $gps->lat, 'lng' => (float) $gps->lng,

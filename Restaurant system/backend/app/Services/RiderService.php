@@ -25,6 +25,7 @@ class RiderService
         private OrderService $orders,
         private InventoryQuotaService $inventory,
         private RestaurantLedgerService $ledger,
+        private GpsRelayService $gps,
     ) {}
 
     /** Unclaimed delivery orders for an online rider, minus COD orders the deposit/cap cannot cover; payout at the rider's tier. */
@@ -93,13 +94,7 @@ class RiderService
     public function recordLocation(RiderProfile $rider, Order $order, array $fix): void
     {
         $this->assertAssigned($rider, $order, 'out_for_delivery');
-        $point = [
-            'lat' => $fix['lat'], 'lng' => $fix['lng'],
-            'heading' => $fix['heading'] ?? null, 'speed' => $fix['speed'] ?? null,
-        ];
-
-        DB::table('order_gps_latest')->upsert([$point + ['order_id' => $order->id, 'updated_at' => now()]], ['order_id'], ['lat', 'lng', 'heading', 'speed', 'updated_at']);
-        DB::table('order_gps_pings')->insert($point + ['order_id' => $order->id, 'recorded_at' => $fix['recorded_at'] ?? now()]);
+        $this->gps->record($order, $fix);
     }
 
     /** Drop-off: within 100 m of the pin or the customer's OTP; stops GPS, pays the rider, collects COD. */
@@ -116,7 +111,7 @@ class RiderService
 
             $onTime = now()->lte($order->picked_up_at->copy()->addMinutes((int) $order->sla_minutes));
             $this->orders->transition($order, 'delivered', ['sla_result' => $onTime ? 'on_time' : 'late']);
-            DB::table('order_gps_latest')->where('order_id', $order->id)->delete();
+            $this->gps->clear($order);
 
             $zone = DB::table('delivery_zones')->find($order->delivery_zone_id);
             $profile = RiderProfile::whereKey($rider->id)->lockForUpdate()->first();
